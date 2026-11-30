@@ -22,7 +22,7 @@ DATABASES = {
         "NAME": "postgres",
         "USER": "postgres",
         "PASSWORD": "postgres",
-        "HOST": "db",
+        "HOST": os.environ.get("POSTGRES_HOST", "db"),
     }
 }
 
@@ -64,6 +64,3 @@ EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 #     "django.template.loaders.filesystem.Loader",
 #     "django.template.loaders.app_directories.Loader",
 # ]
-
-
-
