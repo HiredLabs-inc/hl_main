@@ -6,7 +6,11 @@ def set_site(apps, schema_editor):
     # 0003 defined this but never ran it (empty operations), so new databases
     # kept Django's default "example.com", which allauth puts in emails.
     Site = apps.get_model("sites", "Site")
-    if Site.objects.exclude(id=settings.SITE_ID).filter(domain="hiredlabs.org").exists():
+    if (
+        Site.objects.exclude(id=settings.SITE_ID)
+        .filter(domain="hiredlabs.org")
+        .exists()
+    ):
         return  # domain is unique; another row already owns it (legacy databases)
     Site.objects.update_or_create(
         id=settings.SITE_ID,

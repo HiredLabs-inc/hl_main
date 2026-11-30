@@ -4,6 +4,7 @@ time limits and Stop in docs/designs/in-progress/gcp-agents.md §3.7).
 Ported from examples/utils/agent_loop.py. Messages are saved after every turn,
 so the run page shows progress and a crash keeps the history.
 """
+
 import json
 import logging
 import time
@@ -24,9 +25,9 @@ WRAP_UP = "You're at the step limit. Give your final answer now, with what you'v
 RETRY = "Your reply wasn't a valid JSON list ({error}). Reply with only the JSON list."
 CORRECT = (
     "These candidates weren't saved:\n{rejected}\n\n"
-    "\"not in sources\" means the URL or email isn't in anything your tools returned, so it may be wrong; "
-    "\"home page\" means the URL isn't a specific program's page; \"listing or news site\" means the URL is a grant "
-    "listing, news story or press release, not the funder's own program page; \"shared mailbox\" means the address "
+    '"not in sources" means the URL or email isn\'t in anything your tools returned, so it may be wrong; '
+    '"home page" means the URL isn\'t a specific program\'s page; "listing or news site" means the URL is a grant '
+    'listing, news story or press release, not the funder\'s own program page; "shared mailbox" means the address '
     "isn't a person's. Fix or replace them using your tools, and answer with only the fixed or new candidates, "
     "in the same JSON format. Return [] if you can't."
 )
@@ -40,8 +41,12 @@ def run_agent(run: AgentRun, provider: ChatProvider = None) -> AgentRun:
     fail the agent's checks are sent back once to be fixed or replaced."""
     config = run.config
     agent = config.agent()
-    tool_names = [name for name in config.tools if name in agent.allowed_tools and name in TOOLS]
-    tools = [tool_schema(name, config.tool_descriptions.get(name)) for name in tool_names]
+    tool_names = [
+        name for name in config.tools if name in agent.allowed_tools and name in TOOLS
+    ]
+    tools = [
+        tool_schema(name, config.tool_descriptions.get(name)) for name in tool_names
+    ]
 
     run.status = AgentRun.Status.RUNNING
     run.error = ""
@@ -64,8 +69,12 @@ def run_agent(run: AgentRun, provider: ChatProvider = None) -> AgentRun:
             # A correction needs a step to look things up and one to answer
             if result.rejected and not corrected and turn.steps_left() >= 2:
                 corrected = True
-                rejected = "\n".join(f"- {json.dumps(c)}: {reason}" for c, reason in result.rejected)
-                run.messages.append(note(CORRECT.format(rejected=rejected), "Fix rejected candidates"))
+                rejected = "\n".join(
+                    f"- {json.dumps(c)}: {reason}" for c, reason in result.rejected
+                )
+                run.messages.append(
+                    note(CORRECT.format(rejected=rejected), "Fix rejected candidates")
+                )
                 continue
             run.status = AgentRun.Status.DONE
             break
@@ -108,27 +117,46 @@ class _Turn:
         while True:
             if _stop_requested(run):
                 return _stop(run, AgentRun.Status.STOPPED, services.STOPPED_BY_STAFF)
-            if run.cost >= self.limits.run_cost_cap or spent_today() >= self.limits.daily_cost_cap:
+            if (
+                run.cost >= self.limits.run_cost_cap
+                or spent_today() >= self.limits.daily_cost_cap
+            ):
                 return _stop(run, AgentRun.Status.CAPPED, "Stopped at the cost cap.")
             if self.steps >= run.config.max_iterations:
-                return _stop(run, AgentRun.Status.FAILED, f"Stopped after {self.steps} steps without a final answer.")
+                return _stop(
+                    run,
+                    AgentRun.Status.FAILED,
+                    f"Stopped after {self.steps} steps without a final answer.",
+                )
             if time.monotonic() > self.deadline:
-                return _stop(run, AgentRun.Status.FAILED, "Stopped at the time limit without a final answer.")
+                return _stop(
+                    run,
+                    AgentRun.Status.FAILED,
+                    "Stopped at the time limit without a final answer.",
+                )
 
             wrap_up = bool(self.tools) and self.steps == run.config.max_iterations - 1
             if wrap_up:
                 run.messages.append(note(WRAP_UP, "Step limit"))
             tools = [] if wrap_up else self.tools
             # The run's time limit only holds if one slow call can't outlast it
-            seconds = min(settings.HLAGENTS_CALL_TIME_LIMIT, self.deadline - time.monotonic())
+            seconds = min(
+                settings.HLAGENTS_CALL_TIME_LIMIT, self.deadline - time.monotonic()
+            )
             result = call_with_limit(
-                lambda: self.provider.chat(model=run.model, messages=run.messages, tools=tools), seconds, run.model
+                lambda: self.provider.chat(
+                    model=run.model, messages=run.messages, tools=tools
+                ),
+                seconds,
+                run.model,
             )
             self.steps += 1
             run.iterations += 1
             run.input_tokens += result.input_tokens
             run.output_tokens += result.output_tokens
-            run.cost += run.provider.token_cost(result.input_tokens, result.output_tokens)
+            run.cost += run.provider.token_cost(
+                result.input_tokens, result.output_tokens
+            )
             run.messages.append(result.message)
 
             calls = result.message.get("tool_calls")
@@ -144,10 +172,18 @@ class _Turn:
                 if _stop_requested(run):
                     # Every call gets a reply, so the run can take a follow-up
                     for skipped in calls[index:]:
-                        run.messages.append(_tool_reply(skipped["function"]["name"], {"error": TOOL_STOPPED}))
-                    return _stop(run, AgentRun.Status.STOPPED, services.STOPPED_BY_STAFF)
+                        run.messages.append(
+                            _tool_reply(
+                                skipped["function"]["name"], {"error": TOOL_STOPPED}
+                            )
+                        )
+                    return _stop(
+                        run, AgentRun.Status.STOPPED, services.STOPPED_BY_STAFF
+                    )
                 name = call["function"]["name"]
-                output = _call_tool(name, call["function"].get("arguments") or {}, self.tool_names)
+                output = _call_tool(
+                    name, call["function"].get("arguments") or {}, self.tool_names
+                )
                 run.tool_calls += 1
                 run.cost += self.limits.tool_cost(name)
                 run.messages.append(_tool_reply(name, output))

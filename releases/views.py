@@ -1,7 +1,13 @@
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils import timezone
-from django.views.generic import ListView, DetailView, CreateView, TemplateView, UpdateView
+from django.views.generic import (
+    ListView,
+    DetailView,
+    CreateView,
+    TemplateView,
+    UpdateView,
+)
 from django.db.models import Count, Q
 from userprofile.guards import AppPermissionRequiredMixin
 
@@ -10,40 +16,40 @@ from .models import Release, App, Note, Feedback
 
 # Gated by any releases permission, managed in Django admin.
 class ReleasesPermissionMixin(AppPermissionRequiredMixin):
-    app_label = 'releases'
+    app_label = "releases"
 
 
 # Index: List of releases notes with most recent at the top.
 class ReleasesListView(ReleasesPermissionMixin, ListView):
     model = Release
-    template_name = 'releases/releases_list.html'
-    context_object_name = 'releases'
+    template_name = "releases/releases_list.html"
+    context_object_name = "releases"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Releases'
-        releases = Release.objects.all().filter(app=self.kwargs['app_pk'])
-        comments = Feedback.objects.filter(app=self.kwargs['app_pk'])
+        context["title"] = "Releases"
+        releases = Release.objects.all().filter(app=self.kwargs["app_pk"])
+        comments = Feedback.objects.filter(app=self.kwargs["app_pk"])
         totals = comments.aggregate(
-            unread=Count('pk', filter=Q(status='Unread')),
-            read=Count('pk', filter=Q(status='Read')),
-            total=Count('pk')
+            unread=Count("pk", filter=Q(status="Unread")),
+            read=Count("pk", filter=Q(status="Read")),
+            total=Count("pk"),
         )
-        app = App.objects.get(pk=self.kwargs['app_pk'])
-        context['app'] = app
-        context['releases'] = releases
-        context['totals'] = totals
-        context['now'] = timezone.now()
+        app = App.objects.get(pk=self.kwargs["app_pk"])
+        context["app"] = app
+        context["releases"] = releases
+        context["totals"] = totals
+        context["now"] = timezone.now()
         return context
 
 
 # General-use confirmation view for creating and updating.
 class ConfirmCreateView(ReleasesPermissionMixin, TemplateView):
-    template_name = 'releases/confirm.html'
+    template_name = "releases/confirm.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['now'] = timezone.now()
+        context["now"] = timezone.now()
 
         return context
 
@@ -51,12 +57,12 @@ class ConfirmCreateView(ReleasesPermissionMixin, TemplateView):
 # Releasess CRUD
 class ReleaseCreateView(ReleasesPermissionMixin, CreateView):
     model = Release
-    template_name = 'releases/create_update.html'
-    fields = ['app', 'major', 'minor', 'patch']
+    template_name = "releases/create_update.html"
+    fields = ["app", "major", "minor", "patch"]
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Create Release'
+        context["title"] = "Create Release"
         return context
 
     def form_valid(self, form):
@@ -64,7 +70,7 @@ class ReleaseCreateView(ReleasesPermissionMixin, CreateView):
             release = form.save(commit=False)
             release.author = self.request.user
             release.save()
-            return redirect(reverse('releases:confirm_release_create'))
+            return redirect(reverse("releases:confirm_release_create"))
         else:
             print(form.errors)
         return super().form_valid(form)
@@ -72,31 +78,31 @@ class ReleaseCreateView(ReleasesPermissionMixin, CreateView):
 
 class ReleaseDetailView(ReleasesPermissionMixin, DetailView):
     model = Release
-    template_name = 'releases/release_detail.html'
-    context_object_name = 'release'
+    template_name = "releases/release_detail.html"
+    context_object_name = "release"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Release'
+        context["title"] = "Release"
         return context
 
 
 # Notes and Apps C (no read, update, delete)
 class NoteCreateView(ReleasesPermissionMixin, CreateView):
     model = Note
-    template_name = 'releases/create_update.html'
-    fields = ['release', 'text']
+    template_name = "releases/create_update.html"
+    fields = ["release", "text"]
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Add Note'
+        context["title"] = "Add Note"
         return context
 
     def form_valid(self, form):
         if form.is_valid():
             release = form.save(commit=False)
             release.save()
-            return redirect(reverse('releases:confirm_note_create'))
+            return redirect(reverse("releases:confirm_note_create"))
         else:
             print(form.errors)
         return super().form_valid(form)
@@ -104,19 +110,19 @@ class NoteCreateView(ReleasesPermissionMixin, CreateView):
 
 class AppCreateView(ReleasesPermissionMixin, CreateView):
     model = App
-    template_name = 'releases/create_update.html'
-    fields = ['name', 'description']
+    template_name = "releases/create_update.html"
+    fields = ["name", "description"]
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Create App'
+        context["title"] = "Create App"
         return context
 
     def form_valid(self, form):
         if form.is_valid():
             app = form.save(commit=False)
             app.save()
-            return redirect(reverse('staff'))
+            return redirect(reverse("staff"))
         else:
             print(form.errors)
         return super().form_valid(form)
@@ -127,12 +133,12 @@ class AppCreateView(ReleasesPermissionMixin, CreateView):
 
 class FeedbackCreateView(ReleasesPermissionMixin, CreateView):
     model = Feedback
-    template_name = 'releases/create_update.html'
-    fields = ['app', 'short_description', 'text']
+    template_name = "releases/create_update.html"
+    fields = ["app", "short_description", "text"]
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Add Feedback'
+        context["title"] = "Add Feedback"
         return context
 
     def form_valid(self, form):
@@ -140,7 +146,7 @@ class FeedbackCreateView(ReleasesPermissionMixin, CreateView):
             feedback = form.save(commit=False)
             feedback.user = self.request.user
             feedback.save()
-            return redirect(reverse('releases:confirm_submit_feedback'))
+            return redirect(reverse("releases:confirm_submit_feedback"))
         else:
             print(form.errors)
         return super().form_valid(form)
@@ -149,58 +155,58 @@ class FeedbackCreateView(ReleasesPermissionMixin, CreateView):
 # User-facing dashboard of all feedback from any user for a given app.
 class FeedbackDashboardView(ReleasesPermissionMixin, ListView):
     model = Feedback
-    template_name = 'releases/feedback_dashboard.html'
-    context_object_name = 'feedback'
+    template_name = "releases/feedback_dashboard.html"
+    context_object_name = "feedback"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Feedback'
-        feedback = Feedback.objects.all().filter(app=self.kwargs['app_pk'])
-        app = App.objects.get(pk=self.kwargs['app_pk'])
-        context['app'] = app
-        context['feedback'] = feedback
-        context['now'] = timezone.now()
+        context["title"] = "Feedback"
+        feedback = Feedback.objects.all().filter(app=self.kwargs["app_pk"])
+        app = App.objects.get(pk=self.kwargs["app_pk"])
+        context["app"] = app
+        context["feedback"] = feedback
+        context["now"] = timezone.now()
         return context
 
 
 # Admin and developer-facing list of all feedback in an actionable board.
 class FeedbackListView(ReleasesPermissionMixin, ListView):
     model = Feedback
-    template_name = 'releases/feedback_list.html'
-    context_object_name = 'feedback'
+    template_name = "releases/feedback_list.html"
+    context_object_name = "feedback"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Feedback'
-        feedback = Feedback.objects.all().filter(app=self.kwargs['app_pk'])
-        app = App.objects.get(pk=self.kwargs['app_pk'])
-        context['app'] = app
-        context['feedback'] = feedback
-        context['now'] = timezone.now()
+        context["title"] = "Feedback"
+        feedback = Feedback.objects.all().filter(app=self.kwargs["app_pk"])
+        app = App.objects.get(pk=self.kwargs["app_pk"])
+        context["app"] = app
+        context["feedback"] = feedback
+        context["now"] = timezone.now()
         return context
 
 
 # Read details of a given comment, but no update or delete.
 class FeedbackDetailView(ReleasesPermissionMixin, DetailView):
     model = Feedback
-    template_name = 'releases/feedback_detail.html'
-    context_object_name = 'feedback'
+    template_name = "releases/feedback_detail.html"
+    context_object_name = "feedback"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['title'] = 'Feedback'
+        context["title"] = "Feedback"
         return context
 
 
 # Update a given feedback item.
 class FeedbackUpdateView(ReleasesPermissionMixin, UpdateView):
     model = Feedback
-    template_name = 'releases/create_update.html'
-    fields = ['app', 'short_description', 'text', 'status']
+    template_name = "releases/create_update.html"
+    fields = ["app", "short_description", "text", "status"]
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['now'] = timezone.now()
+        context["now"] = timezone.now()
 
         return context
 
@@ -208,7 +214,7 @@ class FeedbackUpdateView(ReleasesPermissionMixin, UpdateView):
         if form.is_valid():
             feedback = form.save(commit=False)
             feedback.save()
-            return redirect(reverse('releases:confirm_update_feedback'))
+            return redirect(reverse("releases:confirm_update_feedback"))
         else:
             print(form.errors)
         return super().form_valid(form)

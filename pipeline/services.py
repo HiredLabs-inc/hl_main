@@ -4,6 +4,7 @@ person or lead enrolled.
 Views decide who may call them (pipeline.guards); step permissions and who
 can be assigned are checked here.
 """
+
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, transaction
 from django.utils import timezone
@@ -60,7 +61,9 @@ def can_leave_step(user, step):
 
 
 @transaction.atomic
-def enroll(person, flow: Flow, actor, step: Step = None, assignee=None, lead=None) -> Enrollment:
+def enroll(
+    person, flow: Flow, actor, step: Step = None, assignee=None, lead=None
+) -> Enrollment:
     """Start person (or, in a lead flow, lead with person=None) on step
     (default: the flow's first step). Raises AlreadyEnrolled if they have an
     open enrollment in this flow."""
@@ -87,15 +90,24 @@ def enroll(person, flow: Flow, actor, step: Step = None, assignee=None, lead=Non
                 step_entered_at=timezone.now(),
             )
     except IntegrityError:
-        raise AlreadyEnrolled(f"{_user_label(person) if person else lead} is already enrolled in {flow}.")
+        raise AlreadyEnrolled(
+            f"{_user_label(person) if person else lead} is already enrolled in {flow}."
+        )
     _record(enrollment, actor, Activity.Kind.ENROLLED, to_value=step.title)
     if assignee is not None:
-        _record(enrollment, actor, Activity.Kind.ASSIGNEE_CHANGE, to_value=_user_label(assignee))
+        _record(
+            enrollment,
+            actor,
+            Activity.Kind.ASSIGNEE_CHANGE,
+            to_value=_user_label(assignee),
+        )
     return enrollment
 
 
 @transaction.atomic
-def move_to_step(enrollment: Enrollment, step: Step, actor, from_step: Step = None) -> Enrollment:
+def move_to_step(
+    enrollment: Enrollment, step: Step, actor, from_step: Step = None
+) -> Enrollment:
     """With from_step, refuse (StaleStep) unless the enrollment is still on it"""
     enrollment = _locked(enrollment)
     _check_open(enrollment)
@@ -107,11 +119,19 @@ def move_to_step(enrollment: Enrollment, step: Step, actor, from_step: Step = No
         return enrollment
     previous = enrollment.current_step
     if not can_leave_step(actor, previous):
-        raise PermissionDenied(f"Moving someone off {previous.title} needs {previous.required_permission}.")
+        raise PermissionDenied(
+            f"Moving someone off {previous.title} needs {previous.required_permission}."
+        )
     enrollment.current_step = step
     enrollment.step_entered_at = timezone.now()
     enrollment.save(update_fields=["current_step", "step_entered_at", "updated_at"])
-    _record(enrollment, actor, Activity.Kind.STEP_CHANGE, from_value=previous.title, to_value=step.title)
+    _record(
+        enrollment,
+        actor,
+        Activity.Kind.STEP_CHANGE,
+        from_value=previous.title,
+        to_value=step.title,
+    )
     return enrollment
 
 
@@ -154,9 +174,13 @@ def ending_options(enrollment: Enrollment, steps=None) -> dict:
             steps = Step.objects.filter(phase__flow_id=enrollment.flow_id)
         final = next((step for step in steps if step.completes_flow), None)
         refusals[Enrollment.Status.COMPLETED] = (
-            f"Move them to {final.title} first." if final else f"{flow} enrollments can't be completed; withdraw instead."
+            f"Move them to {final.title} first."
+            if final
+            else f"{flow} enrollments can't be completed; withdraw instead."
         )
-    refusals[Enrollment.Status.DROPPED] = f"{flow} enrollments can't be dropped; withdraw instead."
+    refusals[Enrollment.Status.DROPPED] = (
+        f"{flow} enrollments can't be dropped; withdraw instead."
+    )
     for rule in STATUS_RULES:
         rule(enrollment, refusals)
     return refusals
@@ -165,7 +189,11 @@ def ending_options(enrollment: Enrollment, steps=None) -> dict:
 def ending_choices(enrollment: Enrollment, steps=None) -> list:
     """The statuses this enrollment can end with (or switch to, if it has ended)"""
     refusals = ending_options(enrollment, steps)
-    return [status for status in Enrollment.Status if status in refusals and not refusals[status] and status != enrollment.status]
+    return [
+        status
+        for status in Enrollment.Status
+        if status in refusals and not refusals[status] and status != enrollment.status
+    ]
 
 
 def _change_status(enrollment, status, actor, reason=""):
@@ -238,7 +266,14 @@ def reopen(enrollment: Enrollment, actor, reason="") -> Enrollment:
     return enrollment
 
 
-def add_note(person, actor, text, kind=Activity.Kind.NOTE, enrollment: Enrollment = None, lead=None) -> Activity:
+def add_note(
+    person,
+    actor,
+    text,
+    kind=Activity.Kind.NOTE,
+    enrollment: Enrollment = None,
+    lead=None,
+) -> Activity:
     """A note or a record of contact (email, phone, in person) about a person,
     or a lead (person=None)"""
     if kind not in Activity.CONTACT_KINDS:
@@ -253,7 +288,14 @@ def add_note(person, actor, text, kind=Activity.Kind.NOTE, enrollment: Enrollmen
         lead.pk if lead else None,
     ):
         raise ValidationError("That enrollment belongs to someone else.")
-    return Activity.objects.create(person=person, lead=lead, enrollment=enrollment, kind=kind, text=text, actor=actor)
+    return Activity.objects.create(
+        person=person,
+        lead=lead,
+        enrollment=enrollment,
+        kind=kind,
+        text=text,
+        actor=actor,
+    )
 
 
 def record_document_opened(person, actor, document):
@@ -282,10 +324,14 @@ def complete_triage(intake: Enrollment, flows, actor, assignee=None):
     for flow in flows:
         if flow.pk == intake.flow_id:
             continue
-        if Enrollment.objects.filter(person_id=intake.person_id, flow=flow, ended_at__isnull=True).exists():
+        if Enrollment.objects.filter(
+            person_id=intake.person_id, flow=flow, ended_at__isnull=True
+        ).exists():
             continue
         created.append(enroll(intake.person, flow, actor, assignee=assignee))
-    open_flows = Enrollment.objects.filter(person_id=intake.person_id, ended_at__isnull=True).exclude(flow_id=intake.flow_id)
+    open_flows = Enrollment.objects.filter(
+        person_id=intake.person_id, ended_at__isnull=True
+    ).exclude(flow_id=intake.flow_id)
     for enrollment in open_flows.filter(assignee__isnull=True):
         assign(enrollment, assignee, actor)
     if not open_flows.exists():

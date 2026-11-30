@@ -1,5 +1,6 @@
 """IDEA-011 S2: the signup form's status and services, and the rules that go
 with them (design §3.2)."""
+
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
@@ -36,10 +37,17 @@ class StatusFormTest(TestCase):
         self.user = verified_user()
         self.profile = Profile.objects.create(user=self.user)
 
-    def form(self, status=None, services=SERVICES["resume"], veteran=True, doc=True, **extra):
+    def form(
+        self, status=None, services=SERVICES["resume"], veteran=True, doc=True, **extra
+    ):
         data = {
-            "first_name": "Pat", "last_name": "Lee", "city": "Portland", "state": "OR", "phone": "555-0100",
-            "linkedin": "https://www.linkedin.com/in/pat", **services,
+            "first_name": "Pat",
+            "last_name": "Lee",
+            "city": "Portland",
+            "state": "OR",
+            "phone": "555-0100",
+            "linkedin": "https://www.linkedin.com/in/pat",
+            **services,
         }
         if status is not None:
             data["status"] = status
@@ -50,20 +58,35 @@ class StatusFormTest(TestCase):
         if doc:
             files["service_doc"] = pdf()
         # A fresh copy each time: a form mutates the instance it validates
-        return ProfileForm(data, files=files, instance=Profile.objects.get(pk=self.profile.pk))
+        return ProfileForm(
+            data, files=files, instance=Profile.objects.get(pk=self.profile.pk)
+        )
 
     def test_each_status_with_each_service_choice(self):
         for status, (is_veteran, is_fi) in STATUSES.items():
             for name, services in SERVICES.items():
                 with self.subTest(status=status, services=name):
-                    self.profile = Profile.objects.create(user=verified_user(f"{status}-{name}@example.com"))
+                    self.profile = Profile.objects.create(
+                        user=verified_user(f"{status}-{name}@example.com")
+                    )
                     form = self.form(status=status, services=services)
                     self.assertTrue(form.is_valid(), form.errors)
                     form.save()
                     self.profile.refresh_from_db()
-                    self.assertEqual((self.profile.is_veteran, self.profile.is_formerly_incarcerated), (is_veteran, is_fi))
-                    self.assertEqual(self.profile.wants_resume_job_search, "wants_resume_job_search" in services)
-                    self.assertEqual(self.profile.wants_boot_camp, "wants_boot_camp" in services)
+                    self.assertEqual(
+                        (
+                            self.profile.is_veteran,
+                            self.profile.is_formerly_incarcerated,
+                        ),
+                        (is_veteran, is_fi),
+                    )
+                    self.assertEqual(
+                        self.profile.wants_resume_job_search,
+                        "wants_resume_job_search" in services,
+                    )
+                    self.assertEqual(
+                        self.profile.wants_boot_camp, "wants_boot_camp" in services
+                    )
 
     def test_status_is_required(self):
         form = self.form(status=None)
@@ -125,13 +148,23 @@ class UpdateProfileFormTest(TestCase):
     def setUp(self):
         self.user = verified_user("fi@example.com")
         self.profile = Profile.objects.create(
-            user=self.user, is_onboarded=True, is_veteran=False, is_formerly_incarcerated=True
+            user=self.user,
+            is_onboarded=True,
+            is_veteran=False,
+            is_formerly_incarcerated=True,
         )
 
     def test_update_has_no_status_and_keeps_it(self):
         form = ProfileForm(
-            {"first_name": "Pat", "last_name": "Lee", "city": "Portland", "state": "OR", "phone": "555-0100",
-             "linkedin": "https://www.linkedin.com/in/pat", "wants_boot_camp": "on"},
+            {
+                "first_name": "Pat",
+                "last_name": "Lee",
+                "city": "Portland",
+                "state": "OR",
+                "phone": "555-0100",
+                "linkedin": "https://www.linkedin.com/in/pat",
+                "wants_boot_camp": "on",
+            },
             files={"resume": pdf("resume.pdf")},
             instance=self.profile,
         )
@@ -140,7 +173,10 @@ class UpdateProfileFormTest(TestCase):
         form.save()
         self.profile.refresh_from_db()
         self.assertTrue(self.profile.wants_boot_camp)
-        self.assertEqual((self.profile.is_veteran, self.profile.is_formerly_incarcerated), (False, True))
+        self.assertEqual(
+            (self.profile.is_veteran, self.profile.is_formerly_incarcerated),
+            (False, True),
+        )
 
     def test_formerly_incarcerated_update_page_has_no_dd214_input(self):
         self.client.force_login(self.user)
@@ -152,4 +188,7 @@ class UpdateProfileFormTest(TestCase):
         vet = verified_user("vet@example.com")
         Profile.objects.create(user=vet, is_onboarded=True, is_veteran=True)
         self.client.force_login(vet)
-        self.assertContains(self.client.get(reverse("userprofile:profile_update_view")), 'name="service_doc"')
+        self.assertContains(
+            self.client.get(reverse("userprofile:profile_update_view")),
+            'name="service_doc"',
+        )

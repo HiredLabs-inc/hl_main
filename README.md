@@ -86,6 +86,17 @@ docker compose run --rm django python manage.py createsuperuser
 Pull requests are welcome. For major changes, please open an issue first to discuss the change. Please see
 CODE_OF_CONDUCT.md for details on our code of conduct.
 
+#### Checks before pushing
+CI (`CI / checks`) is required on `develop`, `staging` and `main`. Run the same checks locally first, against a
+Postgres database (the dev settings read its host from `POSTGRES_HOST`, default `db`):
+```bash
+ruff format .
+docker compose run --rm django python manage.py check --fail-level WARNING
+docker compose run --rm django python manage.py makemigrations --check --dry-run
+docker compose run --rm django python manage.py test --noinput
+```
+Run `ruff format .` (not `--check`) to fix formatting, then commit the result. Lint (`ruff check`) is not part of CI yet.
+
 [![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg)](code_of_conduct.md)
 ## License
 [GPL-3.0 license](https://www.gnu.org/licenses/gpl-3.0.en.html)_

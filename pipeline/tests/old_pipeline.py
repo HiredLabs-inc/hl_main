@@ -1,6 +1,7 @@
 """The old cold_apply pipeline tables that pipeline/0002_seed_flows reads from.
 cold_apply/0004 drops them, so tests that run the seed recreate them from the
 models as they were when it ran."""
+
 import importlib
 from functools import cache
 
@@ -19,7 +20,10 @@ def old_apps():
     saw them, and pipeline's models as they are now (0004 added a column the
     seed's own state doesn't know about)"""
     # userprofile is at 0027 so Profile has no bootcamp column, as in the test database
-    nodes = [("pipeline", "0004_enrollment_endings"), ("userprofile", "0027_remove_profile_bootcamp")]
+    nodes = [
+        ("pipeline", "0004_enrollment_endings"),
+        ("userprofile", "0027_remove_profile_bootcamp"),
+    ]
     return MigrationLoader(None, ignore_no_migrations=True).project_state(nodes).apps
 
 

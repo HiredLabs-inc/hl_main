@@ -18,7 +18,14 @@ class FakeProvider(ChatProvider):
         self.calls = []
 
     def chat(self, model, messages, tools, options=None):
-        self.calls.append({"model": model, "messages": [dict(m) for m in messages], "tools": tools, "options": options})
+        self.calls.append(
+            {
+                "model": model,
+                "messages": [dict(m) for m in messages],
+                "tools": tools,
+                "options": options,
+            }
+        )
         reply = self.replies.pop(0)
         if isinstance(reply, Exception):
             raise reply
@@ -30,7 +37,14 @@ def tool_call(name="web_search", tokens=(100, 20), **arguments):
         message={
             "role": "assistant",
             "content": "",
-            "tool_calls": [{"function": {"name": name, "arguments": arguments or {"query": "grants"}}}],
+            "tool_calls": [
+                {
+                    "function": {
+                        "name": name,
+                        "arguments": arguments or {"query": "grants"},
+                    }
+                }
+            ],
         },
         input_tokens=tokens[0],
         output_tokens=tokens[1],
@@ -41,7 +55,11 @@ def answer(candidates, fenced=False, tokens=(200, 50)):
     text = candidates if isinstance(candidates, str) else json.dumps(candidates)
     if fenced:
         text = f"```json\n{text}\n```"
-    return ChatResult(message={"role": "assistant", "content": text}, input_tokens=tokens[0], output_tokens=tokens[1])
+    return ChatResult(
+        message={"role": "assistant", "content": text},
+        input_tokens=tokens[0],
+        output_tokens=tokens[1],
+    )
 
 
 _ids = itertools.count(1)
@@ -49,7 +67,12 @@ _ids = itertools.count(1)
 
 def make_provider(**kwargs):
     return ProviderConfig.objects.create(
-        **{"name": f"Test provider {next(_ids)}", "kind": "ollama", "secret_env": "", **kwargs}
+        **{
+            "name": f"Test provider {next(_ids)}",
+            "kind": "ollama",
+            "secret_env": "",
+            **kwargs,
+        }
     )
 
 
@@ -71,13 +94,21 @@ def make_config(agent_type="funding", provider=None, **kwargs):
 def cite(run, candidates):
     """Add a tool result that mentions the candidates, as if the agent had found
     them, so they pass the check against sources."""
-    run.messages.append({"role": "tool", "tool_name": "web_search", "content": json.dumps({"results": candidates})})
+    run.messages.append(
+        {
+            "role": "tool",
+            "tool_name": "web_search",
+            "content": json.dumps({"results": candidates}),
+        }
+    )
     run.save()
     return candidates
 
 
 def make_run(config=None, **kwargs):
-    user = User.objects.get_or_create(username="staff@example.com", defaults={"is_staff": True})[0]
+    user = User.objects.get_or_create(
+        username="staff@example.com", defaults={"is_staff": True}
+    )[0]
     return services.create_run(config or make_config(), user, **kwargs)
 
 

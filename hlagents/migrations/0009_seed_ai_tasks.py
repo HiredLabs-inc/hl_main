@@ -3,6 +3,7 @@
 (settings.GEMINI_MODEL), so nothing changes on deploy. Rates are 0 until an
 admin enters Gemini's in /agents/settings/.
 """
+
 from django.conf import settings
 from django.db import migrations
 
@@ -11,7 +12,13 @@ GEMINI_PROVIDER = "Gemini on Vertex"
 # The tuning resume generation used before it moved here, except the output limit.
 # gemini-3.8-flash often thinks anyway (650-950 tokens) despite thinking_budget 0, and
 # thinking counts against max_output_tokens, so 1024 cut replies off (BUG-049).
-OPTIONS = {"temperature": 0.5, "top_p": 0.8, "top_k": 40, "max_output_tokens": 8192, "thinking_budget": 0}
+OPTIONS = {
+    "temperature": 0.5,
+    "top_p": 0.8,
+    "top_k": 40,
+    "max_output_tokens": 8192,
+    "thinking_budget": 0,
+}
 
 OVERVIEW_INSTRUCTIONS = """You write the overview (summary) section of resumes for U.S. military veterans who are \
 looking for civilian jobs.
@@ -61,7 +68,9 @@ TASKS = {
 def seed(apps, schema_editor):
     ProviderConfig = apps.get_model("hlagents", "ProviderConfig")
     TaskConfig = apps.get_model("hlagents", "TaskConfig")
-    provider, _ = ProviderConfig.objects.get_or_create(name=GEMINI_PROVIDER, defaults={"kind": "gemini"})
+    provider, _ = ProviderConfig.objects.get_or_create(
+        name=GEMINI_PROVIDER, defaults={"kind": "gemini"}
+    )
     for key, instructions in TASKS.items():
         TaskConfig.objects.get_or_create(
             key=key,
@@ -76,12 +85,12 @@ def seed(apps, schema_editor):
 
 def unseed(apps, schema_editor):
     apps.get_model("hlagents", "TaskConfig").objects.filter(key__in=TASKS).delete()
-    apps.get_model("hlagents", "ProviderConfig").objects.filter(name=GEMINI_PROVIDER, agents=None, tasks=None).delete()
-
+    apps.get_model("hlagents", "ProviderConfig").objects.filter(
+        name=GEMINI_PROVIDER, agents=None, tasks=None
+    ).delete()
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("hlagents", "0008_ai_tasks"),
     ]

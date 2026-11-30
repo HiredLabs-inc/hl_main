@@ -7,17 +7,22 @@ CLOUDRUN_*_URL entries in the app secret; the deterministic host is derived
 here from the running service's name and the project number from the metadata
 server, so both URLs work without editing the secret.
 """
+
 import logging
 import os
 import urllib.request
 
 logger = logging.getLogger(__name__)
 
-METADATA_URL = "http://metadata.google.internal/computeMetadata/v1/project/numeric-project-id"
+METADATA_URL = (
+    "http://metadata.google.internal/computeMetadata/v1/project/numeric-project-id"
+)
 
 
 def _project_number():
-    request = urllib.request.Request(METADATA_URL, headers={"Metadata-Flavor": "Google"})
+    request = urllib.request.Request(
+        METADATA_URL, headers={"Metadata-Flavor": "Google"}
+    )
     with urllib.request.urlopen(request, timeout=2) as response:
         return response.read().decode().strip()
 
@@ -33,6 +38,8 @@ def deterministic_host(region):
     try:
         number = _project_number()
     except OSError:
-        logger.warning("Could not read the project number from the metadata server", exc_info=True)
+        logger.warning(
+            "Could not read the project number from the metadata server", exc_info=True
+        )
         return None
     return f"{service}-{number}.{region}.run.app"

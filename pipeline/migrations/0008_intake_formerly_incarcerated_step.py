@@ -2,6 +2,7 @@
 incarcerated status. It sits between Verify Veteran Status and Triage. Existing
 steps get their applies_to keys here; people already past the veteran step are
 not moved (design §3.3)."""
+
 from django.db import migrations, models
 
 INTAKE_SLUG = "intake"
@@ -19,7 +20,9 @@ def add_status_step(apps, schema_editor):
     intake = Flow.objects.filter(slug=INTAKE_SLUG).first()
     if intake is None:
         return  # fresh database without the seeded flows
-    Step.objects.filter(phase__flow=intake, required_permission=VETERAN_REVIEW_PERMISSION).update(applies_to=VETERAN_KEY)
+    Step.objects.filter(
+        phase__flow=intake, required_permission=VETERAN_REVIEW_PERMISSION
+    ).update(applies_to=VETERAN_KEY)
     if Step.objects.filter(phase__flow=intake, title=STATUS_STEP).exists():
         return
     triage = Step.objects.filter(phase__flow=intake, title=TRIAGE_STEP).first()
@@ -41,12 +44,13 @@ def add_status_step(apps, schema_editor):
 
 def remove_status_step(apps, schema_editor):
     Step = apps.get_model("pipeline", "Step")
-    Step.objects.filter(title=STATUS_STEP, required_permission=STATUS_REVIEW_PERMISSION).delete()
+    Step.objects.filter(
+        title=STATUS_STEP, required_permission=STATUS_REVIEW_PERMISSION
+    ).delete()
     Step.objects.filter(applies_to=VETERAN_KEY).update(applies_to="")
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("pipeline", "0007_work_lead_flows"),
     ]

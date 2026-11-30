@@ -20,12 +20,20 @@ class BootcampToWantsBootCampTest(TransactionTestCase):
         old = executor.loader.project_state(BEFORE).apps
         User = old.get_model("auth", "User")
         Profile = old.get_model("userprofile", "Profile")
-        Profile.objects.create(user=User.objects.create(username="yes@example.com"), bootcamp=True)
-        Profile.objects.create(user=User.objects.create(username="no@example.com"), bootcamp=False)
+        Profile.objects.create(
+            user=User.objects.create(username="yes@example.com"), bootcamp=True
+        )
+        Profile.objects.create(
+            user=User.objects.create(username="no@example.com"), bootcamp=False
+        )
 
         executor = MigrationExecutor(connection)
         executor.migrate(AFTER)
         Profile = global_apps.get_model("userprofile", "Profile")
-        self.assertTrue(Profile.objects.get(user__username="yes@example.com").wants_boot_camp)
-        self.assertFalse(Profile.objects.get(user__username="no@example.com").wants_boot_camp)
+        self.assertTrue(
+            Profile.objects.get(user__username="yes@example.com").wants_boot_camp
+        )
+        self.assertFalse(
+            Profile.objects.get(user__username="no@example.com").wants_boot_camp
+        )
         self.assertFalse(any(f.name == "bootcamp" for f in Profile._meta.get_fields()))

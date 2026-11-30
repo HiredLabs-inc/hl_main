@@ -34,7 +34,9 @@ class ServiceDocAccessTest(TestCase):
         self.profile = Profile.objects.create(user=self.vet)
         self.profile.service_doc.save("dd214.pdf", ContentFile(b"%PDF-1.4"))
         self.doc_url = reverse("service_doc", args=[self.vet.pk])
-        self.status_url = reverse("userprofile:veteran_status_update_view", args=[self.vet.pk])
+        self.status_url = reverse(
+            "userprofile:veteran_status_update_view", args=[self.vet.pk]
+        )
 
     def test_migration_created_reviewer_group(self):
         group = Group.objects.get(name="Veteran reviewers")
@@ -48,7 +50,9 @@ class ServiceDocAccessTest(TestCase):
 
     def test_anonymous_sent_to_login(self):
         for url in (self.doc_url, self.status_url):
-            self.assertTrue(self.client.get(url).url.startswith(reverse("account_login")), url)
+            self.assertTrue(
+                self.client.get(url).url.startswith(reverse("account_login")), url
+            )
 
     def test_staff_without_permission_forbidden(self):
         self.client.force_login(verified_user("staff@example.com", is_staff=True))
@@ -68,17 +72,27 @@ class ServiceDocAccessTest(TestCase):
         self.client.force_login(user)
         self.assertEqual(self.client.get(self.doc_url).status_code, 403)
 
-    @mock.patch("userprofile.views.generate_signed_url", return_value="https://storage.example/signed")
+    @mock.patch(
+        "userprofile.views.generate_signed_url",
+        return_value="https://storage.example/signed",
+    )
     def test_reviewer_redirected_to_short_signed_url_and_logged(self, signed_url):
         self.client.force_login(reviewer())
         with self.assertLogs("hl_main.audit", level="INFO") as logs:
             response = self.client.get(self.doc_url)
-        self.assertRedirects(response, "https://storage.example/signed", fetch_redirect_response=False)
-        self.assertEqual(signed_url.call_args.kwargs["object_name"], self.profile.service_doc.name)
+        self.assertRedirects(
+            response, "https://storage.example/signed", fetch_redirect_response=False
+        )
+        self.assertEqual(
+            signed_url.call_args.kwargs["object_name"], self.profile.service_doc.name
+        )
         self.assertEqual(signed_url.call_args.kwargs["expiration"], 600)
         self.assertIn(f"user {self.vet.pk}", logs.output[0])
 
-    @mock.patch("userprofile.views.generate_signed_url", return_value="https://storage.example/signed")
+    @mock.patch(
+        "userprofile.views.generate_signed_url",
+        return_value="https://storage.example/signed",
+    )
     def test_superuser_allowed(self, signed_url):
         superuser = verified_user("super@example.com", is_staff=True, is_superuser=True)
         self.client.force_login(superuser)
@@ -113,19 +127,26 @@ class VeteranStatusButtonTest(TestCase):
         self.participant = Participant.objects.create(user=self.vet)
         # Staff review veteran status from the person's workspace
         self.url = reverse("staff_person", args=[self.vet.pk])
-        self.status_url = reverse("userprofile:veteran_status_update_view", args=[self.vet.pk])
+        self.status_url = reverse(
+            "userprofile:veteran_status_update_view", args=[self.vet.pk]
+        )
 
     def test_button_only_for_reviewers(self):
         for user, shown in (
             (verified_user("staff@example.com", is_staff=True), False),
             (reviewer(), True),
-            (verified_user("super@example.com", is_staff=True, is_superuser=True), True),
+            (
+                verified_user("super@example.com", is_staff=True, is_superuser=True),
+                True,
+            ),
         ):
             with self.subTest(user=user.email):
                 self.client.force_login(user)
                 response = self.client.get(self.url)
                 self.assertEqual(response.status_code, 200)
-                (self.assertContains if shown else self.assertNotContains)(response, self.status_url)
+                (self.assertContains if shown else self.assertNotContains)(
+                    response, self.status_url
+                )
 
 
 class ServiceDocAdminTest(TestCase):
@@ -155,5 +176,7 @@ class ServiceDocAdminTest(TestCase):
         self.client.force_login(superuser)
         for model in ("profile", "veteranprofile"):
             with self.subTest(model=model):
-                response = self.client.get(reverse(f"admin:userprofile_{model}_changelist"), {"q": "vet"})
+                response = self.client.get(
+                    reverse(f"admin:userprofile_{model}_changelist"), {"q": "vet"}
+                )
                 self.assertEqual(response.status_code, 200)

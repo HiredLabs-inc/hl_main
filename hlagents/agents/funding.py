@@ -1,23 +1,68 @@
 from urllib.parse import urlsplit
 
-from .base import HOME_PAGE, LISTING_OR_NEWS, URL_PATTERN, AgentType, normalize, normalize_url
+from .base import (
+    HOME_PAGE,
+    LISTING_OR_NEWS,
+    URL_PATTERN,
+    AgentType,
+    normalize,
+    normalize_url,
+)
 
 # Sites that list or write about other funders' grants. A lead's URL has to be
 # the funder's own page. Subdomains are blocked too.
 BLOCKED_DOMAINS = {
     # Grant listings and directories
-    "candid.org", "causeiq.com", "foundationcenter.org", "fundsforngos.org", "grantadvisor.org",
-    "grantforward.com", "grantgopher.com", "grantsmarts.com", "grantsoffice.com", "grantspace.org",
-    "grantstation.com", "grantwatch.com", "guidestar.org", "insidephilanthropy.com", "instrumentl.com",
-    "philanthropynewsdigest.org", "propublica.org", "stemgrants.com",
+    "candid.org",
+    "causeiq.com",
+    "foundationcenter.org",
+    "fundsforngos.org",
+    "grantadvisor.org",
+    "grantforward.com",
+    "grantgopher.com",
+    "grantsmarts.com",
+    "grantsoffice.com",
+    "grantspace.org",
+    "grantstation.com",
+    "grantwatch.com",
+    "guidestar.org",
+    "insidephilanthropy.com",
+    "instrumentl.com",
+    "philanthropynewsdigest.org",
+    "propublica.org",
+    "stemgrants.com",
     # News, press releases and social media
-    "accesswire.com", "apnews.com", "businesswire.com", "facebook.com", "forbes.com", "globenewswire.com",
-    "linkedin.com", "medium.com", "msn.com", "newswire.com", "nytimes.com", "patch.com", "prnewswire.com",
-    "prweb.com", "reuters.com", "washingtonpost.com", "wikipedia.org", "yahoo.com", "youtube.com",
+    "accesswire.com",
+    "apnews.com",
+    "businesswire.com",
+    "facebook.com",
+    "forbes.com",
+    "globenewswire.com",
+    "linkedin.com",
+    "medium.com",
+    "msn.com",
+    "newswire.com",
+    "nytimes.com",
+    "patch.com",
+    "prnewswire.com",
+    "prweb.com",
+    "reuters.com",
+    "washingtonpost.com",
+    "wikipedia.org",
+    "yahoo.com",
+    "youtube.com",
 }
 # A funder's own news pages: hosts like newsroom.example.com, paths like /news/...
 NEWS_HOST_PREFIXES = ("news.", "newsroom.", "press.", "blog.")
-NEWS_PATH_SEGMENTS = {"news", "newsroom", "press", "press-release", "press-releases", "blog", "stories"}
+NEWS_PATH_SEGMENTS = {
+    "news",
+    "newsroom",
+    "press",
+    "press-release",
+    "press-releases",
+    "blog",
+    "stories",
+}
 
 
 def is_listing_or_news(url) -> bool:
@@ -56,4 +101,7 @@ class FundingAgent(AgentType):
 
     def in_sources(self, value, sources):
         url = normalize_url(value)
-        return bool(url) and url in {normalize_url(found.rstrip(".,;:")) for found in URL_PATTERN.findall(sources)}
+        return bool(url) and url in {
+            normalize_url(found.rstrip(".,;:"))
+            for found in URL_PATTERN.findall(sources)
+        }

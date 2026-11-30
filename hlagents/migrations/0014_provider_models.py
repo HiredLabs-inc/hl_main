@@ -3,6 +3,7 @@
 Each provider starts with the models its agents and tasks use now. Ollama Cloud
 also gets the prototype's model, which its agents used before 0013.
 """
+
 from importlib import import_module
 
 from django.db import migrations, models
@@ -14,7 +15,9 @@ seed_0013 = import_module("hlagents.migrations.0013_agents_on_gemini")
 def seed_models(apps, schema_editor):
     ProviderConfig = apps.get_model("hlagents", "ProviderConfig")
     for provider in ProviderConfig.objects.all():
-        used = list(provider.agents.values_list("model", flat=True)) + list(provider.tasks.values_list("model", flat=True))
+        used = list(provider.agents.values_list("model", flat=True)) + list(
+            provider.tasks.values_list("model", flat=True)
+        )
         if provider.name == seed_0013.OLLAMA_PROVIDER:
             used.append(seed_0002.DEFAULT_MODEL)
         provider.models = list(dict.fromkeys(m for m in used if m))

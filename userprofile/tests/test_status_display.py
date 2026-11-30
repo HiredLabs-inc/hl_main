@@ -1,5 +1,6 @@
 """IDEA-011 S4: staff badges, the person page services and status, and the people
 table (design §3.5, §3.6)."""
+
 from django.test import TestCase
 from django.urls import reverse
 
@@ -12,7 +13,15 @@ from .test_onboarding import verified_user
 from .test_service_doc import reviewer
 
 
-def person_with(email, veteran=False, fi=False, verified=False, fi_verified=False, resume=False, boot_camp=False):
+def person_with(
+    email,
+    veteran=False,
+    fi=False,
+    verified=False,
+    fi_verified=False,
+    resume=False,
+    boot_camp=False,
+):
     user = verified_user(email)
     Profile.objects.create(
         user=user,
@@ -42,7 +51,15 @@ class PersonPageTest(TestCase):
         self.assertNotContains(response, "Veteran unverified")
 
     def test_both_badges_and_verified_states(self):
-        response = self.page(person_with("both@example.com", veteran=True, fi=True, verified=True, fi_verified=True))
+        response = self.page(
+            person_with(
+                "both@example.com",
+                veteran=True,
+                fi=True,
+                verified=True,
+                fi_verified=True,
+            )
+        )
         self.assertContains(response, "Vet + FI")
         self.assertContains(response, "Veteran verified")
         self.assertContains(response, "FI verified")

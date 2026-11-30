@@ -4,6 +4,7 @@
 A prompt or default request is only replaced if it is still the one 0002
 seeded, so edits made in the settings page are kept.
 """
+
 from importlib import import_module
 
 from django.contrib.auth.management import create_permissions
@@ -109,7 +110,10 @@ DEFAULT_REQUESTS = {
     "Funding opportunities": "Find up to 10 funding opportunities for our veteran tech training programs.",
     "Outreach partners": "Find 10 people at veteran-serving organizations who could refer veterans to our boot camps.",
 }
-PROMPTS = {"Funding opportunities": FUNDING_PROMPT, "Outreach partners": OUTREACH_PROMPT}
+PROMPTS = {
+    "Funding opportunities": FUNDING_PROMPT,
+    "Outreach partners": OUTREACH_PROMPT,
+}
 
 
 def create_agent_admins_group(apps, schema_editor):
@@ -122,7 +126,11 @@ def create_agent_admins_group(apps, schema_editor):
     Group = apps.get_model("auth", "Group")
     Permission = apps.get_model("auth", "Permission")
     group, _ = Group.objects.get_or_create(name=AGENT_ADMINS_GROUP)
-    group.permissions.add(*Permission.objects.filter(content_type__app_label="hlagents", codename__in=PERMISSIONS))
+    group.permissions.add(
+        *Permission.objects.filter(
+            content_type__app_label="hlagents", codename__in=PERMISSIONS
+        )
+    )
 
 
 def delete_agent_admins_group(apps, schema_editor):
@@ -144,7 +152,9 @@ def _replace(apps, old_prompts, new_prompts, old_requests, new_requests):
 
 
 SEEDED_PROMPTS = {agent["name"]: agent["system_prompt"] for agent in seed_0002.AGENTS}
-SEEDED_REQUESTS = {agent["name"]: agent["default_request"] for agent in seed_0002.AGENTS}
+SEEDED_REQUESTS = {
+    agent["name"]: agent["default_request"] for agent in seed_0002.AGENTS
+}
 
 
 def update_prompts(apps, schema_editor):

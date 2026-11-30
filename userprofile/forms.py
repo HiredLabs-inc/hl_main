@@ -14,6 +14,7 @@ from .models import Profile, VeteranProfile, Comment
 
 logger = logging.getLogger(__name__)
 
+
 class HoneypotInput(forms.TextInput):
     """A text input that people never see (components/form_input.html hides
     fields whose widget is_hidden) but form-filling bots do."""
@@ -31,7 +32,9 @@ class BotCheckForm(forms.Form):
 
     BOT_CHECK_ERROR = _("We couldn't confirm you're a person. Please try again.")
 
-    website = forms.CharField(required=False, label="Leave this empty", widget=HoneypotInput())
+    website = forms.CharField(
+        required=False, label="Leave this empty", widget=HoneypotInput()
+    )
 
     def __init__(self, *args, request=None, **kwargs):
         self.request = request
@@ -56,7 +59,9 @@ class SignupEmailForm(BotCheckForm):
     email = forms.EmailField(
         max_length=150,
         label=_("Email"),
-        widget=forms.EmailInput(attrs={"autocomplete": "email", "placeholder": _("you@example.com")}),
+        widget=forms.EmailInput(
+            attrs={"autocomplete": "email", "placeholder": _("you@example.com")}
+        ),
     )
 
     field_order = ["email", "website"]
@@ -72,6 +77,7 @@ class BotCheckedResetPasswordForm(BotCheckForm, ResetPasswordForm):
 class ButtonRadioSelectWidget(forms.RadioSelect):
     template_name = "forms/widgets/button_radio_select.html"
 
+
 class ProfileForm(forms.ModelForm):
     """Signup (onboarding) and profile update. Signup asks for status and
     services; the update page doesn't change status (IDEA-011 §7: staff only)."""
@@ -86,7 +92,13 @@ class ProfileForm(forms.ModelForm):
     VETERAN_STATUSES = {"veteran", "both"}
     FORMERLY_INCARCERATED_STATUSES = {"formerly_incarcerated", "both"}
     # Shown and required only for veteran status (design §3.2)
-    VETERAN_FIELDS = ["service_branch", "military_specialiaty", "years_of_service", "rank_at_separation", "service_doc"]
+    VETERAN_FIELDS = [
+        "service_branch",
+        "military_specialiaty",
+        "years_of_service",
+        "rank_at_separation",
+        "service_doc",
+    ]
     PERSONAL_FIELDS = [
         "first_name",
         "last_name",
@@ -139,7 +151,9 @@ class ProfileForm(forms.ModelForm):
             return self["status"].value() or ""
         instance = self.instance
         if instance.is_formerly_incarcerated:
-            return "both" if instance.is_veteran is not False else "formerly_incarcerated"
+            return (
+                "both" if instance.is_veteran is not False else "formerly_incarcerated"
+            )
         return "veteran" if instance.is_veteran is not False else ""
 
     class Meta:
@@ -210,7 +224,10 @@ class ProfileForm(forms.ModelForm):
         cleaned_data = super().clean()
         if not self.signing_up or "status" not in cleaned_data:
             return cleaned_data
-        if not (cleaned_data.get("wants_resume_job_search") or cleaned_data.get("wants_boot_camp")):
+        if not (
+            cleaned_data.get("wants_resume_job_search")
+            or cleaned_data.get("wants_boot_camp")
+        ):
             self.add_error("wants_resume_job_search", "Choose at least one service.")
         if cleaned_data["status"] in self.VETERAN_STATUSES:
             for name in self.VETERAN_FIELDS:
@@ -222,7 +239,9 @@ class ProfileForm(forms.ModelForm):
         if self.signing_up:
             status = self.cleaned_data["status"]
             self.instance.is_veteran = status in self.VETERAN_STATUSES
-            self.instance.is_formerly_incarcerated = status in self.FORMERLY_INCARCERATED_STATUSES
+            self.instance.is_formerly_incarcerated = (
+                status in self.FORMERLY_INCARCERATED_STATUSES
+            )
             if not self.instance.is_veteran:
                 # No veteran details or DD214 for people who aren't veterans
                 for name in self.VETERAN_FIELDS:
@@ -232,6 +251,7 @@ class ProfileForm(forms.ModelForm):
         instance.user.last_name = self.cleaned_data["last_name"]
         instance.user.save()
         return instance
+
 
 class VeteranProfileForm(forms.ModelForm):
     use_required_attribute = False
@@ -245,15 +265,18 @@ class VeteranProfileForm(forms.ModelForm):
             "rank_at_separation",
         ]
 
+
 class UploadResumeForm(forms.ModelForm):
     class Meta:
         model = Profile
         fields = ["resume"]
 
+
 class UploadServiceDocForm(forms.ModelForm):
     class Meta:
         model = VeteranProfile
         fields = ["service_doc"]
+
 
 class ProfileServicePackageForm(forms.ModelForm):
     use_required_attribute = False
@@ -263,10 +286,12 @@ class ProfileServicePackageForm(forms.ModelForm):
         fields = ["service_package"]
         widgets = {"service_package": ButtonRadioSelectWidget}
 
+
 class VeteranStatusUpdateForm(forms.ModelForm):
     class Meta:
         model = Profile
         fields = ["veteran_verified", "is_veteran"]
+
 
 class CommentForm(BotCheckForm, forms.ModelForm):
     name = forms.CharField(max_length=200)

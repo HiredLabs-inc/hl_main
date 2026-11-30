@@ -6,36 +6,62 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('hlagents', '0005_agent_admins_and_prompts'),
+        ("hlagents", "0005_agent_admins_and_prompts"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
-        ('pipeline', '0005_activity_lead'),
+        ("pipeline", "0005_activity_lead"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='enrollment',
-            name='lead',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, related_name='enrollments', to='hlagents.lead'),
+            model_name="enrollment",
+            name="lead",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.CASCADE,
+                related_name="enrollments",
+                to="hlagents.lead",
+            ),
         ),
         migrations.AddField(
-            model_name='flow',
-            name='subject',
-            field=models.CharField(choices=[('person', 'People'), ('lead', 'Leads')], default='person', max_length=20),
+            model_name="flow",
+            name="subject",
+            field=models.CharField(
+                choices=[("person", "People"), ("lead", "Leads")],
+                default="person",
+                max_length=20,
+            ),
         ),
         migrations.AlterField(
-            model_name='enrollment',
-            name='person',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, related_name='enrollments', to=settings.AUTH_USER_MODEL),
+            model_name="enrollment",
+            name="person",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.CASCADE,
+                related_name="enrollments",
+                to=settings.AUTH_USER_MODEL,
+            ),
         ),
         migrations.AddConstraint(
-            model_name='enrollment',
-            constraint=models.UniqueConstraint(condition=models.Q(('ended_at__isnull', True)), fields=('lead', 'flow'), name='one_open_lead_enrollment_per_flow'),
+            model_name="enrollment",
+            constraint=models.UniqueConstraint(
+                condition=models.Q(("ended_at__isnull", True)),
+                fields=("lead", "flow"),
+                name="one_open_lead_enrollment_per_flow",
+            ),
         ),
         migrations.AddConstraint(
-            model_name='enrollment',
-            constraint=models.CheckConstraint(check=models.Q(models.Q(('lead__isnull', True), ('person__isnull', False)), models.Q(('lead__isnull', False), ('person__isnull', True)), _connector='OR'), name='enrollment_person_or_lead'),
+            model_name="enrollment",
+            constraint=models.CheckConstraint(
+                check=models.Q(
+                    models.Q(("lead__isnull", True), ("person__isnull", False)),
+                    models.Q(("lead__isnull", False), ("person__isnull", True)),
+                    _connector="OR",
+                ),
+                name="enrollment_person_or_lead",
+            ),
         ),
         # Earlier data migrations (0002_seed_flows, run again by tests) create
         # flows from historical models that don't know subject

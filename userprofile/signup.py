@@ -7,6 +7,7 @@
 3. signup_complete_view: the link -> set a password -> create the verified
    User, log in, continue to onboarding.
 """
+
 import logging
 import smtplib
 
@@ -70,13 +71,22 @@ def signup_link(pending, request=None):
 
 
 def account_exists(email):
-    return User.objects.filter(email__iexact=email).exists() or EmailAddress.objects.filter(email__iexact=email).exists()
+    return (
+        User.objects.filter(email__iexact=email).exists()
+        or EmailAddress.objects.filter(email__iexact=email).exists()
+    )
 
 
 def send_signup_email(request, email):
     """Email a signup link, or a login/reset reminder if the address already has
     an account. Returns an error message for the user, or None on success."""
-    if not ratelimit.consume(request, action="signup_email", key=email, amount=EMAILS_PER_HOUR, duration=60 * 60):
+    if not ratelimit.consume(
+        request,
+        action="signup_email",
+        key=email,
+        amount=EMAILS_PER_HOUR,
+        duration=60 * 60,
+    ):
         return "Too many emails were sent to this address. Please try again in an hour."
 
     context = {"email": email, "current_site": get_current_site(request)}
@@ -114,7 +124,11 @@ def send_signup_email(request, email):
 def signup_view(request):
     if request.user.is_authenticated:
         return redirect("userprofile:user_home")
-    form = SignupEmailForm(request.POST or None, request=request, initial={"email": request.GET.get("email", "")})
+    form = SignupEmailForm(
+        request.POST or None,
+        request=request,
+        initial={"email": request.GET.get("email", "")},
+    )
     if request.method == "POST":
         too_many = ratelimit.consume_or_429(request, action="signup")
         if too_many:
@@ -124,7 +138,11 @@ def signup_view(request):
             request.session[SESSION_EMAIL] = email
             error = send_signup_email(request, email)
             if error:
-                return render(request, "account/signup_sent.html", {"email": email, "error": error})
+                return render(
+                    request,
+                    "account/signup_sent.html",
+                    {"email": email, "error": error},
+                )
             return redirect("signup_sent")
     return render(request, "account/signup.html", {"form": form})
 
@@ -151,10 +169,18 @@ def signup_complete_view(request, token):
     payload, expired = read_token(token)
     email = payload and payload["email"]
     if payload is None or expired:
-        return render(request, "account/signup_link_invalid.html", {"email": email, "expired": expired})
+        return render(
+            request,
+            "account/signup_link_invalid.html",
+            {"email": email, "expired": expired},
+        )
     if account_exists(email):
-        return render(request, "account/signup_link_invalid.html", {"email": email, "used": True})
-    pending = PendingSignup.objects.filter(pk=payload["id"], email=email, completed_at__isnull=True).first()
+        return render(
+            request, "account/signup_link_invalid.html", {"email": email, "used": True}
+        )
+    pending = PendingSignup.objects.filter(
+        pk=payload["id"], email=email, completed_at__isnull=True
+    ).first()
     if pending is None:
         # Replaced by a newer signup, or deleted by staff.
         return render(request, "account/signup_link_invalid.html", {"email": email})
@@ -164,14 +190,28 @@ def signup_complete_view(request, token):
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
             # Lock the row so a double submit can't create two users.
-            pending = PendingSignup.objects.select_for_update().filter(pk=pending.pk, completed_at__isnull=True).first()
+            pending = (
+                PendingSignup.objects.select_for_update()
+                .filter(pk=pending.pk, completed_at__isnull=True)
+                .first()
+            )
             if pending is None or account_exists(email):
-                return render(request, "account/signup_link_invalid.html", {"email": email, "used": True})
+                return render(
+                    request,
+                    "account/signup_link_invalid.html",
+                    {"email": email, "used": True},
+                )
             form.save()
-            EmailAddress.objects.create(user=user, email=email, verified=True, primary=True)
+            EmailAddress.objects.create(
+                user=user, email=email, verified=True, primary=True
+            )
             pending.completed_at = timezone.now()
             pending.save(update_fields=["completed_at"])
         request.session.pop(SESSION_EMAIL, None)
-        login(request, user, backend="allauth.account.auth_backends.AuthenticationBackend")
+        login(
+            request, user, backend="allauth.account.auth_backends.AuthenticationBackend"
+        )
         return redirect("userprofile:user_home")
-    return render(request, "account/signup_set_password.html", {"form": form, "email": email})
+    return render(
+        request, "account/signup_set_password.html", {"form": form, "email": email}
+    )

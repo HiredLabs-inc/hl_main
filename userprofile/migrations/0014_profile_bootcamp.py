@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('userprofile', '0013_remove_profile_onboarding_step'),
+        ("userprofile", "0013_remove_profile_onboarding_step"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='profile',
-            name='bootcamp',
+            model_name="profile",
+            name="bootcamp",
             field=models.BooleanField(default=False),
         ),
     ]

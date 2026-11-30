@@ -64,7 +64,9 @@ class OverviewForm(forms.ModelForm):
 
         if self.cleaned_data["auto_generate"]:
             self.instance.auto_generated = True
-            overview_text = generate_overview(self.instance.title, self.job, user=self.user)
+            overview_text = generate_overview(
+                self.instance.title, self.job, user=self.user
+            )
             self.instance.text = overview_text
         else:
             self.instance.auto_generated = False

@@ -97,7 +97,11 @@ urlpatterns += [
 urlpatterns += [
     path("titles/add_title/", TitleCreateView.as_view(), name="create_title"),
     path("titles/confirm_add/", ConfirmCreateView.as_view(), name="confirm_add_title"),
-    path("titles/<int:pk>/update/", ReferenceUpdateView.as_view(kind="titles"), name="update_title"),
+    path(
+        "titles/<int:pk>/update/",
+        ReferenceUpdateView.as_view(kind="titles"),
+        name="update_title",
+    ),
     path(
         "titles/confirm_update/",
         ConfirmCreateView.as_view(),
@@ -297,14 +301,24 @@ urlpatterns += [
         name="update_location",
     ),
     path("locations/<int:pk>/", LocationDetailView.as_view(), name="location_detail"),
-    path("locations/", ReferenceListView.as_view(kind="locations"), name="location_list"),
+    path(
+        "locations/", ReferenceListView.as_view(kind="locations"), name="location_list"
+    ),
 ]
 
 # Shared reference data: list, update and delete what you added (BUG-030)
 urlpatterns += [
     path("reference/<slug:kind>/", ReferenceListView.as_view(), name="reference_list"),
-    path("reference/<slug:kind>/<int:pk>/update/", ReferenceUpdateView.as_view(), name="update_reference"),
-    path("reference/<slug:kind>/<int:pk>/delete/", ReferenceDeleteView.as_view(), name="delete_reference"),
+    path(
+        "reference/<slug:kind>/<int:pk>/update/",
+        ReferenceUpdateView.as_view(),
+        name="update_reference",
+    ),
+    path(
+        "reference/<slug:kind>/<int:pk>/delete/",
+        ReferenceDeleteView.as_view(),
+        name="delete_reference",
+    ),
 ]
 
 

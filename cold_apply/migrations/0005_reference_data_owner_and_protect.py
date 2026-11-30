@@ -6,22 +6,29 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
-        ('resume', '0002_reference_data_owner_and_protect'),
-        ('cold_apply', '0004_remove_old_pipeline'),
+        ("resume", "0002_reference_data_owner_and_protect"),
+        ("cold_apply", "0004_remove_old_pipeline"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='location',
-            name='created_by',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='+', to=settings.AUTH_USER_MODEL),
+            model_name="location",
+            name="created_by",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.SET_NULL,
+                related_name="+",
+                to=settings.AUTH_USER_MODEL,
+            ),
         ),
         migrations.AlterField(
-            model_name='weightedbullet',
-            name='position',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='resume.position'),
+            model_name="weightedbullet",
+            name="position",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.PROTECT, to="resume.position"
+            ),
         ),
     ]

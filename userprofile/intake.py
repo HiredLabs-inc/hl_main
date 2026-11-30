@@ -2,6 +2,7 @@
 applies only to people with that status (Step.applies_to, IDEA-011 §3.3). A
 person enters at the first step that applies to them and moves step by step,
 skipping the steps that don't apply, until Triage."""
+
 import logging
 
 from django.db import transaction
@@ -13,11 +14,17 @@ from .models import Profile
 
 INTAKE_SLUG = "intake"
 # Service flows a person can opt in to at signup, by Profile field
-SERVICE_FLOWS = (("wants_resume_job_search", "resume-job-search"), ("wants_boot_camp", "boot-camp"))
+SERVICE_FLOWS = (
+    ("wants_resume_job_search", "resume-job-search"),
+    ("wants_boot_camp", "boot-camp"),
+)
 VETERAN = "veteran"
 FORMERLY_INCARCERATED = "formerly_incarcerated"
 # The profile flag each verification sets once a reviewer has checked it
-VERIFIED_FLAG = {VETERAN: "veteran_verified", FORMERLY_INCARCERATED: "formerly_incarcerated_verified"}
+VERIFIED_FLAG = {
+    VETERAN: "veteran_verified",
+    FORMERLY_INCARCERATED: "formerly_incarcerated_verified",
+}
 
 logger = logging.getLogger(__name__)
 

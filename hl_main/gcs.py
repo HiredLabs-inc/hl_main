@@ -5,6 +5,7 @@ URLs are then signed through the IAM signBlob API, which requires the runtime
 service account to hold roles/iam.serviceAccountTokenCreator on itself
 (granted in infra/terraform).
 """
+
 import datetime
 
 import google.auth
@@ -28,7 +29,9 @@ def _get_credentials():
     return _credentials
 
 
-def generate_signed_url(bucket_name, object_name, expiration=604_800, http_method="GET"):
+def generate_signed_url(
+    bucket_name, object_name, expiration=604_800, http_method="GET"
+):
     """Return a V4 signed URL for an object. Expiration is in seconds (max 7 days)."""
     credentials = _get_credentials()
     blob = storage.Client(credentials=credentials).bucket(bucket_name).blob(object_name)

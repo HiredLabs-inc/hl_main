@@ -4,191 +4,384 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
-    dependencies = [
-    ]
+    dependencies = []
 
     operations = [
         migrations.CreateModel(
-            name='Application',
+            name="Application",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('status', models.CharField(choices=[('Submitted', 'Submitted'), ('Interview', 'Interview'), ('Offer', 'Offer'), ('Rejected', 'Rejected'), ('Withdrawn', 'Withdrawn')], default='Submitted', max_length=20)),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                (
+                    "status",
+                    models.CharField(
+                        choices=[
+                            ("Submitted", "Submitted"),
+                            ("Interview", "Interview"),
+                            ("Offer", "Offer"),
+                            ("Rejected", "Rejected"),
+                            ("Withdrawn", "Withdrawn"),
+                        ],
+                        default="Submitted",
+                        max_length=20,
+                    ),
+                ),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
             ],
             options={
-                'verbose_name_plural': 'Applications',
+                "verbose_name_plural": "Applications",
             },
         ),
         migrations.CreateModel(
-            name='BulletKeyword',
+            name="BulletKeyword",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('unigram', models.CharField(max_length=200)),
-                ('bigram', models.CharField(max_length=200)),
-                ('trigram', models.CharField(max_length=200)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("unigram", models.CharField(max_length=200)),
+                ("bigram", models.CharField(max_length=200)),
+                ("trigram", models.CharField(max_length=200)),
             ],
             options={
-                'verbose_name_plural': 'Bullet Keywords',
+                "verbose_name_plural": "Bullet Keywords",
             },
         ),
         migrations.CreateModel(
-            name='Interaction',
+            name="Interaction",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('interaction_type', models.CharField(choices=[('EMAIL', 'EMAIL'), ('PHONE', 'PHONE'), ('IN_PERSON', 'IN_PERSON'), ('OTHER', 'OTHER')], default='EMAIL', max_length=20)),
-                ('notes', models.TextField(blank=True, null=True)),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                (
+                    "interaction_type",
+                    models.CharField(
+                        choices=[
+                            ("EMAIL", "EMAIL"),
+                            ("PHONE", "PHONE"),
+                            ("IN_PERSON", "IN_PERSON"),
+                            ("OTHER", "OTHER"),
+                        ],
+                        default="EMAIL",
+                        max_length=20,
+                    ),
+                ),
+                ("notes", models.TextField(blank=True, null=True)),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
             ],
             options={
-                'verbose_name_plural': 'Interactions',
+                "verbose_name_plural": "Interactions",
             },
         ),
         migrations.CreateModel(
-            name='Job',
+            name="Job",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('company_detail', models.CharField(blank=True, max_length=100)),
-                ('description', models.TextField()),
-                ('status', models.CharField(choices=[('New', 'New'), ('Open', 'Open'), ('Closed', 'Closed')], default='Open', max_length=20)),
-                ('status_reason', models.CharField(blank=True, choices=[('In Progress', 'In Progress'), ('Employer Closed', 'Employer Closed'), ('Admin Rejected', 'Admin Rejected'), ('Candidate Rejected', 'Candidate Rejected'), ('Cycle Complete', 'Cycle Complete')], max_length=20, null=True)),
-                ('application_link', models.URLField(blank=True, max_length=500, null=True)),
-                ('application_agent', models.CharField(blank=True, max_length=100)),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
-                ('posted_at', models.DateTimeField(null=True)),
-                ('salary', models.CharField(blank=True, max_length=100)),
-                ('location_detail', models.CharField(blank=True, max_length=100)),
-                ('remote', models.CharField(blank=True, max_length=50)),
-                ('source_id', models.CharField(blank=True, max_length=200)),
-                ('auto_generated', models.BooleanField(default=False)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("company_detail", models.CharField(blank=True, max_length=100)),
+                ("description", models.TextField()),
+                (
+                    "status",
+                    models.CharField(
+                        choices=[
+                            ("New", "New"),
+                            ("Open", "Open"),
+                            ("Closed", "Closed"),
+                        ],
+                        default="Open",
+                        max_length=20,
+                    ),
+                ),
+                (
+                    "status_reason",
+                    models.CharField(
+                        blank=True,
+                        choices=[
+                            ("In Progress", "In Progress"),
+                            ("Employer Closed", "Employer Closed"),
+                            ("Admin Rejected", "Admin Rejected"),
+                            ("Candidate Rejected", "Candidate Rejected"),
+                            ("Cycle Complete", "Cycle Complete"),
+                        ],
+                        max_length=20,
+                        null=True,
+                    ),
+                ),
+                (
+                    "application_link",
+                    models.URLField(blank=True, max_length=500, null=True),
+                ),
+                ("application_agent", models.CharField(blank=True, max_length=100)),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
+                ("posted_at", models.DateTimeField(null=True)),
+                ("salary", models.CharField(blank=True, max_length=100)),
+                ("location_detail", models.CharField(blank=True, max_length=100)),
+                ("remote", models.CharField(blank=True, max_length=50)),
+                ("source_id", models.CharField(blank=True, max_length=200)),
+                ("auto_generated", models.BooleanField(default=False)),
             ],
             options={
-                'verbose_name_plural': 'Jobs',
+                "verbose_name_plural": "Jobs",
             },
         ),
         migrations.CreateModel(
-            name='JobSearch',
+            name="JobSearch",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('search_query', models.TextField()),
-                ('keywords_csv', models.TextField()),
-                ('date_posted', models.CharField(blank=True, choices=[('today', 'Today'), ('3days', 'Three Days'), ('week', 'Week'), ('month', 'Month'), ('all', 'All')], max_length=20)),
-                ('distance_miles', models.IntegerField()),
-                ('result_count', models.IntegerField()),
-                ('duplicate_count', models.IntegerField()),
-                ('duplicates_json', models.JSONField(null=True)),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("search_query", models.TextField()),
+                ("keywords_csv", models.TextField()),
+                (
+                    "date_posted",
+                    models.CharField(
+                        blank=True,
+                        choices=[
+                            ("today", "Today"),
+                            ("3days", "Three Days"),
+                            ("week", "Week"),
+                            ("month", "Month"),
+                            ("all", "All"),
+                        ],
+                        max_length=20,
+                    ),
+                ),
+                ("distance_miles", models.IntegerField()),
+                ("result_count", models.IntegerField()),
+                ("duplicate_count", models.IntegerField()),
+                ("duplicates_json", models.JSONField(null=True)),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
             ],
         ),
         migrations.CreateModel(
-            name='KeywordAnalysis',
+            name="KeywordAnalysis",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('unigram', models.CharField(max_length=200)),
-                ('bigram', models.CharField(max_length=200)),
-                ('trigram', models.CharField(max_length=200)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("unigram", models.CharField(max_length=200)),
+                ("bigram", models.CharField(max_length=200)),
+                ("trigram", models.CharField(max_length=200)),
             ],
             options={
-                'verbose_name_plural': 'Keyword Analyses',
+                "verbose_name_plural": "Keyword Analyses",
             },
         ),
         migrations.CreateModel(
-            name='Location',
+            name="Location",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('city', models.CharField(max_length=200)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("city", models.CharField(max_length=200)),
             ],
             options={
-                'verbose_name_plural': 'Locations',
+                "verbose_name_plural": "Locations",
             },
         ),
         migrations.CreateModel(
-            name='Participant',
+            name="Participant",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
-                ('active', models.BooleanField(default=True)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
+                ("active", models.BooleanField(default=True)),
             ],
             options={
-                'verbose_name_plural': 'Participants',
-                'ordering': ['-created_at'],
+                "verbose_name_plural": "Participants",
+                "ordering": ["-created_at"],
             },
         ),
         migrations.CreateModel(
-            name='Phase',
+            name="Phase",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('title', models.CharField(max_length=200)),
-                ('start', models.CharField(max_length=200)),
-                ('end', models.CharField(max_length=200)),
-                ('result', models.CharField(max_length=200)),
-                ('active', models.BooleanField(default=True)),
-                ('order', models.IntegerField(default=0)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("title", models.CharField(max_length=200)),
+                ("start", models.CharField(max_length=200)),
+                ("end", models.CharField(max_length=200)),
+                ("result", models.CharField(max_length=200)),
+                ("active", models.BooleanField(default=True)),
+                ("order", models.IntegerField(default=0)),
             ],
             options={
-                'verbose_name_plural': 'Phases',
+                "verbose_name_plural": "Phases",
             },
         ),
         migrations.CreateModel(
-            name='Skill',
+            name="Skill",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('title', models.CharField(max_length=200)),
-                ('type', models.CharField(choices=[('Hard', 'Hard'), ('Soft', 'Soft')], default='Hard', max_length=200)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("title", models.CharField(max_length=200)),
+                (
+                    "type",
+                    models.CharField(
+                        choices=[("Hard", "Hard"), ("Soft", "Soft")],
+                        default="Hard",
+                        max_length=200,
+                    ),
+                ),
             ],
             options={
-                'verbose_name_plural': 'Skills',
+                "verbose_name_plural": "Skills",
             },
         ),
         migrations.CreateModel(
-            name='SkillBullet',
+            name="SkillBullet",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
             ],
             options={
-                'verbose_name_plural': 'Skill Bullets',
+                "verbose_name_plural": "Skill Bullets",
             },
         ),
         migrations.CreateModel(
-            name='State',
+            name="State",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('name', models.CharField(max_length=200)),
-                ('abbreviation', models.CharField(max_length=2)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("name", models.CharField(max_length=200)),
+                ("abbreviation", models.CharField(max_length=2)),
             ],
             options={
-                'verbose_name_plural': 'States',
+                "verbose_name_plural": "States",
             },
         ),
         migrations.CreateModel(
-            name='Step',
+            name="Step",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('title', models.CharField(max_length=200)),
-                ('description', models.TextField()),
-                ('order', models.IntegerField(default=0)),
-                ('owner', models.CharField(choices=[('Participant', 'Participant'), ('Hired Labs', 'Hired Labs')], default='Hired Labs', max_length=20)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("title", models.CharField(max_length=200)),
+                ("description", models.TextField()),
+                ("order", models.IntegerField(default=0)),
+                (
+                    "owner",
+                    models.CharField(
+                        choices=[
+                            ("Participant", "Participant"),
+                            ("Hired Labs", "Hired Labs"),
+                        ],
+                        default="Hired Labs",
+                        max_length=20,
+                    ),
+                ),
             ],
             options={
-                'verbose_name_plural': 'Steps',
+                "verbose_name_plural": "Steps",
             },
         ),
         migrations.CreateModel(
-            name='WeightedBullet',
+            name="WeightedBullet",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('weight', models.FloatField()),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("weight", models.FloatField()),
             ],
             options={
-                'verbose_name_plural': 'Weighted Bullets',
-                'ordering': ['-weight'],
+                "verbose_name_plural": "Weighted Bullets",
+                "ordering": ["-weight"],
             },
         ),
     ]

@@ -4,15 +4,28 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('pipeline', '0002_seed_flows'),
+        ("pipeline", "0002_seed_flows"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='activity',
-            name='kind',
-            field=models.CharField(choices=[('note', 'Note'), ('email', 'Email'), ('phone', 'Phone'), ('in_person', 'In person'), ('enrolled', 'Enrolled'), ('step_change', 'Step change'), ('assignee_change', 'Assignee change'), ('status_change', 'Status change'), ('document_opened', 'Document opened'), ('session_change', 'Boot camp session')], max_length=20),
+            model_name="activity",
+            name="kind",
+            field=models.CharField(
+                choices=[
+                    ("note", "Note"),
+                    ("email", "Email"),
+                    ("phone", "Phone"),
+                    ("in_person", "In person"),
+                    ("enrolled", "Enrolled"),
+                    ("step_change", "Step change"),
+                    ("assignee_change", "Assignee change"),
+                    ("status_change", "Status change"),
+                    ("document_opened", "Document opened"),
+                    ("session_change", "Boot camp session"),
+                ],
+                max_length=20,
+            ),
         ),
     ]

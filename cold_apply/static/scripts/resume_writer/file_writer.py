@@ -224,7 +224,7 @@ def write_resume(context):
 
     # TODO: Add skills-first vs chronological order option
     pdf.output(
-        f'{pdf.output_path}{context["job"].company.name}_{context["title"]}.pdf', "F"
+        f"{pdf.output_path}{context['job'].company.name}_{context['title']}.pdf", "F"
     )
 
     print("Your .pdf has been created.\nGood bye!\n")

@@ -1,6 +1,7 @@
 """Seed the job_keywords task (docs/designs/completed/ai-tasks.md §3.6, IDEA-007 K) on the
 Gemini provider 0009 seeded, with the model the resume tasks were seeded with.
 """
+
 from importlib import import_module
 
 from django.conf import settings
@@ -33,10 +34,17 @@ Reply with only a JSON object, e.g. {"unigrams": ["Python", "SQL"], "bigrams": [
 def seed(apps, schema_editor):
     ProviderConfig = apps.get_model("hlagents", "ProviderConfig")
     TaskConfig = apps.get_model("hlagents", "TaskConfig")
-    provider, _ = ProviderConfig.objects.get_or_create(name=seed_0009.GEMINI_PROVIDER, defaults={"kind": "gemini"})
+    provider, _ = ProviderConfig.objects.get_or_create(
+        name=seed_0009.GEMINI_PROVIDER, defaults={"kind": "gemini"}
+    )
     TaskConfig.objects.get_or_create(
         key=KEY,
-        defaults={"provider": provider, "model": settings.GEMINI_MODEL, "instructions": INSTRUCTIONS, "options": OPTIONS},
+        defaults={
+            "provider": provider,
+            "model": settings.GEMINI_MODEL,
+            "instructions": INSTRUCTIONS,
+            "options": OPTIONS,
+        },
     )
 
 
@@ -45,7 +53,6 @@ def unseed(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("hlagents", "0009_seed_ai_tasks"),
     ]

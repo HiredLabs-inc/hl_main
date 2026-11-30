@@ -37,35 +37,30 @@ def weigh(jd_keywords: object, bullet: object):
     for word in jd_unique:
         jd_stems.add(ps.stem(word))
 
-    for word in bullet.text.split(' '):
+    for word in bullet.text.split(" "):
         bullet_stems.add(ps.stem(word))
 
     for stem in bullet_stems:
         if stem in jd_stems:
             weight += 1
 
-    data = {
-        'weight': [weight]
-    }
+    data = {"weight": [weight]}
     main_df = pd.DataFrame.from_dict(data)
     # print('Weighting completed successfully')
-    return main_df.to_json(orient='index')
+    return main_df.to_json(orient="index")
 
 
 def hook_after_weighting(task, position_id: int, participant_id: int, bullet_id: int):
     data = json.loads(task)
     serialized = list()
     for line in data:
-        data[line]['position'] = position_id
-        data[line]['participant'] = participant_id
-        data[line]['bullet'] = bullet_id
-        formatted = dict(
-            model='cold_apply.weightedbullet',
-            fields=data[line]
-        )
+        data[line]["position"] = position_id
+        data[line]["participant"] = participant_id
+        data[line]["bullet"] = bullet_id
+        formatted = dict(model="cold_apply.weightedbullet", fields=data[line])
         serialized.append(formatted)
     result = json.dumps(serialized)
-    for obj in serializers.deserialize('json', result):
+    for obj in serializers.deserialize("json", result):
         obj.save()
     return obj.object
     # print('Weighting hook completed successfully')

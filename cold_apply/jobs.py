@@ -249,7 +249,6 @@ def save_job_search(
             new_jobs.append(make_job_from_google(participant, job))
         else:
             duplicated_jobs.append(job)
-    
 
     job_search = JobSearch.objects.create(
         participant=participant,
@@ -292,7 +291,9 @@ def get_jobs_for_participant(
         # scrape has unexpectedly failed
         # save the empty job search and re-raise the exception
         # so django-q marks the task as failed
-        save_job_search(user_id, participant_id, [], search_query, keywords, date_posted)
+        save_job_search(
+            user_id, participant_id, [], search_query, keywords, date_posted
+        )
         raise ex
 
 

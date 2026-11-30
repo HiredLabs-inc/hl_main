@@ -4,6 +4,7 @@ Adds the new fields and the review_formerly_incarcerated_status permission, and
 gives it to the Veteran reviewers group (same program admins, design §7). The
 bootcamp answer is copied and the old column removed in 0027.
 """
+
 from django.contrib.auth.management import create_permissions
 from django.db import migrations, models
 
@@ -20,7 +21,8 @@ def grant_status_review(apps, schema_editor):
     Group = apps.get_model("auth", "Group")
     Permission = apps.get_model("auth", "Permission")
     permission = Permission.objects.get(
-        codename="review_formerly_incarcerated_status", content_type__app_label="userprofile"
+        codename="review_formerly_incarcerated_status",
+        content_type__app_label="userprofile",
     )
     group, _ = Group.objects.get_or_create(name=VETERAN_REVIEWERS_GROUP)
     group.permissions.add(permission)
@@ -29,7 +31,8 @@ def grant_status_review(apps, schema_editor):
 def revoke_status_review(apps, schema_editor):
     Permission = apps.get_model("auth", "Permission")
     Permission.objects.filter(
-        codename="review_formerly_incarcerated_status", content_type__app_label="userprofile"
+        codename="review_formerly_incarcerated_status",
+        content_type__app_label="userprofile",
     ).delete()
 
 
@@ -44,7 +47,6 @@ def copy_wants_to_bootcamp(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("auth", "0012_alter_user_first_name_max_length"),
         ("contenttypes", "0002_remove_content_type_name"),
@@ -56,8 +58,14 @@ class Migration(migrations.Migration):
             name="profile",
             options={
                 "permissions": [
-                    ("review_veteran_status", "Can review veteran status and open service documents"),
-                    ("review_formerly_incarcerated_status", "Can verify formerly incarcerated status"),
+                    (
+                        "review_veteran_status",
+                        "Can review veteran status and open service documents",
+                    ),
+                    (
+                        "review_formerly_incarcerated_status",
+                        "Can verify formerly incarcerated status",
+                    ),
                 ]
             },
         ),

@@ -24,10 +24,16 @@ class IntakeStepOrderTest(TestCase):
     def test_keys_and_permissions(self):
         by_title = {step.title: step for step in self.steps}
         self.assertEqual(by_title["Verify Veteran Status"].applies_to, "veteran")
-        self.assertEqual(by_title["Verify Veteran Status"].required_permission, "userprofile.review_veteran_status")
+        self.assertEqual(
+            by_title["Verify Veteran Status"].required_permission,
+            "userprofile.review_veteran_status",
+        )
         status = by_title["Verify Formerly Incarcerated Status"]
         self.assertEqual(status.applies_to, "formerly_incarcerated")
-        self.assertEqual(status.required_permission, "userprofile.review_formerly_incarcerated_status")
+        self.assertEqual(
+            status.required_permission,
+            "userprofile.review_formerly_incarcerated_status",
+        )
         self.assertFalse(by_title["Triage"].applies_to)
         self.assertEqual(by_title["Triage"].required_permission, "")
 
@@ -35,6 +41,7 @@ class IntakeStepOrderTest(TestCase):
         group = Group.objects.get(name="Veteran reviewers")
         self.assertTrue(
             group.permissions.filter(
-                codename="review_formerly_incarcerated_status", content_type__app_label="userprofile"
+                codename="review_formerly_incarcerated_status",
+                content_type__app_label="userprofile",
             ).exists()
         )

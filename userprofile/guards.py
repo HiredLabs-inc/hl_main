@@ -170,4 +170,6 @@ def volunteers_only():
     """Volunteers who aren't also participants, for leaving them out of lists of participants"""
     from django.contrib.auth.models import User
 
-    return User.objects.filter(groups__name=VOLUNTEERS_GROUP).exclude(profile__is_onboarded=True)
+    return User.objects.filter(groups__name=VOLUNTEERS_GROUP).exclude(
+        profile__is_onboarded=True
+    )
