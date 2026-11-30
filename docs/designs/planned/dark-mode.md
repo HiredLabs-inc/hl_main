@@ -87,3 +87,6 @@ A small inline script in `<head>` of `base.html` and `new_home_base.html`, **bef
 ## 7. Open items
 - The light-wordmark logo: Jeff provides it, or it's made from the current PNG.
 - Whether the dark page colours should be navy (as above) or a neutral near-black. To be decided from a mockup in D1.
+
+## Dependency on IDEA-011 (signup services and status)
+The signup status radio, the services checkboxes, the conditional veteran section and the three staff badges (IDEA-011) need dark-mode styles. Use the theme tokens, not fixed colors (`docs/designs/planned/signup-services-and-status.md` §3.2, §3.5).

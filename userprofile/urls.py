@@ -14,4 +14,9 @@ urlpatterns = [
         views.update_veteran_status_view,
         name="veteran_status_update_view",
     ),
+    path(
+        "profile/update/formerly_incarcerated/<int:participant_id>/",
+        views.formerly_incarcerated_verify_view,
+        name="formerly_incarcerated_verify_view",
+    ),
 ]

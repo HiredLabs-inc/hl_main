@@ -28,7 +28,7 @@
         <form method="post" class="my-4">
             {% csrf_token %}
             <p>{{ profile.user.get_full_name|default:profile.user.email }} is waiting on <strong>{{ awaiting_review.current_step.title }}</strong> in Intake.</p>
-            <button type="submit" name="verify_and_advance" class="btn btn-primary mt-2">Verified, move to {{ awaiting_review.current_step.next_step.title }}</button>
+            <button type="submit" name="verify_and_advance" class="btn btn-primary mt-2">Verified, move to {{ next_step.title }}</button>
         </form>
     {% endif %}
     <div class="container">

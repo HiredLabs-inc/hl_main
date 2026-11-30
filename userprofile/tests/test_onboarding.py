@@ -26,6 +26,8 @@ def profile_data():
         "state": "OR",
         "phone": "555-0100",
         "linkedin": "https://www.linkedin.com/in/pat",
+        "status": "veteran",
+        "wants_resume_job_search": "on",
         "service_branch": "ARMY",
         "military_specialiaty": "11B",
         "years_of_service": 4,

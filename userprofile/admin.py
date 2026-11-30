@@ -34,7 +34,8 @@ class ProfileAdmin(ServiceDocHiddenMixin, admin.ModelAdmin):
         "is_veteran",
         "is_onboarded",
         "veteran_verified",
-        "bootcamp",
+        "is_formerly_incarcerated",
+        "wants_boot_camp",
         "dnc",
     )
     list_filter = (
@@ -43,7 +44,8 @@ class ProfileAdmin(ServiceDocHiddenMixin, admin.ModelAdmin):
         "is_veteran",
         "veteran_verified",
         "is_onboarded",
-        "bootcamp",
+        "is_formerly_incarcerated",
+        "wants_boot_camp",
         "dnc",
     )
     search_fields = USER_SEARCH_FIELDS + ("city", "state")

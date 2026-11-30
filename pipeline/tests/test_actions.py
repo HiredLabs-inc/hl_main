@@ -27,7 +27,7 @@ class ActionTestCase(TestCase):
         cls.intake = Flow.objects.get(slug="intake")
         cls.job_search = Flow.objects.get(slug="resume-job-search")
         cls.boot_camp = Flow.objects.get(slug="boot-camp")
-        cls.verify, cls.triage = Step.objects.filter(phase__flow=cls.intake)
+        cls.verify, cls.status, cls.triage = Step.objects.filter(phase__flow=cls.intake)
         cls.vet = person("vet@example.com", "Pat", "Vet")
 
     def setUp(self):
@@ -238,7 +238,12 @@ class EnrollAndTriageTest(ActionTestCase):
             person("new@example.com"), self.intake, None, step=self.triage
         )
         response = self.post(
-            "triage", {"flows": [self.boot_camp.pk, self.job_search.pk]}, intake
+            "triage",
+            {
+                "flows": [self.boot_camp.pk, self.job_search.pk],
+                "assignee": self.alex.pk,
+            },
+            intake,
         )
         self.assertChanged(response, "Triaged into Resume & Job Search, Boot Camp.")
         intake.refresh_from_db()
@@ -252,14 +257,28 @@ class EnrollAndTriageTest(ActionTestCase):
             {"resume-job-search", "boot-camp"},
         )
 
-    def test_triage_only_for_intake_and_needs_a_flow(self):
+    def test_triage_only_for_intake_and_needs_an_assignee(self):
         self.assertRefused(
             self.post("triage", {"flows": [self.boot_camp.pk]}), "Only Intake"
         )
         intake = services.enroll(
             person("new@example.com"), self.intake, None, step=self.triage
         )
-        self.assertRefused(self.post("triage", {}, intake), "Choose at least one flow")
+        self.assertRefused(
+            self.post("triage", {"flows": [self.boot_camp.pk]}, intake),
+            "Choose who to assign",
+        )
+
+    def test_triage_needs_a_flow_once_assigned(self):
+        intake = services.enroll(
+            person("new@example.com"), self.intake, None, step=self.triage
+        )
+        self.assertRefused(
+            self.post("triage", {"assignee": self.alex.pk}, intake),
+            "Choose at least one flow",
+        )
+        intake.refresh_from_db()
+        self.assertEqual(intake.status, Enrollment.Status.ACTIVE)
 
     def test_triage_from_gated_step_refused_without_permission(self):
         intake = services.enroll(person("new@example.com"), self.intake, None)
@@ -274,9 +293,7 @@ class EnrollAndTriageTest(ActionTestCase):
         services.enroll(person("waiting@example.com"), self.intake, None)
         page = self.client.get(reverse("staff"))
         self.assertContains(page, "Complete triage", count=1)
-        self.assertContains(
-            page, "Triage opens once veteran status is reviewed.", count=1
-        )
+        self.assertContains(page, "Triage opens once status is verified.", count=1)
         self.assertNotContains(page, ">Enroll</button>")
 
 

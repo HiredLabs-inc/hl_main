@@ -8,7 +8,21 @@
     {% else %}
         {% url "cold_apply:home" as cancel_url %}
     {% endif %}
-        {% include "forms/standard_form.html" with form=form %}
+        <form action="" method="POST" class="space-y-5" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% if form.errors %}
+                <div class="bg-red-100 border border-red-500 p-3 rounded text-red-800 text-sm font-medium">
+                    Please correct the errors below.
+                </div>
+            {% endif %}
+            {% for field in form.personal_fields %}
+                {% include 'components/form_input.html' %}
+            {% endfor %}
+
+            {% include 'userprofile/partials/status_fields.html' %}
+
+            <button type="submit" class="auth-primary-button">Save</button>
+        </form>
     </div>
 
 {% endblock %}

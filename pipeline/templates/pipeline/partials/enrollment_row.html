@@ -61,13 +61,7 @@ staff_users and stale_days.
         </select>
     </td>
     <td class="px-3 py-2">
-        {% if profile.is_veteran is False %}
-            <span class="staff-badge staff-badge-plain">Not a veteran</span>
-        {% elif profile.veteran_verified %}
-            <span class="staff-badge staff-badge-ok">Verified</span>
-        {% elif profile %}
-            <span class="staff-badge staff-badge-warn">Unverified</span>
-        {% endif %}
+        {% include 'userprofile/partials/status_badges.html' with profile=profile %}
     </td>
     <td class="px-3 py-2 text-right tabular-nums {% if enrollment.days_in_step > stale_days %}font-semibold text-hl-amber{% else %}text-hl-ink{% endif %}">
         {{ enrollment.days_in_step }}
@@ -126,9 +120,9 @@ staff_users and stale_days.
             <div class="space-y-4">
                 {% if enrollment.flow.slug == "intake" %}
                     {% if step.required_permission %}
-                        <p class="text-sm text-hl-muted">Triage opens once veteran status is reviewed.</p>
+                        <p class="text-sm text-hl-muted">Triage opens once status is verified.</p>
                     {% elif enrollment.can_leave %}
-                        {% include 'pipeline/partials/flow_choice_form.html' with action='pipeline:triage' title="Triage: enroll in" button="Complete triage" %}
+                        {% include 'pipeline/partials/triage_form.html' %}
                     {% endif %}
                 {% elif enrollment.enroll_choices %}
                     {% include 'pipeline/partials/flow_choice_form.html' with action='pipeline:enroll' title="Enroll in" button="Enroll" %}

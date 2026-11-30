@@ -354,10 +354,14 @@ def triage_view(request, enrollment_pk):
     def action(enrollment):
         if enrollment.flow.slug != dashboard.INTAKE:
             raise ValidationError("Only Intake enrollments are triaged.")
+        pk = request.POST.get("assignee")
+        assignee = (
+            User.objects.filter(pk=_int(pk), is_active=True).first() if pk else None
+        )
         flows = _flows(request)
-        if not flows:
-            raise ValidationError("Choose at least one flow.")
-        created = services.complete_triage(enrollment, flows, request.user)
+        created = services.complete_triage(
+            enrollment, flows, request.user, assignee=assignee
+        )
         names = ", ".join(e.flow.name for e in created)
         return (
             f"Triaged into {names}."

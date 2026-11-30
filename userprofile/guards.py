@@ -90,6 +90,29 @@ def veteran_reviewer_required(view):
     return decorator
 
 
+REVIEW_STATUS_PERMISSION = "userprofile.review_formerly_incarcerated_status"
+
+
+def can_review_formerly_incarcerated_status(user):
+    """Staff holding review_formerly_incarcerated_status (or superusers) may press
+    the formerly incarcerated verify button. It grants no DD214 access."""
+    return user.is_staff and user.has_perm(REVIEW_STATUS_PERMISSION)
+
+
+def status_reviewer_required(view):
+    """Like veteran_reviewer_required, for the formerly incarcerated verification"""
+
+    @wraps(view)
+    def decorator(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect_to_login(request.get_full_path())
+        if not can_review_formerly_incarcerated_status(request.user):
+            raise PermissionDenied
+        return view(request, *args, **kwargs)
+
+    return decorator
+
+
 class StaffRequiredMixin(UserPassesTestMixin):
     """CBV version of staff_required"""
 

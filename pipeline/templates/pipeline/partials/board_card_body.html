@@ -30,13 +30,7 @@
         {% if enrollment.lead.opted_out_at %}<span class="staff-badge staff-badge-bad">Opted out</span>{% endif %}
         {% if enrollment.lead.bounces %}<span class="staff-badge staff-badge-warn">Bounced {{ enrollment.lead.bounces }}×</span>{% endif %}
         <span class="staff-badge {% if enrollment.days_in_step > stale_days %}staff-badge-warn font-semibold{% else %}staff-badge-plain{% endif %}">{{ enrollment.days_in_step }}d in step</span>
-        {% if profile.is_veteran is False %}
-            <span class="staff-badge staff-badge-plain">Not a veteran</span>
-        {% elif profile.veteran_verified %}
-            <span class="staff-badge staff-badge-ok">Verified veteran</span>
-        {% elif profile %}
-            <span class="staff-badge staff-badge-warn">Veteran, unverified</span>
-        {% endif %}
+        {% include 'userprofile/partials/status_badges.html' with profile=profile %}
         {% for flow_name in enrollment.also_in %}<span class="staff-badge staff-badge-plain">Also in {{ flow_name }}</span>{% endfor %}
     </div>
     <div class="flex items-center justify-between gap-2">

@@ -53,13 +53,23 @@ class Profile(TrackedModel):
     rank_at_separation = models.CharField(max_length=200, null=True)
     resume = models.FileField(upload_to="uploads/", default=None, null=True)
     service_doc = models.FileField(upload_to="service_docs/", default=None, null=True)
-    bootcamp = models.BooleanField(default=False)
+    # Self-identified status (IDEA-011). Set from the signup status choice; the
+    # verified flag is set by a status reviewer, like veteran_verified.
+    is_formerly_incarcerated = models.BooleanField(default=False)
+    formerly_incarcerated_verified = models.BooleanField(default=False)
+    # Services the applicant opted in to at signup (IDEA-011)
+    wants_resume_job_search = models.BooleanField(default=False)
+    wants_boot_camp = models.BooleanField(default=False)
 
     class Meta:
         permissions = [
             (
                 "review_veteran_status",
                 "Can review veteran status and open service documents",
+            ),
+            (
+                "review_formerly_incarcerated_status",
+                "Can verify formerly incarcerated status",
             ),
         ]
 
@@ -78,7 +88,7 @@ class Profile(TrackedModel):
         self.is_onboarded = True
         # The jobs and resume tools hang off Participant
         Participant.objects.get_or_create(user=self.user)
-        start_intake(self.user, is_veteran=self.is_veteran is not False)
+        start_intake(self.user, profile=self)
         return self.save()
 
 

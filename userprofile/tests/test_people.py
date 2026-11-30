@@ -132,9 +132,9 @@ class WorkspaceTest(PeopleTestCase):
     def test_non_veteran(self):
         person = User.objects.create_user("civ@example.com", "civ@example.com")
         Profile.objects.create(user=person, is_veteran=False)
-        self.assertContains(
-            self.client.get(reverse("staff_person", args=[person.pk])), "Not a veteran."
-        )
+        response = self.client.get(reverse("staff_person", args=[person.pk]))
+        self.assertNotContains(response, "Not a veteran")
+        self.assertNotContains(response, "Veteran unverified")
 
     def test_people_in_intake_join_flows_through_triage(self):
         person = full_person()

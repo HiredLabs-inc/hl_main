@@ -306,15 +306,20 @@ def record_document_opened(person, actor, document):
 
 
 @transaction.atomic
-def complete_triage(intake: Enrollment, flows, actor):
-    """Enroll the person in each flow (skipping ones they're already in), then
-    complete their Intake enrollment. Returns the new enrollments."""
+def complete_triage(intake: Enrollment, flows, actor, assignee=None):
+    """Triage (IDEA-011 §3.5): assign a staff member to the person, enroll them in
+    any other flows chosen, then complete their Intake enrollment. The assignee
+    goes on the new enrollments and on any open enrollment with no one assigned,
+    such as the services they were auto-enrolled in. The person must end up in at
+    least one flow. Returns the new enrollments."""
     intake = _locked(intake)
     _check_open(intake)
     if not can_leave_step(actor, intake.current_step):
         raise PermissionDenied(
             f"Moving someone off {intake.current_step.title} needs {intake.current_step.required_permission}."
         )
+    if assignee is None:
+        raise ValidationError("Choose who to assign.")
     created = []
     for flow in flows:
         if flow.pk == intake.flow_id:
@@ -323,7 +328,14 @@ def complete_triage(intake: Enrollment, flows, actor):
             person_id=intake.person_id, flow=flow, ended_at__isnull=True
         ).exists():
             continue
-        created.append(enroll(intake.person, flow, actor))
+        created.append(enroll(intake.person, flow, actor, assignee=assignee))
+    open_flows = Enrollment.objects.filter(
+        person_id=intake.person_id, ended_at__isnull=True
+    ).exclude(flow_id=intake.flow_id)
+    for enrollment in open_flows.filter(assignee__isnull=True):
+        assign(enrollment, assignee, actor)
+    if not open_flows.exists():
+        raise ValidationError("Choose at least one flow.")
     # Triage is how Intake ends, so it skips the final-step check
     _change_status(intake, Enrollment.Status.COMPLETED, actor)
     return created

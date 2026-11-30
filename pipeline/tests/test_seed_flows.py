@@ -106,11 +106,18 @@ class FreshDatabaseTest(TestCase):
 
     def test_intake_is_gated_verify_then_triage(self):
         steps = Step.objects.filter(phase__flow__slug="intake")
-        self.assertEqual(titles(steps), ["Verify Veteran Status", "Triage"])
+        self.assertEqual(
+            titles(steps),
+            ["Verify Veteran Status", "Verify Formerly Incarcerated Status", "Triage"],
+        )
         self.assertEqual(
             steps[0].required_permission, "userprofile.review_veteran_status"
         )
-        self.assertEqual(steps[1].required_permission, "")
+        self.assertEqual(
+            steps[1].required_permission,
+            "userprofile.review_formerly_incarcerated_status",
+        )
+        self.assertEqual(steps[2].required_permission, "")
 
 
 class SeedFromProdShapeTest(TestCase):

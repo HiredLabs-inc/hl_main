@@ -41,8 +41,8 @@ class ServiceDocAccessTest(TestCase):
     def test_migration_created_reviewer_group(self):
         group = Group.objects.get(name="Veteran reviewers")
         self.assertEqual(
-            list(group.permissions.values_list("codename", flat=True)),
-            ["review_veteran_status"],
+            sorted(group.permissions.values_list("codename", flat=True)),
+            ["review_formerly_incarcerated_status", "review_veteran_status"],
         )
 
     def test_new_uploads_go_to_service_docs(self):
