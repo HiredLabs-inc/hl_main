@@ -1,7 +1,2 @@
-{% if profile.is_veteran is False %}
-    <span class="staff-badge staff-badge-plain">Not a veteran</span>
-{% elif profile.veteran_verified %}
-    <span class="staff-badge staff-badge-ok">Veteran verified</span>
-{% elif profile %}
-    <span class="staff-badge staff-badge-warn">Veteran unverified</span>
-{% endif %}
+{% comment %}People table: veteran badge only. Formerly incarcerated status isn't shown here (IDEA-011 §3.6).{% endcomment %}
+{% if profile.is_veteran is not False and profile %}{% if profile.veteran_verified %}<span class="staff-badge staff-badge-ok">Veteran verified</span>{% else %}<span class="staff-badge staff-badge-warn">Veteran unverified</span>{% endif %}{% endif %}

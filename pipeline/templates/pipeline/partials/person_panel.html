@@ -18,10 +18,8 @@
             <section aria-label="Profile" class="space-y-2">
                 <div class="flex flex-wrap gap-1.5">
                     {% if profile.dnc %}<span class="staff-badge staff-badge-bad">Do not contact</span>{% endif %}
-                    {% if profile.is_veteran is False %}<span class="staff-badge staff-badge-plain">Not a veteran</span>
-                    {% elif profile.veteran_verified %}<span class="staff-badge staff-badge-ok">Veteran verified</span>
-                    {% elif profile %}<span class="staff-badge staff-badge-warn">Veteran unverified</span>{% endif %}
-                    {% if profile.bootcamp %}<span class="staff-badge staff-badge-plain">Boot camp interest</span>{% endif %}
+                    {% include 'userprofile/partials/status_badges.html' with profile=profile %}
+                    {% if profile.wants_boot_camp %}<span class="staff-badge staff-badge-plain">Coding boot camp</span>{% endif %}
                 </div>
                 {% if profile %}
                     <dl class="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-1 text-hl-ink">

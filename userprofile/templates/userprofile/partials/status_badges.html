@@ -1,0 +1,8 @@
+{% comment %}
+Staff badges for a person's status (IDEA-011 §3.5): the identity (Vet + FI, or FI),
+then the verification state for each status that applies. A veteran-only person
+gets just the veteran verification badge.
+{% endcomment %}
+{% if profile.is_veteran is not False and profile.is_formerly_incarcerated %}<span class="staff-badge staff-badge-plain" title="Veteran and formerly incarcerated">Vet + FI</span>{% elif profile.is_formerly_incarcerated %}<span class="staff-badge staff-badge-plain" title="Formerly incarcerated">FI</span>{% endif %}
+{% if profile.is_veteran is not False and profile %}{% if profile.veteran_verified %}<span class="staff-badge staff-badge-ok">Veteran verified</span>{% else %}<span class="staff-badge staff-badge-warn">Veteran unverified</span>{% endif %}{% endif %}
+{% if profile.is_formerly_incarcerated %}{% if profile.formerly_incarcerated_verified %}<span class="staff-badge staff-badge-ok">FI verified</span>{% else %}<span class="staff-badge staff-badge-warn">FI unverified</span>{% endif %}{% endif %}

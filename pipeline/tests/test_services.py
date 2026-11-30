@@ -262,7 +262,7 @@ class CompleteTriageTest(PipelineTestCase):
     def test_enrolls_in_flows_and_completes_intake(self):
         intake = services.enroll(self.person, self.intake, self.staff, step=self.triage)
         services.enroll(self.person, self.boot_camp, self.staff)
-        created = services.complete_triage(intake, [self.job_search, self.boot_camp, self.intake], self.staff)
+        created = services.complete_triage(intake, [self.job_search, self.boot_camp, self.intake], self.staff, self.staff)
         self.assertEqual([e.flow for e in created], [self.job_search])
         intake.refresh_from_db()
         self.assertEqual(intake.status, Enrollment.Status.COMPLETED)

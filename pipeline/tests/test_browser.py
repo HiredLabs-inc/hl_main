@@ -55,6 +55,7 @@ class DashboardBrowserTest(StaticLiveServerTestCase):
         page = self.page
         page.get_by_role("button", name="More actions for Nia New").click()
         page.get_by_label("Boot Camp").check()
+        page.locator(f"#triage-assignee-{self.intake.pk}").select_option(label="staff@example.com")
         page.get_by_role("button", name="Complete triage").click()
         expect(page.get_by_text("Triaged into Boot Camp.")).to_be_visible()
         # The table refreshed: the completed Intake enrollment is gone from the Intake tab
