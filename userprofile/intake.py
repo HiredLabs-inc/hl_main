@@ -12,6 +12,8 @@ from pipeline.models import Enrollment, Flow
 from .models import Profile
 
 INTAKE_SLUG = "intake"
+# Service flows a person can opt in to at signup, by Profile field
+SERVICE_FLOWS = (("wants_resume_job_search", "resume-job-search"), ("wants_boot_camp", "boot-camp"))
 VETERAN = "veteran"
 FORMERLY_INCARCERATED = "formerly_incarcerated"
 # The profile flag each verification sets once a reviewer has checked it
@@ -43,6 +45,37 @@ def next_applicable_step(step, profile):
     return following
 
 
+def enroll_services(profile, actor):
+    """Enroll the person in each service they opted into and aren't in yet.
+    Called once every verification that applies to them has passed, and when a
+    service is added after that. Returns the new enrollments."""
+    created = []
+    for field, slug in SERVICE_FLOWS:
+        if not getattr(profile, field):
+            continue
+        flow = Flow.objects.filter(slug=slug).first()
+        if flow is None:
+            logger.error("No %s flow; %s was not enrolled", slug, profile.user_id)
+            continue
+        try:
+            created.append(services.enroll(profile.user, flow, actor=actor))
+        except services.AlreadyEnrolled:
+            pass
+    return created
+
+
+def awaiting_any_verification(user):
+    """Whether the person is in Intake on a verification step (not yet past them)"""
+    return (
+        Enrollment.objects.filter(
+            person=user, flow__slug=INTAKE_SLUG, ended_at__isnull=True
+        )
+        .exclude(current_step__applies_to="")
+        .exclude(current_step__applies_to__isnull=True)
+        .exists()
+    )
+
+
 def start_intake(user, profile=None):
     """Enroll user in Intake unless they're already in any flow (onboarding can
     run more than once, BUG-003). Starts at the first step that applies to them.
@@ -62,9 +95,12 @@ def start_intake(user, profile=None):
         while step is not None and not _applies(profile, step):
             step = step.next_step()
     try:
-        return services.enroll(user, intake, actor=user, step=step)
+        enrollment = services.enroll(user, intake, actor=user, step=step)
     except services.AlreadyEnrolled:
         return None
+    if profile is not None and step is not None and not step.applies_to:
+        enroll_services(profile, actor=user)
+    return enrollment
 
 
 def awaiting_verification(user, kind):
@@ -95,4 +131,8 @@ def verify_and_advance(profile, actor, kind):
         return None
     setattr(profile, VERIFIED_FLAG[kind], True)
     profile.save(update_fields=[VERIFIED_FLAG[kind], "updated_at"])
-    return services.move_to_step(enrollment, next_step, actor)
+    enrollment = services.move_to_step(enrollment, next_step, actor)
+    if not next_step.applies_to:
+        # Past the last verification: the service flows the person opted into
+        enroll_services(profile, actor)
+    return enrollment

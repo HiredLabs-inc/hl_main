@@ -65,6 +65,25 @@
                 {% endif %}
             </section>
 
+            <section aria-labelledby="status-heading" class="rounded-lg border border-hl-line bg-white p-4">
+                <h2 id="status-heading" class="!mb-2 text-base">Formerly incarcerated</h2>
+                {% if not profile %}
+                    <p class="text-hl-muted">Not given yet.</p>
+                {% elif profile.is_formerly_incarcerated %}
+                    <dl class="grid grid-cols-[8rem_1fr] gap-x-3 gap-y-1 text-hl-ink">
+                        <dt class="text-hl-muted">Verified</dt><dd>{{ profile.formerly_incarcerated_verified|yesno:"Yes,No" }}</dd>
+                    </dl>
+                    {% if awaiting_status_review and can_review_status %}
+                        <form method="post" action="{% url 'userprofile:formerly_incarcerated_verify_view' person.pk %}" class="mt-3">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary !px-3 !py-1 !text-sm">Verified, move to {{ next_status_step.title }}</button>
+                        </form>
+                    {% endif %}
+                {% else %}
+                    <p class="text-hl-ink">Not formerly incarcerated.</p>
+                {% endif %}
+            </section>
+
             {% if participant %}
                 <section aria-labelledby="tools-heading" class="rounded-lg border border-hl-line bg-white p-4">
                     <h2 id="tools-heading" class="!mb-2 text-base">Work tools</h2>

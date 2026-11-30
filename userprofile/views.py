@@ -9,11 +9,21 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ObjectDoesNotExist
 from django.core.mail import EmailMessage
 from django.http import FileResponse, Http404
+from django.views.decorators.http import require_POST
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
-from userprofile.guards import is_volunteer, verified_required, veteran_reviewer_required
-from userprofile.intake import VETERAN, awaiting_verification, next_applicable_step, verify_and_advance
+from userprofile.guards import is_volunteer, status_reviewer_required, verified_required, veteran_reviewer_required
+from userprofile.intake import (
+    FORMERLY_INCARCERATED,
+    SERVICE_FLOWS,
+    VETERAN,
+    awaiting_any_verification,
+    awaiting_verification,
+    enroll_services,
+    next_applicable_step,
+    verify_and_advance,
+)
 from userprofile.va_api import confirm_veteran_status
 
 from .forms import (
@@ -134,11 +144,32 @@ def profile_view(request):
 
 @login_required
 def profile_update_view(request):
-    form = ProfileForm(request.POST or None, instance=request.user.profile)
+    profile = request.user.profile
+    # Read before the form validates, because validating changes the instance
+    before = {field: getattr(profile, field) for field, _ in SERVICE_FLOWS}
+    form = ProfileForm(request.POST or None, request.FILES or None, instance=profile)
     if request.method == "POST" and form.is_valid():
         form.save()
+        added = any(getattr(profile, field) and not before[field] for field in before)
+        # A service added once the person is past verification enrolls now. Before
+        # that, auto-enroll happens when the last verification passes.
+        if added and not awaiting_any_verification(request.user):
+            enroll_services(profile, actor=request.user)
         return redirect("userprofile:profile_view")
     return render(request, "userprofile/profile_update_view.html", {"form": form})
+
+@require_POST
+@status_reviewer_required
+def formerly_incarcerated_verify_view(request, participant_id):
+    """Staff confirm formerly incarcerated status and move the person on. There is
+    no document to review."""
+    profile = get_object_or_404(Profile, user=participant_id)
+    enrollment = verify_and_advance(profile, request.user, FORMERLY_INCARCERATED)
+    if enrollment is None:
+        messages.error(request, "They aren't waiting for formerly incarcerated status review, so nothing was moved.")
+    else:
+        messages.success(request, f"Verified and moved to {enrollment.current_step.title}.")
+    return redirect(reverse("staff_person", args=[profile.user_id]))
 
 @veteran_reviewer_required
 def update_veteran_status_view(request, participant_id):

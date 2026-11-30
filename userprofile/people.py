@@ -15,7 +15,8 @@ from pipeline.actions import timeline_context
 from pipeline.models import Enrollment, Flow
 from resume.models import Education, Experience
 
-from .guards import can_review_veteran_status, staff_required, volunteers_only
+from .guards import can_review_formerly_incarcerated_status, can_review_veteran_status, staff_required, volunteers_only
+from .intake import FORMERLY_INCARCERATED, awaiting_verification, next_applicable_step
 
 User = get_user_model()
 PAGE_SIZE = 50
@@ -95,6 +96,7 @@ def person_view(request, user_pk):
 
     profile = _related(person, "profile")
     participant = _related(person, "participant")
+    awaiting_status_review = awaiting_verification(person, FORMERLY_INCARCERATED)
     context = {
         **_flows_context(request, person),
         **timeline_context(person),
@@ -102,6 +104,11 @@ def person_view(request, user_pk):
         "veteran_profile": _related(person, "veteranprofile"),
         "participant": participant,
         "can_review": can_review_veteran_status(request.user),
+        "can_review_status": can_review_formerly_incarcerated_status(request.user),
+        "awaiting_status_review": awaiting_status_review,
+        "next_status_step": next_applicable_step(awaiting_status_review.current_step, profile)
+        if awaiting_status_review and profile
+        else None,
         "resume_url": _resume_url(profile),
         "experiences": Experience.objects.filter(participant=participant).select_related("org", "position")[
             :RECENT_EXPERIENCES
