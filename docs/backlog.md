@@ -79,7 +79,7 @@ Design and development ideas that came up during other work and are **not bugs**
 ## IDEA-011 — Signup services and self-identified status
 - **Status:** Planned · **Area:** accounts · **Source:** Jeff's request (2026-11-19); opening services to formerly incarcerated people
 - **Plan:** `docs/designs/planned/signup-services-and-status.md` (drafted 2026-11-19, not agreed): stages S1 (data and routing), S2 (signup form), S3 (Intake routing and verification), S4 (triage and person page), S5 (check and merge).
-- **What:** at signup, applicants pick a service (Resume & job search, Coding boot camp, or Both) and a status (Veteran, Formerly incarcerated, or Both). Veterans keep the DD214 upload and veteran review unchanged. Formerly incarcerated applicants have no upload and get a manual verification button with no document to review. Triage starts with the chosen services ticked.
+- **What:** at signup, applicants opt in to each service they want (separate checkboxes for Resume & job search and Coding boot camp, none pre-ticked) and pick a status (Veteran, Formerly incarcerated, or Both). The document section appears only for veteran status. Veterans keep the DD214 upload and veteran review unchanged. Formerly incarcerated applicants have no upload and get a manual verification button with no document to review. Triage starts with the chosen services ticked.
 - **Notes:** signup never sets `is_veteran` today, so every signup goes through veteran review. `Profile.bootcamp` is replaced by a services choice. Needs a new `review_formerly_incarcerated_status` permission and a `Step.applies_to` field in pipeline. Sensitive data: a boolean only, shown on the person page, never in the people table.
 
 ## Completed
