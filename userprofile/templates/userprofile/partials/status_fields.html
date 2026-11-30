@@ -1,0 +1,36 @@
+{% comment %}
+Status, services, the veteran section and resume (IDEA-011 §3.2). Used by the
+signup page and the profile update page. The veteran section is shown only for
+veteran or both status. With JavaScript off it is always shown, and the server
+rules in ProfileForm decide what is saved.
+{% endcomment %}
+<div class="space-y-5"
+     x-data="{
+        status: '{{ form.current_status|escapejs }}',
+        get isVeteran() { return ['veteran', 'both'].includes(this.status) }
+     }"
+     @change="if ($event.target.name === 'status') { status = $event.target.value }">
+
+    {% if form.status %}
+        {% with field=form.status %}{% include 'components/form_input.html' %}{% endwith %}
+    {% endif %}
+
+    <fieldset class="space-y-3">
+        <legend class="block text-sm font-medium leading-6 text-gray-900">What do you want help with?</legend>
+        {% with field=form.wants_resume_job_search %}{% include 'components/form_input.html' %}{% endwith %}
+        {% with field=form.wants_boot_camp %}{% include 'components/form_input.html' %}{% endwith %}
+    </fieldset>
+
+    {% if form.shows_veteran_section %}
+    <fieldset class="space-y-5" x-show="isVeteran" :disabled="!isVeteran" x-cloak>
+        <legend class="block text-sm font-medium leading-6 text-gray-900">Service details</legend>
+        {% with field=form.service_branch %}{% include 'components/form_input.html' %}{% endwith %}
+        {% with field=form.military_specialiaty %}{% include 'components/form_input.html' %}{% endwith %}
+        {% with field=form.years_of_service %}{% include 'components/form_input.html' %}{% endwith %}
+        {% with field=form.rank_at_separation %}{% include 'components/form_input.html' %}{% endwith %}
+        {% with field=form.service_doc %}{% include 'components/form_input.html' %}{% endwith %}
+    </fieldset>
+    {% endif %}
+
+    {% with field=form.resume %}{% include 'components/form_input.html' %}{% endwith %}
+</div>

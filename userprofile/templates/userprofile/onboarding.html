@@ -8,10 +8,12 @@
             Please correct the errors below.
         </div>
     {% endif %}
-    {% for field in form %}
+    {% for field in form.personal_fields %}
         {% include 'components/form_input.html' %}
     {% endfor %}
-    
+
+    {% include 'userprofile/partials/status_fields.html' %}
+
     <button type="submit" class="auth-primary-button">Submit</button>
 </form>
 
