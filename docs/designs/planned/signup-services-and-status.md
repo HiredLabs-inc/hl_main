@@ -97,6 +97,10 @@ Notes on the layout:
 - Status heading: "How do you identify?" Options: "Veteran", "Formerly incarcerated", "Both".
 - Services heading: "What do you want help with?" Options: "Resume & job search", "Coding boot camp".
 - No upload text is shown to a formerly incarcerated applicant. The DD214 label keeps its existing text ("DD214 or other service documentation REDACT SSN BEFORE UPLOADING") and appears only in the veteran section.
+**Copy (approved)**
+- Status heading: "How do you identify?" Options: "Veteran", "Formerly incarcerated", "Both".
+- Services heading: "What do you want help with?" Options: "Resume & job search", "Coding boot camp", "Both".
+- No upload text is shown to a formerly incarcerated applicant. The DD214 label keeps its existing text ("DD214 or other service documentation REDACT SSN BEFORE UPLOADING") and appears only in the veteran section.
 
 ### 3.3 Intake routing (`userprofile/intake.py`)
 The Intake Applicants phase becomes:
@@ -161,12 +165,22 @@ Each stage ends with passing tests and can be merged into develop on its own, ex
 
 ## 7. Open items
 - **Is "neither" a valid status?** The brief lists three options and no "neither". This design requires one of them. A staff-created record can still be neither, through the existing non-veteran path.
+**Answer** No, there should not be a "neither" path. Participants must be either a veteran, formerly incarcerated, or both. Volunteers and staff can be "neither", but they shouldn't have participant profiles unless they fit the approved categories (veteran, formerly incarcerated)
 - **Should an applicant be allowed to tick no services?** Proposal 8 requires at least one. If someone signs up only to get verified for another reason, they would be blocked. Confirm.
+**Answer** No, there is no reason to signup for no services. If they don't want either service, they shouldn't sign up.
 - **Is there a veteran yes/no radio on a deployed signup?** The develop branch has none (§1). If you're seeing one on stage or prod, tell me where it is, because it would change how the status control is built.
+**Answer** No, that was faulty recollection
 - **Can people change their answers after signup?** Services: yes, I'd suggest, from the profile update page. Status: changing after verification should need staff, since the verified flag is what counts. Which? Also: if a profile update changes status from "Veteran" to "Formerly incarcerated", should the stored DD214 be deleted, or kept and hidden?
+**Answer** Changes can be made to services, but not identificaiton. If someone wants to make a change in how they identify, they can reach out to staff via email or some other means not through the website.
 - **Should services auto-enroll after verification instead of pre-ticking triage?** Proposal 2 pre-ticks. Auto-enroll is faster but skips staff review of who joins.
+**Answer** Autoenroll in services is fine. Triage is not necessary accept for assignment to staff.
 - **Who should review formerly incarcerated status?** Proposal 4 grants the new permission to the same group for now. Should a separate group be used?
+**Answer** Same group of program admins can check all identification claims.
 - **Who can see the formerly incarcerated answer on the person page?** Proposal: any staff member, with only the reviewer permission allowing the verify button. Or restrict the view too?
+**Answer** Any staff member should see the status; only reviewers should see the verification button.
 - **"Not a veteran" badge.** A formerly incarcerated non-veteran will show "Not a veteran" on staff views (§3.5). Should that badge read differently, or be hidden when the person is formerly incarcerated?
+**Answer** The "Not a veteran" badge is irrelevant, so it can be changed. There should be three identifying badges: veteran, formerly incarcerated, both. The don't have to be a full phrase - it can be symbols, or abbreviations.
 - **Wording.** Status labels are "Veteran", "Formerly incarcerated", "Both". Service labels are "Resume & job search" and "Coding boot camp". The step title is "Verify Formerly Incarcerated Status". The heading copy in §3.2 is a proposal. Confirm the wording before S2.
+**Answer** 
 - **Existing `bootcamp` data.** Counts of current `bootcamp=True` and of existing profiles with `is_veteran` set to True by default aren't known from the repo. Check on prod before S1 so the migration note is accurate.
+**Answer** There are currently 3 active participants with `is_veteran` and `bootcamp=True` in prod.
