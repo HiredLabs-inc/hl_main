@@ -52,6 +52,8 @@ def call_with_limit(func, seconds, model=""):
     try:
         return future.result(timeout=max(seconds, 0))
     except FutureTimeout:
-        raise ProviderError(f"{model or 'The model'} didn't answer within {seconds:.3g} s.") from None
+        raise ProviderError(
+            f"{model or 'The model'} didn't answer within {seconds:.3g} s."
+        ) from None
     finally:
         executor.shutdown(wait=False)

@@ -36,11 +36,11 @@ def confirm_veteran_status(user):
     if as_json.get("errors"):
         if response.status_code == 400:
             error_message = ", ".join(
-                    [
-                        error["detail"]
-                        for error in as_json["errors"]
-                        if error["status"] == "400"
-                    ]
+                [
+                    error["detail"]
+                    for error in as_json["errors"]
+                    if error["status"] == "400"
+                ]
             )
             raise BadRequest(error_message)
         raise VAApiException(as_json["errors"][0]["detail"])

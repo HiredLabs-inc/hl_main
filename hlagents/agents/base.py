@@ -39,7 +39,11 @@ class AgentType:
             raise ParseError(f"The reply isn't valid JSON: {e}") from e
 
         # Some models wrap the list, e.g. {"candidates": [...]}
-        if isinstance(data, dict) and len(data) == 1 and isinstance(next(iter(data.values())), list):
+        if (
+            isinstance(data, dict)
+            and len(data) == 1
+            and isinstance(next(iter(data.values())), list)
+        ):
             data = next(iter(data.values()))
         if not isinstance(data, list) or not all(isinstance(c, dict) for c in data):
             raise ParseError("The reply isn't a JSON list of objects.")
@@ -53,7 +57,9 @@ class AgentType:
         """Why the candidate shouldn't be saved, or "". `sources` is the text the
         run's tools returned (conversation.tool_text): a candidate whose
         grounded field isn't in it was made up."""
-        if self.grounded_field and not self.in_sources(str(candidate.get(self.grounded_field) or ""), sources):
+        if self.grounded_field and not self.in_sources(
+            str(candidate.get(self.grounded_field) or ""), sources
+        ):
             return NOT_IN_SOURCES
         return ""
 

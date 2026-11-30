@@ -15,7 +15,10 @@ class VeteranLabelTest(TestCase):
 
     def test_label_leaves_out_what_is_unset(self):
         cases = [
-            ({"service_branch": "ARMY", "rank_at_separation": "Sergeant"}, "US Army Veteran (Sergeant)"),
+            (
+                {"service_branch": "ARMY", "rank_at_separation": "Sergeant"},
+                "US Army Veteran (Sergeant)",
+            ),
             ({"service_branch": "NAVY", "rank_at_separation": None}, "US Navy Veteran"),
             ({"service_branch": None, "rank_at_separation": None}, "Veteran"),
         ]
@@ -28,15 +31,21 @@ class VeteranLabelTest(TestCase):
 
     def test_participant_page(self):
         participant = ParticipantFactory(jobs=[], experiences=[])
-        Profile.objects.filter(user=participant.user).update(is_veteran=True, service_branch=None, rank_at_separation=None)
+        Profile.objects.filter(user=participant.user).update(
+            is_veteran=True, service_branch=None, rank_at_separation=None
+        )
         self.client.force_login(participant.user)
-        response = self.client.get(reverse("cold_apply:participant_detail", args=[participant.pk]))
+        response = self.client.get(
+            reverse("cold_apply:participant_detail", args=[participant.pk])
+        )
         self.assertNotContains(response, "Not a Veteran")
         self.assertNotContains(response, "(None)")
         self.assertContains(response, "Veteran")
 
     def test_migration_clears_the_old_default(self):
         participant = ParticipantFactory(jobs=[], experiences=[])
-        Profile.objects.filter(user=participant.user).update(service_branch=migration.OLD_DEFAULT)
+        Profile.objects.filter(user=participant.user).update(
+            service_branch=migration.OLD_DEFAULT
+        )
         migration.clear_old_default(apps, None)
         self.assertIsNone(Profile.objects.get(user=participant.user).service_branch)

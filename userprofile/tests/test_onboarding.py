@@ -30,8 +30,12 @@ def profile_data():
         "military_specialiaty": "11B",
         "years_of_service": 4,
         "rank_at_separation": "E-4",
-        "resume": SimpleUploadedFile("resume.pdf", b"%PDF-1.4", content_type="application/pdf"),
-        "service_doc": SimpleUploadedFile("dd214.pdf", b"%PDF-1.4", content_type="application/pdf"),
+        "resume": SimpleUploadedFile(
+            "resume.pdf", b"%PDF-1.4", content_type="application/pdf"
+        ),
+        "service_doc": SimpleUploadedFile(
+            "dd214.pdf", b"%PDF-1.4", content_type="application/pdf"
+        ),
     }
 
 
@@ -51,13 +55,20 @@ class OnboardingTest(TestCase):
     def test_requires_verified_email(self):
         user = User.objects.create_user("u@example.com", "u@example.com", PASSWORD)
         self.client.force_login(user)
-        self.assertRedirects(self.client.get(reverse("userprofile:onboarding_view")), reverse("account_verified_email_required"))
+        self.assertRedirects(
+            self.client.get(reverse("userprofile:onboarding_view")),
+            reverse("account_verified_email_required"),
+        )
 
     def test_completing_onboarding_creates_participant(self):
         user = verified_user()
         self.client.force_login(user)
-        self.assertEqual(self.client.get(reverse("userprofile:onboarding_view")).status_code, 200)
-        response = self.client.post(reverse("userprofile:onboarding_view"), profile_data())
+        self.assertEqual(
+            self.client.get(reverse("userprofile:onboarding_view")).status_code, 200
+        )
+        response = self.client.post(
+            reverse("userprofile:onboarding_view"), profile_data()
+        )
         self.assertRedirects(response, reverse("welcome"))
         self.assertTrue(Profile.objects.get(user=user).is_onboarded)
         self.assertTrue(Participant.objects.filter(user=user).exists())
@@ -72,7 +83,11 @@ class OnboardingTest(TestCase):
         cases.append((done, reverse("welcome")))
         for user, target in cases:
             self.client.force_login(user)
-            self.assertRedirects(self.client.get(reverse("userprofile:user_home")), target, fetch_redirect_response=False)
+            self.assertRedirects(
+                self.client.get(reverse("userprofile:user_home")),
+                target,
+                fetch_redirect_response=False,
+            )
 
 
 @override_settings(MEDIA_ROOT=MEDIA_ROOT)
@@ -88,18 +103,32 @@ class SignupToOnboardingTest(TestCase):
     def test_full_signup(self):
         self.client.post(reverse("custom_account_signup"), {"email": "vet@example.com"})
         link = mail.outbox[0].body.split("http://testserver")[1].split()[0]
-        response = self.client.post(link, {"new_password1": PASSWORD, "new_password2": PASSWORD}, follow=True)
-        self.assertEqual(response.redirect_chain[-1][0], reverse("userprofile:onboarding_view"))
-        response = self.client.post(reverse("userprofile:onboarding_view"), profile_data(), follow=True)
+        response = self.client.post(
+            link, {"new_password1": PASSWORD, "new_password2": PASSWORD}, follow=True
+        )
+        self.assertEqual(
+            response.redirect_chain[-1][0], reverse("userprofile:onboarding_view")
+        )
+        response = self.client.post(
+            reverse("userprofile:onboarding_view"), profile_data(), follow=True
+        )
         self.assertEqual(response.redirect_chain[-1][0], reverse("welcome"))
 
         self.client.post(reverse("account_logout"))
-        response = self.client.post(reverse("account_login"), {"login": "vet@example.com", "password": PASSWORD}, follow=True)
+        response = self.client.post(
+            reverse("account_login"),
+            {"login": "vet@example.com", "password": PASSWORD},
+            follow=True,
+        )
         self.assertEqual(response.redirect_chain[-1][0], reverse("welcome"))
 
     def test_logged_in_user_is_sent_away_from_signup(self):
         self.client.force_login(verified_user())
-        self.assertRedirects(self.client.get(reverse("custom_account_signup")), reverse("userprofile:user_home"), fetch_redirect_response=False)
+        self.assertRedirects(
+            self.client.get(reverse("custom_account_signup")),
+            reverse("userprofile:user_home"),
+            fetch_redirect_response=False,
+        )
 
 
 class StaffOnlyUserprofilePagesTest(TestCase):
@@ -107,11 +136,16 @@ class StaffOnlyUserprofilePagesTest(TestCase):
         self.vet = verified_user()
         Profile.objects.create(user=self.vet)
         self.other = verified_user("other@example.com")
-        self.pages = [reverse("staff"), reverse("userprofile:veteran_status_update_view", args=[self.vet.pk])]
+        self.pages = [
+            reverse("staff"),
+            reverse("userprofile:veteran_status_update_view", args=[self.vet.pk]),
+        ]
 
     def test_anonymous_sent_to_login(self):
         for url in self.pages:
-            self.assertTrue(self.client.get(url).url.startswith(reverse("account_login")), url)
+            self.assertTrue(
+                self.client.get(url).url.startswith(reverse("account_login")), url
+            )
 
     def test_non_staff_forbidden_including_own_veteran_status(self):
         for user in (self.other, self.vet):

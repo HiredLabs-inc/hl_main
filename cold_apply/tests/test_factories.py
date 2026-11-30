@@ -13,7 +13,10 @@ class FactoryDataTest(TestCase):
 
     def test_country_name_fits_its_column(self):
         # BUG-020 / BUG-033: this name is 51 characters; Country.name allows 50
-        with mock.patch("cold_apply.tests.factories.fake.country", return_value=LONGEST_FAKER_COUNTRY):
+        with mock.patch(
+            "cold_apply.tests.factories.fake.country",
+            return_value=LONGEST_FAKER_COUNTRY,
+        ):
             country = CountryFactory()
         country.refresh_from_db()
         self.assertEqual(country.name, LONGEST_FAKER_COUNTRY[:50])

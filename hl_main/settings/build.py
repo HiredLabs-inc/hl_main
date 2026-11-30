@@ -4,6 +4,7 @@ Settings used only for `collectstatic` during `docker build`.
 Needs no secrets, credentials or database, so no key file has to be baked into
 the image. Static settings must match cloud.py.
 """
+
 import os
 
 from .base import *

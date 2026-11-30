@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('hlagents', '0002_seed_agents'),
+        ("hlagents", "0002_seed_agents"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='lead',
-            name='bounces',
+            model_name="lead",
+            name="bounces",
             field=models.PositiveSmallIntegerField(default=0),
         ),
     ]

@@ -1,6 +1,7 @@
 """Who may see and work which flows on the dashboard. Staff work every flow;
 anyone with work_lead_flows (volunteers in the Agents group) works the lead
 flows, Funding and Outreach (docs/designs/in-progress/volunteer-logins.md §3.3)."""
+
 from functools import wraps
 
 from django.contrib.auth.views import redirect_to_login
@@ -30,8 +31,12 @@ def can_be_assigned(user, flow):
 def lead_workers_q():
     """Users holding work_lead_flows through a group or directly (not superusers)"""
     app_label, codename = LEAD_FLOWS_PERMISSION.split(".")
-    return Q(groups__permissions__codename=codename, groups__permissions__content_type__app_label=app_label) | Q(
-        user_permissions__codename=codename, user_permissions__content_type__app_label=app_label
+    return Q(
+        groups__permissions__codename=codename,
+        groups__permissions__content_type__app_label=app_label,
+    ) | Q(
+        user_permissions__codename=codename,
+        user_permissions__content_type__app_label=app_label,
     )
 
 
@@ -59,7 +64,11 @@ def enrollment_worker_required(view):
         if not request.user.is_authenticated:
             return redirect_to_login(request.get_full_path())
         if not request.user.is_staff:
-            enrollment = Enrollment.objects.select_related("flow").filter(pk=enrollment_pk).first()
+            enrollment = (
+                Enrollment.objects.select_related("flow")
+                .filter(pk=enrollment_pk)
+                .first()
+            )
             if enrollment is None or not can_work_flow(request.user, enrollment.flow):
                 raise PermissionDenied
         return view(request, enrollment_pk, *args, **kwargs)

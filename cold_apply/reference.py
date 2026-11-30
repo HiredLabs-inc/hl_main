@@ -6,6 +6,7 @@ delete it while nobody else's records use it; staff can edit any row and delete
 any unused one. Deleting a row in use is never allowed: the resume foreign keys
 are PROTECT, and the pages refuse first with a count.
 """
+
 from dataclasses import dataclass
 
 from django.db.models import Count
@@ -28,10 +29,31 @@ class Kind:
 KINDS = {
     kind.slug: kind
     for kind in (
-        Kind("companies", Organization, "Companies", ("name", "website", "org_type"), "name", ("name",)),
+        Kind(
+            "companies",
+            Organization,
+            "Companies",
+            ("name", "website", "org_type"),
+            "name",
+            ("name",),
+        ),
         Kind("titles", Position, "Titles", ("title",), "title", ("title",)),
-        Kind("concentrations", Concentration, "Concentrations", ("name",), "name", ("name",)),
-        Kind("locations", Location, "Locations", ("city", "state", "country"), "city", ("city", "state", "country")),
+        Kind(
+            "concentrations",
+            Concentration,
+            "Concentrations",
+            ("name",),
+            "name",
+            ("name",),
+        ),
+        Kind(
+            "locations",
+            Location,
+            "Locations",
+            ("city", "state", "country"),
+            "city",
+            ("city", "state", "country"),
+        ),
     )
 }
 
@@ -71,10 +93,17 @@ def usage(objs, user=None):
         querysets = [rows]
         if user is not None:
             has_owner = any(f.name == "participant" for f in model._meta.fields)
-            querysets.append(rows.exclude(participant__user=user) if has_owner else rows)
+            querysets.append(
+                rows.exclude(participant__user=user) if has_owner else rows
+            )
         for i, queryset in enumerate(querysets):
             # order_by() so a model's default ordering doesn't split the groups
-            for pk, n in queryset.order_by().values(field).annotate(n=Count("pk")).values_list(field, "n"):
+            for pk, n in (
+                queryset.order_by()
+                .values(field)
+                .annotate(n=Count("pk"))
+                .values_list(field, "n")
+            ):
                 counts[pk][i] += n
     return {pk: tuple(n) for pk, n in counts.items()}
 

@@ -14,7 +14,9 @@ class CompleteTest(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.user = User.objects.create_user("ada@example.com", "ada@example.com", "pw")
-        cls.provider = make_provider(input_cost_per_mtok=Decimal("1.00"), output_cost_per_mtok=Decimal("2.00"))
+        cls.provider = make_provider(
+            input_cost_per_mtok=Decimal("1.00"), output_cost_per_mtok=Decimal("2.00")
+        )
         # 0008 seeds the task; point it at a test provider
         cls.task = TaskConfig.objects.get(key="resume_overview")
         cls.task.provider = cls.provider
@@ -25,13 +27,17 @@ class CompleteTest(TestCase):
 
     def complete_with(self, *replies, **kwargs):
         provider = FakeProvider(*replies)
-        with mock.patch("hlagents.completion.get_provider", return_value=provider) as get_provider:
+        with mock.patch(
+            "hlagents.completion.get_provider", return_value=provider
+        ) as get_provider:
             text = complete("resume_overview", "Job title: Welder", **kwargs)
         get_provider.assert_called_once_with(self.provider, timeout=45)
         return text, provider
 
     def test_sends_instructions_and_message_and_logs_the_call(self):
-        text, provider = self.complete_with(answer("  An overview.  ", tokens=(200, 50)), user=self.user)
+        text, provider = self.complete_with(
+            answer("  An overview.  ", tokens=(200, 50)), user=self.user
+        )
 
         self.assertEqual(text, "An overview.")
         self.assertEqual(
@@ -49,7 +55,10 @@ class CompleteTest(TestCase):
             ],
         )
         call = TaskCall.objects.get()
-        self.assertEqual((call.config, call.model, call.user, call.ok), (self.task, "test-model", self.user, True))
+        self.assertEqual(
+            (call.config, call.model, call.user, call.ok),
+            (self.task, "test-model", self.user, True),
+        )
         self.assertEqual((call.input_tokens, call.output_tokens), (200, 50))
         # 200 × $1 + 50 × $2 per million tokens
         self.assertEqual(call.cost, Decimal("0.0003"))
@@ -84,18 +93,25 @@ class CompleteTest(TestCase):
         limits.save()
         run = make_run()
         AgentRun.objects.filter(pk=run.pk).update(cost=Decimal("0.03"))
-        TaskCall.objects.create(config=self.task, model="test-model", cost=Decimal("0.02"))
+        TaskCall.objects.create(
+            config=self.task, model="test-model", cost=Decimal("0.02")
+        )
         self.assertEqual(spent_today(), Decimal("0.05"))
 
         TaskCall.objects.all().delete()
-        TaskCall.objects.create(config=self.task, model="test-model", cost=Decimal("0.02"))
+        TaskCall.objects.create(
+            config=self.task, model="test-model", cost=Decimal("0.02")
+        )
         with mock.patch("hlagents.completion.get_provider") as get_provider:
             with self.assertRaisesMessage(CompletionFailed, "daily cap"):
                 complete("resume_overview", "Job title: Welder")
         get_provider.assert_not_called()
 
     def test_provider_error(self):
-        with self.assertLogs("hlagents.completion", "ERROR"), self.assertRaises(CompletionFailed) as failed:
+        with (
+            self.assertLogs("hlagents.completion", "ERROR"),
+            self.assertRaises(CompletionFailed) as failed,
+        ):
             self.complete_with(ProviderError("404 model not found"))
         self.assertEqual(failed.exception.model, "test-model")
         call = TaskCall.objects.get()
@@ -108,14 +124,31 @@ class CompleteTest(TestCase):
         self.assertFalse(TaskCall.objects.get().ok)
 
     def test_complete_result_returns_the_sources(self):
-        reply = ChatResult(message={"role": "assistant", "content": " Found. "}, sources=[{"uri": "u"}], suggestions="<div/>")
-        with mock.patch("hlagents.completion.get_provider", return_value=FakeProvider(reply)):
+        reply = ChatResult(
+            message={"role": "assistant", "content": " Found. "},
+            sources=[{"uri": "u"}],
+            suggestions="<div/>",
+        )
+        with mock.patch(
+            "hlagents.completion.get_provider", return_value=FakeProvider(reply)
+        ):
             result = complete_result("resume_overview", "q")
-        self.assertEqual((result.message["content"], result.sources, result.suggestions), ("Found.", [{"uri": "u"}], "<div/>"))
+        self.assertEqual(
+            (result.message["content"], result.sources, result.suggestions),
+            ("Found.", [{"uri": "u"}], "<div/>"),
+        )
 
     def test_complete_result_limits_the_call(self):
-        with mock.patch("hlagents.completion.get_provider", return_value=FakeProvider(answer("Hi"))), \
-                mock.patch("hlagents.completion.call_with_limit", side_effect=ProviderError("test-model didn't answer within 5 s.")) as limit:
+        with (
+            mock.patch(
+                "hlagents.completion.get_provider",
+                return_value=FakeProvider(answer("Hi")),
+            ),
+            mock.patch(
+                "hlagents.completion.call_with_limit",
+                side_effect=ProviderError("test-model didn't answer within 5 s."),
+            ) as limit,
+        ):
             with self.assertRaisesMessage(CompletionFailed, "didn't answer within 5 s"):
                 complete_result("resume_overview", "q", limit=5)
         self.assertEqual(limit.call_args.args[1:], (5, "test-model"))

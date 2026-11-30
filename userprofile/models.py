@@ -6,6 +6,7 @@ from django.utils import timezone
 from cold_apply.models import Participant
 from hl_main.models import TrackedModel
 
+
 class OnboardingStep(models.TextChoices):
     PROFILE = "PROFILE", "Profile"
     VETERAN_PROFILE = "VETERAN_PROFILE", "Veteran Status"
@@ -13,6 +14,7 @@ class OnboardingStep(models.TextChoices):
     UPLOAD_SERVICE_DOC = "UPLOAD_SERVICE_DOC", "Upload Service Doc"
     UPLOAD_RESUME = "UPLOAD_RESUME", "Upload Resume"
     COMPLETE = "COMPLETE", "Complete"
+
 
 class Profile(TrackedModel):
     SERVICE_BRANCHES = [
@@ -55,24 +57,30 @@ class Profile(TrackedModel):
 
     class Meta:
         permissions = [
-            ("review_veteran_status", "Can review veteran status and open service documents"),
+            (
+                "review_veteran_status",
+                "Can review veteran status and open service documents",
+            ),
         ]
 
     @property
     def veteran_label(self):
-        """"US Army Veteran (Sergeant)", leaving out a branch or rank that isn't set"""
+        """ "US Army Veteran (Sergeant)", leaving out a branch or rank that isn't set"""
         branch = f"{self.get_service_branch_display()} " if self.service_branch else ""
         rank = f" ({self.rank_at_separation})" if self.rank_at_separation else ""
         return f"{branch}Veteran{rank}"
 
     def handle_onboard_complete(self):
-        from .intake import start_intake  # imports allauth via guards; not safe while models load
+        from .intake import (
+            start_intake,
+        )  # imports allauth via guards; not safe while models load
 
         self.is_onboarded = True
         # The jobs and resume tools hang off Participant
         Participant.objects.get_or_create(user=self.user)
         start_intake(self.user, is_veteran=self.is_veteran is not False)
         return self.save()
+
 
 class ServiceBranches(models.TextChoices):
     ARMY = "ARMY", "Army"
@@ -81,6 +89,7 @@ class ServiceBranches(models.TextChoices):
     MARINES = "MARINES", "Marines"
     COAST_GUARD = "COAST_GUARD", "Coast Guard"
     SPACE_FORCE = "SPACE_FORCE", "Space Force"
+
 
 class VeteranProfile(TrackedModel):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
@@ -95,11 +104,13 @@ class VeteranProfile(TrackedModel):
     rank_at_separation = models.CharField(max_length=200, null=True)
     service_doc = models.FileField(upload_to="service_docs/", null=True)
 
+
 class ServicePackage(models.Model):
     name = models.CharField(max_length=300)
 
     def __str__(self) -> str:
         return self.name
+
 
 class Comment(models.Model):
     name = models.CharField(max_length=200, default="None Entered")
@@ -107,7 +118,8 @@ class Comment(models.Model):
     comment = models.TextField(default="None Entered")
 
     def __str__(self) -> str:
-        return f'{self.name}, {self.email}'
+        return f"{self.name}, {self.email}"
+
 
 class PendingSignup(models.Model):
     """An email address that started signup. The User is created only when the
@@ -123,6 +135,7 @@ class PendingSignup(models.Model):
 
     def __str__(self) -> str:
         return self.email
+
 
 class OnboardingReminder(models.Model):
     """Reminders sent to a user who has an account but hasn't finished onboarding
@@ -144,7 +157,10 @@ class BootCampSession(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     # Boot Camp enrollments with a seat; an enrollment without one is on the waitlist
     enrollments = models.ManyToManyField(
-        "pipeline.Enrollment", through="BootCampSeat", related_name="bootcamp_sessions", blank=True
+        "pipeline.Enrollment",
+        through="BootCampSeat",
+        related_name="bootcamp_sessions",
+        blank=True,
     )
 
     class Meta:
@@ -155,19 +171,29 @@ class BootCampSession(models.Model):
 
     @property
     def label(self) -> str:
-        return f"Starts {self.start_date:%b} {self.start_date.day}, {self.start_date.year}"
+        return (
+            f"Starts {self.start_date:%b} {self.start_date.day}, {self.start_date.year}"
+        )
 
     @classmethod
     def next_session(cls):
-        return cls.objects.filter(start_date__gte=timezone.localdate()).order_by("start_date").first()
+        return (
+            cls.objects.filter(start_date__gte=timezone.localdate())
+            .order_by("start_date")
+            .first()
+        )
 
 
 class BootCampSeat(models.Model):
     """A Boot Camp enrollment's place in a session: at most one per enrollment.
     Kept here rather than in pipeline so pipeline knows nothing about boot camps."""
 
-    session = models.ForeignKey(BootCampSession, on_delete=models.PROTECT, related_name="seats")
-    enrollment = models.OneToOneField("pipeline.Enrollment", on_delete=models.CASCADE, related_name="bootcamp_seat")
+    session = models.ForeignKey(
+        BootCampSession, on_delete=models.PROTECT, related_name="seats"
+    )
+    enrollment = models.OneToOneField(
+        "pipeline.Enrollment", on_delete=models.CASCADE, related_name="bootcamp_seat"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self) -> str:
@@ -184,12 +210,21 @@ class VolunteerInvite(models.Model):
     last_name = models.CharField(max_length=150, blank=True)
     # Added on accepting, with the Volunteers group
     groups = models.ManyToManyField("auth.Group", related_name="volunteer_invites")
-    invited_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name="volunteer_invites_sent")
+    invited_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="volunteer_invites_sent",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     last_sent_at = models.DateTimeField(null=True, blank=True)
     accepted_at = models.DateTimeField(null=True, blank=True)
     user = models.ForeignKey(
-        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="volunteer_invites_accepted"
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="volunteer_invites_accepted",
     )
 
     def __str__(self) -> str:

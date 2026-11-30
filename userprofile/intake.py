@@ -1,5 +1,6 @@
 """Where new signups enter the pipeline: the Intake flow, starting at the step
 gated by the veteran review permission (non-veterans skip it)."""
+
 import logging
 
 from django.db import transaction
@@ -26,7 +27,11 @@ def start_intake(user, is_veteran=True):
         logger.error("No Intake flow; user %s was not enrolled", user.pk)
         return None
     step = intake.first_step()
-    if step is not None and not is_veteran and step.required_permission == VETERAN_REVIEW_PERMISSION:
+    if (
+        step is not None
+        and not is_veteran
+        and step.required_permission == VETERAN_REVIEW_PERMISSION
+    ):
         step = step.next_step() or step
     try:
         return services.enroll(user, intake, actor=user, step=step)

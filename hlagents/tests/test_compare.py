@@ -10,18 +10,32 @@ from hlagents.tests.fakes import FakeProvider, answer, make_config, make_provide
 
 def fake_provider(*args):
     # Each run finds the same lead; its URL counts as found (tool_text is mocked)
-    return FakeProvider(answer([{"org_name": "Acme", "application_url": "https://acme.example.org/grants"}]))
+    return FakeProvider(
+        answer(
+            [{"org_name": "Acme", "application_url": "https://acme.example.org/grants"}]
+        )
+    )
 
 
 @mock.patch("hlagents.loop.get_provider", side_effect=fake_provider)
-@mock.patch("hlagents.services.tool_text", return_value="https://acme.example.org/grants")
+@mock.patch(
+    "hlagents.services.tool_text", return_value="https://acme.example.org/grants"
+)
 class CompareTest(TestCase):
     def setUp(self):
         self.config = make_config()
 
     def compare(self, *args):
         out = StringIO()
-        call_command("hlagents_compare", "--agent", self.config.name, "--models", "a, b", *args, stdout=out)
+        call_command(
+            "hlagents_compare",
+            "--agent",
+            self.config.name,
+            "--models",
+            "a, b",
+            *args,
+            stdout=out,
+        )
         return out.getvalue()
 
     def test_each_model_starts_from_the_same_leads(self, *mocks):
@@ -33,7 +47,10 @@ class CompareTest(TestCase):
     def test_keep(self, *mocks):
         out = self.compare("--keep")
         self.assertIn("Skipped: 1 already known.", out)
-        self.assertEqual(list(AgentRun.objects.order_by("pk").values_list("model", flat=True)), ["a", "b"])
+        self.assertEqual(
+            list(AgentRun.objects.order_by("pk").values_list("model", flat=True)),
+            ["a", "b"],
+        )
         self.assertEqual(Lead.objects.count(), 1)
 
     def test_provider_and_search_model(self, tool_text, get_provider):
@@ -48,11 +65,15 @@ class CompareTest(TestCase):
         self.compare("--provider", "Other", "--search-model", "search-lite", "--keep")
 
         self.assertEqual(seen, [(other, "search-lite"), (other, "search-lite")])
-        self.assertEqual(set(AgentRun.objects.values_list("provider__name", flat=True)), {"Other"})
+        self.assertEqual(
+            set(AgentRun.objects.values_list("provider__name", flat=True)), {"Other"}
+        )
         # The agent and the task keep their own settings
         self.config.refresh_from_db()
         self.assertNotEqual(self.config.provider, other)
-        self.assertNotEqual(TaskConfig.objects.get(key="web_search").model, "search-lite")
+        self.assertNotEqual(
+            TaskConfig.objects.get(key="web_search").model, "search-lite"
+        )
 
     def test_unknown_provider(self, *mocks):
         with self.assertRaisesMessage(CommandError, "No provider named Nope."):

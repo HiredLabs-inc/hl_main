@@ -2,11 +2,19 @@
 (docs/designs/completed/hlagents.md §3.5). Staff get it now; volunteers can be added once they
 have logins (IDEA-005). Changing agent settings (H3) isn't included.
 """
+
 from django.contrib.auth.management import create_permissions
 from django.db import migrations
 
 AGENTS_GROUP = "Agents"
-PERMISSIONS = ["view_agentconfig", "view_agentrun", "add_agentrun", "view_lead", "change_lead", "add_lead"]
+PERMISSIONS = [
+    "view_agentconfig",
+    "view_agentrun",
+    "add_agentrun",
+    "view_lead",
+    "change_lead",
+    "add_lead",
+]
 
 
 def create_agents_group(apps, schema_editor):
@@ -20,7 +28,11 @@ def create_agents_group(apps, schema_editor):
     Permission = apps.get_model("auth", "Permission")
     User = apps.get_model("auth", "User")
     group, _ = Group.objects.get_or_create(name=AGENTS_GROUP)
-    group.permissions.add(*Permission.objects.filter(content_type__app_label="hlagents", codename__in=PERMISSIONS))
+    group.permissions.add(
+        *Permission.objects.filter(
+            content_type__app_label="hlagents", codename__in=PERMISSIONS
+        )
+    )
     group.user_set.add(*User.objects.filter(is_staff=True, is_active=True))
 
 

@@ -45,7 +45,9 @@ class ReminderSelectionTest(TestCase):
 
         call_command("send_signup_reminders", stdout=StringIO())
         self.assertEqual([m.to for m in mail.outbox], [["due@example.com"]])
-        self.assertIn("https://example.test/accounts/sign-up/complete/", mail.outbox[0].body)
+        self.assertIn(
+            "https://example.test/accounts/sign-up/complete/", mail.outbox[0].body
+        )
         self.assertEqual(list(reminders.pending_due()), [])
 
     def test_unfinished_users_reminded_at_3_and_14_days(self):
@@ -79,26 +81,42 @@ class ReminderSelectionTest(TestCase):
     def test_failures_are_reported_and_others_still_sent(self):
         make_pending("a@example.com", 25)
         make_user("b@example.com", 4)
-        with mock.patch.object(reminders, "send_pending_reminder", side_effect=smtplib.SMTPException("down")), \
-                self.assertLogs("userprofile.reminders", "ERROR"), self.assertRaises(CommandError):
+        with (
+            mock.patch.object(
+                reminders,
+                "send_pending_reminder",
+                side_effect=smtplib.SMTPException("down"),
+            ),
+            self.assertLogs("userprofile.reminders", "ERROR"),
+            self.assertRaises(CommandError),
+        ):
             call_command("send_signup_reminders", stdout=StringIO())
         self.assertEqual([m.to for m in mail.outbox], [["b@example.com"]])
 
 
 class StuckSignupsPageTest(TestCase):
     def setUp(self):
-        self.staff = User.objects.create_user("staff@example.com", "staff@example.com", PASSWORD, is_staff=True)
+        self.staff = User.objects.create_user(
+            "staff@example.com", "staff@example.com", PASSWORD, is_staff=True
+        )
         self.pending = make_pending("pending@example.com", 30, last_error="SMTP down")
         self.stuck = make_user("stuck@example.com", 5)
 
     def action(self, kind, pk, action):
-        return self.client.post(reverse("stuck_signup_action", args=[kind, pk, action]), follow=True)
+        return self.client.post(
+            reverse("stuck_signup_action", args=[kind, pk, action]), follow=True
+        )
 
     def test_staff_only(self):
         self.assertEqual(self.client.get(reverse("stuck_signups")).status_code, 302)
         self.client.force_login(self.stuck)
         self.assertEqual(self.client.get(reverse("stuck_signups")).status_code, 403)
-        self.assertEqual(self.client.post(reverse("stuck_signup_action", args=["user", self.stuck.pk, "delete"])).status_code, 403)
+        self.assertEqual(
+            self.client.post(
+                reverse("stuck_signup_action", args=["user", self.stuck.pk, "delete"])
+            ).status_code,
+            403,
+        )
         self.assertTrue(User.objects.filter(pk=self.stuck.pk).exists())
 
     def test_lists_pending_and_unfinished(self):
@@ -107,12 +125,16 @@ class StuckSignupsPageTest(TestCase):
         self.assertContains(response, "pending@example.com")
         self.assertContains(response, "SMTP down")
         self.assertContains(response, "stuck@example.com")
-        self.assertNotContains(response, "<td class=\"td\">staff@example.com")
+        self.assertNotContains(response, '<td class="td">staff@example.com')
 
     def test_actions(self):
         self.client.force_login(self.staff)
-        self.assertContains(self.action("pending", self.pending.pk, "resend"), "Sent a new signup link")
-        self.assertContains(self.action("user", self.stuck.pk, "remind"), "Sent an onboarding reminder")
+        self.assertContains(
+            self.action("pending", self.pending.pk, "resend"), "Sent a new signup link"
+        )
+        self.assertContains(
+            self.action("user", self.stuck.pk, "remind"), "Sent an onboarding reminder"
+        )
         self.assertEqual(len(mail.outbox), 2)
         self.assertEqual(OnboardingReminder.objects.get(user=self.stuck).sent_count, 1)
 
@@ -123,4 +145,9 @@ class StuckSignupsPageTest(TestCase):
 
     def test_cannot_delete_staff_or_onboarded_users(self):
         self.client.force_login(self.staff)
-        self.assertEqual(self.client.post(reverse("stuck_signup_action", args=["user", self.staff.pk, "delete"])).status_code, 404)
+        self.assertEqual(
+            self.client.post(
+                reverse("stuck_signup_action", args=["user", self.staff.pk, "delete"])
+            ).status_code,
+            404,
+        )

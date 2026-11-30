@@ -24,31 +24,41 @@ def create_veteran_reviewers_group(apps, schema_editor):
 
 
 def delete_veteran_reviewers_group(apps, schema_editor):
-    apps.get_model("auth", "Group").objects.filter(name=VETERAN_REVIEWERS_GROUP).delete()
+    apps.get_model("auth", "Group").objects.filter(
+        name=VETERAN_REVIEWERS_GROUP
+    ).delete()
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('auth', '0012_alter_user_first_name_max_length'),
-        ('contenttypes', '0002_remove_content_type_name'),
-        ('userprofile', '0021_bootcampsession'),
+        ("auth", "0012_alter_user_first_name_max_length"),
+        ("contenttypes", "0002_remove_content_type_name"),
+        ("userprofile", "0021_bootcampsession"),
     ]
 
     operations = [
         migrations.AlterModelOptions(
-            name='profile',
-            options={'permissions': [('review_veteran_status', 'Can review veteran status and open service documents')]},
+            name="profile",
+            options={
+                "permissions": [
+                    (
+                        "review_veteran_status",
+                        "Can review veteran status and open service documents",
+                    )
+                ]
+            },
         ),
         migrations.AlterField(
-            model_name='profile',
-            name='service_doc',
-            field=models.FileField(default=None, null=True, upload_to='service_docs/'),
+            model_name="profile",
+            name="service_doc",
+            field=models.FileField(default=None, null=True, upload_to="service_docs/"),
         ),
         migrations.AlterField(
-            model_name='veteranprofile',
-            name='service_doc',
-            field=models.FileField(null=True, upload_to='service_docs/'),
+            model_name="veteranprofile",
+            name="service_doc",
+            field=models.FileField(null=True, upload_to="service_docs/"),
         ),
-        migrations.RunPython(create_veteran_reviewers_group, delete_veteran_reviewers_group),
+        migrations.RunPython(
+            create_veteran_reviewers_group, delete_veteran_reviewers_group
+        ),
     ]

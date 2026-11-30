@@ -4,20 +4,30 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('hlagents', '0010_job_keywords_task'),
+        ("hlagents", "0010_job_keywords_task"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='agentrun',
-            name='stop_requested',
+            model_name="agentrun",
+            name="stop_requested",
             field=models.BooleanField(default=False),
         ),
         migrations.AlterField(
-            model_name='agentrun',
-            name='status',
-            field=models.CharField(choices=[('queued', 'Queued'), ('running', 'Running'), ('done', 'Done'), ('failed', 'Failed'), ('capped', 'Stopped at cost cap'), ('stopped', 'Stopped by staff')], default='queued', max_length=20),
+            model_name="agentrun",
+            name="status",
+            field=models.CharField(
+                choices=[
+                    ("queued", "Queued"),
+                    ("running", "Running"),
+                    ("done", "Done"),
+                    ("failed", "Failed"),
+                    ("capped", "Stopped at cost cap"),
+                    ("stopped", "Stopped by staff"),
+                ],
+                default="queued",
+                max_length=20,
+            ),
         ),
     ]

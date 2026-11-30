@@ -1,4 +1,5 @@
 """Tools agents can call (docs/designs/completed/hlagents.md §3.1)."""
+
 from .base import SUGGESTIONS, Tool, ToolError
 from .read_page import READ_PAGE
 from .web_search import WEB_SEARCH
@@ -14,7 +15,9 @@ def tool_schema(name, description=None) -> dict:
         "type": "function",
         "function": {
             "name": tool.name,
-            "description": " ".join(text for text in (description or tool.description, tool.note) if text),
+            "description": " ".join(
+                text for text in (description or tool.description, tool.note) if text
+            ),
             "parameters": tool.parameters,
         },
     }

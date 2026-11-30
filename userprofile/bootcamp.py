@@ -1,5 +1,6 @@
 """Boot Camp enrollments and the sessions (cohorts) they're placed in. A Boot
 Camp enrollment without a session is on the waitlist."""
+
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
@@ -26,7 +27,9 @@ def add_sessions(enrollments):
     enrollments = [enrollment for enrollment in enrollments if is_boot_camp(enrollment)]
     if not enrollments:
         return
-    seats = BootCampSeat.objects.filter(enrollment__in=enrollments).select_related("session")
+    seats = BootCampSeat.objects.filter(enrollment__in=enrollments).select_related(
+        "session"
+    )
     sessions = {seat.enrollment_id: seat.session for seat in seats}
     today = timezone.localdate()
     every = list(BootCampSession.objects.all())
@@ -44,7 +47,11 @@ def has_started(enrollment: Enrollment) -> bool:
     if hasattr(enrollment, "session"):
         session = enrollment.session
     else:
-        seat = BootCampSeat.objects.filter(enrollment=enrollment).select_related("session").first()
+        seat = (
+            BootCampSeat.objects.filter(enrollment=enrollment)
+            .select_related("session")
+            .first()
+        )
         session = seat.session if seat else None
     return session is not None and session.start_date <= timezone.localdate()
 
@@ -55,13 +62,21 @@ def status_rule(enrollment: Enrollment, refusals):
     Before that they can only be withdrawn, or put back on the waitlist."""
     if not is_boot_camp(enrollment):
         return
-    completed, withdrawn, dropped = Enrollment.Status.COMPLETED, Enrollment.Status.WITHDRAWN, Enrollment.Status.DROPPED
+    completed, withdrawn, dropped = (
+        Enrollment.Status.COMPLETED,
+        Enrollment.Status.WITHDRAWN,
+        Enrollment.Status.DROPPED,
+    )
     if has_started(enrollment):
         refusals[withdrawn] = "Their session has started; drop them instead."
         refusals[dropped] = ""
     else:
-        refusals[dropped] = "Only students whose session has started can be dropped; withdraw them instead."
-        refusals[completed] = refusals[completed] or "Give them a session that has started first."
+        refusals[dropped] = (
+            "Only students whose session has started can be dropped; withdraw them instead."
+        )
+        refusals[completed] = (
+            refusals[completed] or "Give them a session that has started first."
+        )
 
 
 def _confirmation_step(enrollment):
@@ -69,9 +84,14 @@ def _confirmation_step(enrollment):
     it is: when the flow has no confirmation step, or they're already at or after
     it in its phase (calendar invite, active student...). People elsewhere, such
     as the Wait List phase, move."""
-    target = Step.objects.filter(phase__flow=enrollment.flow, title=CONFIRMATION_STEP).first()
+    target = Step.objects.filter(
+        phase__flow=enrollment.flow, title=CONFIRMATION_STEP
+    ).first()
     current = enrollment.current_step
-    if target is None or (current.phase_id == target.phase_id and (current.order, current.pk) >= (target.order, target.pk)):
+    if target is None or (
+        current.phase_id == target.phase_id
+        and (current.order, current.pk) >= (target.order, target.pk)
+    ):
         return None
     return target
 
@@ -83,10 +103,18 @@ def assign_session(enrollment: Enrollment, session, actor):
     also moves an open enrollment on to Send Enrollment Confirmation (see
     _confirmation_step); returns that step if they moved, otherwise None. Ended
     enrollments can be given a session too, to record which cohort they were in."""
-    enrollment = Enrollment.objects.select_for_update(of=("self",)).select_related("flow").get(pk=enrollment.pk)
+    enrollment = (
+        Enrollment.objects.select_for_update(of=("self",))
+        .select_related("flow")
+        .get(pk=enrollment.pk)
+    )
     if not is_boot_camp(enrollment):
         raise ValidationError("Only Boot Camp enrollments have sessions.")
-    seat = BootCampSeat.objects.filter(enrollment=enrollment).select_related("session").first()
+    seat = (
+        BootCampSeat.objects.filter(enrollment=enrollment)
+        .select_related("session")
+        .first()
+    )
     old = seat.session if seat else None
     if old == session:
         return None
@@ -105,7 +133,9 @@ def assign_session(enrollment: Enrollment, session, actor):
         to_value=session.label if session else WAITLIST,
         actor=actor,
     )
-    step = _confirmation_step(enrollment) if session and not enrollment.is_ended else None
+    step = (
+        _confirmation_step(enrollment) if session and not enrollment.is_ended else None
+    )
     if step is not None:
         services.move_to_step(enrollment, step, actor)
     return step

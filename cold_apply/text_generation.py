@@ -3,6 +3,7 @@
 Each function builds the user message from the participant's data; the task's
 instructions, provider and model are edited in /agents/settings/.
 """
+
 import json
 import re
 from typing import List
@@ -52,7 +53,9 @@ def generate_overview(position: Position, job: Job = None, user=None) -> str:
     return generate_text("resume_overview", message, user)
 
 
-def generate_bullets(experience: Experience, skills: List[Skill] = None, quantity=1, user=None) -> List[str]:
+def generate_bullets(
+    experience: Experience, skills: List[Skill] = None, quantity=1, user=None
+) -> List[str]:
     message = f"Write {quantity} bullet point{'s' if quantity != 1 else ''} for this work experience heading:\n{experience.position.title}"
     if skills:
         skills_list = "\n".join(skill.title for skill in skills)
@@ -80,14 +83,23 @@ def parse_bullets(text: str) -> List[str]:
     if isinstance(data, list) and all(isinstance(item, str) for item in data):
         lines = data
     else:
-        lines = cleaned.split("|") if "|" in cleaned and "\n" not in cleaned else cleaned.splitlines()
-    bullets = [re.sub(r"^\s*(?:[-*•]|\d+[.)])\s*", "", line).strip().rstrip(",").strip('"') for line in lines]
+        lines = (
+            cleaned.split("|")
+            if "|" in cleaned and "\n" not in cleaned
+            else cleaned.splitlines()
+        )
+    bullets = [
+        re.sub(r"^\s*(?:[-*•]|\d+[.)])\s*", "", line).strip().rstrip(",").strip('"')
+        for line in lines
+    ]
     # Brackets on their own lines are left from a JSON list that didn't parse
     return [bullet for bullet in bullets if bullet and bullet not in ("[", "]")]
 
 
 def failure_message(model: str) -> str:
-    return f"The LLM failed you. {model or 'It'} feels shame, but you can try again later."
+    return (
+        f"The LLM failed you. {model or 'It'} feels shame, but you can try again later."
+    )
 
 
 def generate_text(key: str, message: str, user=None) -> str:
