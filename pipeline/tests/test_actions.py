@@ -23,7 +23,7 @@ class ActionTestCase(TestCase):
         cls.intake = Flow.objects.get(slug="intake")
         cls.job_search = Flow.objects.get(slug="resume-job-search")
         cls.boot_camp = Flow.objects.get(slug="boot-camp")
-        cls.verify, cls.triage = Step.objects.filter(phase__flow=cls.intake)
+        cls.verify, cls.status, cls.triage = Step.objects.filter(phase__flow=cls.intake)
         cls.vet = person("vet@example.com", "Pat", "Vet")
 
     def setUp(self):

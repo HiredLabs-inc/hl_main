@@ -76,6 +76,10 @@ class Step(models.Model):
     # "app_label.codename". Only users with this permission can move an
     # enrollment off this step (e.g. Verify Veteran Status).
     required_permission = models.CharField(max_length=100, blank=True)
+    # Who the step applies to, as a key the owning app interprets (IDEA-011: "veteran",
+    # "formerly_incarcerated", see userprofile/intake.py). Blank or NULL means everyone.
+    # Nullable so rows inserted by migrations that predate this column still save.
+    applies_to = models.CharField(max_length=50, blank=True, null=True)
     # A final step: enrollments can only be completed from one (e.g. Graduated)
     completes_flow = models.BooleanField(default=False)
 

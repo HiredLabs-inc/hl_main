@@ -138,3 +138,6 @@ Then a one-time **re-permission pass** (stage NF4): a management command `send_n
 - **Bulk list:** if an occasional announcement to all Nurture people is wanted (e.g. "next boot camp cycle is open"), a CSV export of non-DNC Nurture emails for a mail service is a small add-on. Sending bulk email from the site would need unsubscribe handling and isn't proposed.
 - **Who else belongs here:** people triaged but not taken on, and Intake rejections that never responded. Should they be offered Nurture at triage by default?
 - **Prod numbers:** the 121 is from 2026-10-19. Recount before NF4.
+
+## Dependency on IDEA-011 (signup services and status)
+Triage no longer picks flows by default (IDEA-011). People reach Nurture through the optional extra-flows choice on the triage form, or *Enroll in more flows* once out of Intake. Keep the extra-flows choice on triage, or Nurture won't be reachable for people still in Intake (`docs/designs/planned/signup-services-and-status.md` §3.5).

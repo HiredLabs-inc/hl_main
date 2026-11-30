@@ -18,7 +18,9 @@ def old_apps():
     """The apps registry with the old cold_apply tables, as the seed migration
     saw them, and pipeline's models as they are now (0004 added a column the
     seed's own state doesn't know about)"""
-    return MigrationLoader(None, ignore_no_migrations=True).project_state(("pipeline", "0004_enrollment_endings")).apps
+    # userprofile is at 0027 so Profile has no bootcamp column, as in the test database
+    nodes = [("pipeline", "0004_enrollment_endings"), ("userprofile", "0027_remove_profile_bootcamp")]
+    return MigrationLoader(None, ignore_no_migrations=True).project_state(nodes).apps
 
 
 def _current_step(apps):

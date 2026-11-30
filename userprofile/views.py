@@ -13,7 +13,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
 from userprofile.guards import is_volunteer, verified_required, veteran_reviewer_required
-from userprofile.intake import awaiting_veteran_review, verify_and_advance
+from userprofile.intake import VETERAN, awaiting_verification, next_applicable_step, verify_and_advance
 from userprofile.va_api import confirm_veteran_status
 
 from .forms import (
@@ -144,7 +144,7 @@ def profile_update_view(request):
 def update_veteran_status_view(request, participant_id):
     profile = get_object_or_404(Profile, user=participant_id)
     if request.method == "POST" and "verify_and_advance" in request.POST:
-        enrollment = verify_and_advance(profile, request.user)
+        enrollment = verify_and_advance(profile, request.user, VETERAN)
         if enrollment is None:
             messages.error(request, "They aren't waiting for veteran review, so nothing was moved.")
         else:
@@ -153,10 +153,12 @@ def update_veteran_status_view(request, participant_id):
     form = VeteranStatusUpdateForm(request.POST or None, instance=profile)
     if request.method == "POST" and form.is_valid():
         form.save()
+    awaiting_review = awaiting_verification(profile.user, VETERAN)
     context = {
         "form": form,
         "profile": profile,
-        "awaiting_review": awaiting_veteran_review(profile.user),
+        "awaiting_review": awaiting_review,
+        "next_step": next_applicable_step(awaiting_review.current_step, profile) if awaiting_review else None,
     }
     return render(request, "userprofile/veteran_status_update_view.html", context)
 

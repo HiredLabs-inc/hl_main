@@ -122,14 +122,14 @@ class ProfileForm(forms.ModelForm):
             "rank_at_separation",
             "resume",
             "service_doc",
-            "bootcamp",
+            "wants_boot_camp",
         ]
 
         labels = {
             "phone": "Phone Number",
             "linkedin": "LinkedIn",
             "service_doc": "DD214 or other service documentation REDACT SSN BEFORE UPLOADING",
-            "bootcamp": "Are you interested in a free coding bootcamp?",
+            "wants_boot_camp": "Are you interested in a free coding bootcamp?",
         }
         widgets = {
             "special_training": forms.Textarea(
@@ -163,7 +163,7 @@ class ProfileForm(forms.ModelForm):
                     "placeholder": "Please list any preferences you have for your next job (e.g. location, industry, hours, level, etc.).",
                 }
             ),
-            "bootcamp": forms.RadioSelect(choices=CHOICES.items()),
+            "wants_boot_camp": forms.RadioSelect(choices=CHOICES.items()),
         }
 
     def save(self, commit: bool = ...) -> Any:

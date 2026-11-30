@@ -31,7 +31,7 @@ class DashboardTestCase(TestCase):
         cls.other_staff = User.objects.create_user("alex@example.com", is_staff=True)
         cls.intake = Flow.objects.get(slug="intake")
         cls.job_search = Flow.objects.get(slug="resume-job-search")
-        cls.verify, cls.triage = Step.objects.filter(phase__flow=cls.intake)
+        cls.verify, cls.status, cls.triage = Step.objects.filter(phase__flow=cls.intake)
 
         cls.applicant = services.enroll(person("pat@example.com", "Pat", "Applicant"), cls.intake, None)
         cls.triaged = services.enroll(person("tri@example.com", "Tri", "Age"), cls.intake, None, step=cls.triage)
@@ -131,7 +131,13 @@ class HeaderCountsTest(DashboardTestCase):
         counts = {item["label"]: item for item in self.client.get(URL).context["counts"]}
         self.assertEqual(
             [(label, item["count"]) for label, item in counts.items()],
-            [("In Verify Veteran Status", 1), ("In Triage", 1), ("Unassigned", 3), ("In step over 14 days", 1)],
+            [
+                ("In Verify Veteran Status", 1),
+                ("In Verify Formerly Incarcerated Status", 0),
+                ("In Triage", 1),
+                ("Unassigned", 3),
+                ("In step over 14 days", 1),
+            ],
         )
         self.assertEqual(counts["In Triage"]["params"], {"tab": "intake", "step": self.triage.pk})
 
@@ -175,4 +181,5 @@ class FlowsPageTest(DashboardTestCase):
             for step in phase.steps.all()
         }
         self.assertEqual((steps["Verify Veteran Status"], steps["Triage"]), (1, 1))
-        self.assertEqual(list(steps)[:2], ["Verify Veteran Status", "Triage"])
+        self.assertEqual(steps["Verify Formerly Incarcerated Status"], 0)
+        self.assertEqual(list(steps)[:3], ["Verify Veteran Status", "Verify Formerly Incarcerated Status", "Triage"])

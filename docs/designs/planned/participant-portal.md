@@ -133,3 +133,6 @@ Each stage ends with passing tests and can be merged into develop on its own. P1
 - **Showing steps:** some steps could be useful to participants ("Waiting for veteran review"). That needs participant-facing step labels on `pipeline.Step`, which is a separate change.
 - **Portal layout:** when should the participant pages move off `base_app.html`? It could be done with the dark mode work (IDEA-010 D4 covers legacy cold_apply pages).
 - **IDEA-005 V2 overlap:** when staff move to `cold_apply.view_all_participants`, `can_use_portal`'s staff branch should use the same permission. Whichever lands second makes the change.
+
+## Dependency on IDEA-011 (signup services and status)
+The portal must not show formerly incarcerated status or the verification step (IDEA-011 §3.6). Service edits from the portal should use the same rules: ticking a service enrolls a verified person, unticking doesn't end an enrollment (`docs/designs/planned/signup-services-and-status.md` §3.5).

@@ -1,8 +1,8 @@
 # Signup: services and self-identified status (IDEA-011)
 
-Branch `feature/idea-011-signup-services` (from `develop`), not started.
+Branch `feature/idea-011-signup-services` (from `develop`), in progress.
 
-> **Status:** drafted 2026-11-19, revised 2026-11-30 (services are now two opt-in checkboxes; the document section follows the status choice). Not agreed yet: the choices in §5 are proposals, and the open items in §7 need answers before S1.
+> **Status:** drafted 2026-11-19, revised 2026-11-30, and agreed (§5 and §7 record the decisions). Implementation follows the stages in §4.
 
 ## 1. Context
 Two changes to signup and the participant record:
@@ -93,13 +93,9 @@ Notes on the layout:
 
 `profile_update_view` uses the same `ProfileForm`, so the same rules apply there. Changing answers after onboarding is an open question (§7).
 
-**Copy (proposed):**
+**Copy (agreed):**
 - Status heading: "How do you identify?" Options: "Veteran", "Formerly incarcerated", "Both".
-- Services heading: "What do you want help with?" Options: "Resume & job search", "Coding boot camp".
-- No upload text is shown to a formerly incarcerated applicant. The DD214 label keeps its existing text ("DD214 or other service documentation REDACT SSN BEFORE UPLOADING") and appears only in the veteran section.
-**Copy (approved)**
-- Status heading: "How do you identify?" Options: "Veteran", "Formerly incarcerated", "Both".
-- Services heading: "What do you want help with?" Options: "Resume & job search", "Coding boot camp", "Both".
+- Services heading: "What do you want help with?" Two checkboxes: "Resume & job search", "Coding boot camp". Ticking both is "both"; no third option.
 - No upload text is shown to a formerly incarcerated applicant. The DD214 label keeps its existing text ("DD214 or other service documentation REDACT SSN BEFORE UPLOADING") and appears only in the veteran section.
 
 ### 3.3 Intake routing (`userprofile/intake.py`)
@@ -122,10 +118,13 @@ The Intake Applicants phase becomes:
 - The veteran section is unchanged, including the DD214 link and `service_doc_view`.
 
 ### 3.5 Triage and the participant record
-- `triage_view` pre-ticks the flows that match `wants_resume_job_search` and `wants_boot_camp`. Staff can untick them. Nothing is enrolled until triage is submitted, as now.
+- **Auto-enroll.** When the last verification that applies to the person has passed, they are enrolled (no assignee) in each service they opted into, using `wants_resume_job_search` and `wants_boot_camp`. Intake then moves to Triage.
+- **Triage** only assigns a staff member to the person (and optionally enrolls in other flows, with none pre-ticked). It completes Intake, as now.
+- **Adding a service** later from the profile page enrolls the person if they're verified. **Removing one** does not end an enrollment; staff do that.
 - The person page (`people/person.html`) shows a **Services** line (what they asked for, and what they're enrolled in) and a **Formerly incarcerated** line next to the veteran section. Its verified state is shown the same way as the veteran one.
 - The "Boot camp interest" line becomes "Coding boot camp" from `wants_boot_camp`. The person panel is updated to match.
 - The people table doesn't show the formerly incarcerated status. It is visible on the person page only.
+- Staff badges: three identifying badges (veteran, formerly incarcerated, both), using short labels or symbols. They replace "Not a veteran".
 - **Side effect to check:** a formerly incarcerated non-veteran gets `is_veteran=False`, which today drives the "Not a veteran" badge in `person_panel.html`, `board_card_body.html`, `enrollment_row.html`, `people/veteran_badge.html` and `participant_detail.html`. That label is accurate for the veteran question, but it may read oddly next to "Formerly incarcerated" (see §7).
 
 ### 3.6 Privacy
@@ -138,21 +137,21 @@ The Intake Applicants phase becomes:
 ## 4. Stages (one branch, `feature/idea-011-signup-services`)
 - **S1: Data and routing setup.** The §3.1 fields and migration (copy `bootcamp` into `wants_boot_camp`, then remove `bootcamp`), the new permission and group grant, `Step.applies_to` in pipeline, and the new Intake step before Triage. Tests: migration copies the flag; the new step exists before Triage and has the permission.
 - **S2: Signup form.** The status radio, the two service checkboxes, the conditional veteran section, the server rules in §3.2, `bootcamp` removed. Tests: each status with each valid service choice (3 × 3 = 9 combinations, including "Both" for services); a formerly incarcerated applicant saves with no DD214 and no upload field in the rendered form; a veteran without a DD214 is rejected as today; "both" status saves both booleans; a hidden veteran section's values are cleared when status is formerly incarcerated; neither service ticked is rejected for each status (3 cases); status is required.
-- **S3: Intake routing and verification.** `start_intake`, `verify_and_advance(kind)`, `awaiting_verification`, the staff section and POST in §3.4. Tests: veteran-only goes veteran step → Triage; formerly incarcerated goes straight to the FI step → Triage with no document; both go through both steps in order; a reviewer without the new permission gets 403; a button press when not waiting does nothing and says so.
-- **S4: Triage and person page.** Pre-ticked services in triage, the person page sections, the boot camp label change, the person panel update. Tests: triage pre-selects from the profile; person page shows both answers; formerly incarcerated status is absent from the people table.
+- **S3: Intake routing and verification.** `start_intake`, `verify_and_advance(kind)`, `awaiting_verification`, auto-enroll, the staff section and POST in §3.4. Tests: veteran-only goes veteran step → Triage; formerly incarcerated goes straight to the FI step → Triage with no document; both go through both steps in order; a reviewer without the new permission gets 403; a button press when not waiting does nothing and says so.
+- **S4: Triage and person page.** Auto-enroll on the last verification, triage as assignment, the person page sections, the boot camp label change, the three badges. Tests: auto-enroll creates the right enrollments once; triage assigns and completes Intake; person page shows both answers; formerly incarcerated status is absent from the people table.
 - **S5: Check and merge.** Sign up as each of the 3 statuses on stage, walk each through Intake and triage, confirm no service doc is requested of a formerly incarcerated applicant, then merge into develop.
 
 Each stage ends with passing tests and can be merged into develop on its own, except that S2 must follow S1 and S3 must follow S1.
 
-## 5. Proposed decisions (to confirm)
+## 5. Decisions
 1. **Status is a three-option button radio; services are two opt-in checkboxes.** Status is exclusive, so a radio fits. Services are independent, so each gets its own explicit checkbox, unticked by default. Both are stored as booleans, so "both" needs no special case.
-2. **Services pre-tick triage; they don't auto-enroll.** The veteran and formerly incarcerated verifications and triage still decide who joins each flow, as they do now. Auto-enrolling after verification is a small follow-up if wanted (§7).
+2. **Services auto-enroll after the last verification.** Triage assigns staff rather than choosing flows (§3.5, §7).
 3. **Formerly incarcerated verification is a separate Intake step, after the veteran step.** Both kinds of status can apply, so each has its own step and button. Each step appears only for people who have that status.
 4. **A separate permission for formerly incarcerated review.** It is granted to the same staff group, so today's reviewers can do both. It doesn't grant DD214 access, so the two can be split later.
 5. **`bootcamp` is replaced by `wants_boot_camp`.** The existing answer carries over, so no one loses their boot camp interest.
 6. **The DD214 and veteran fields are required only for veterans, and hidden for everyone else.** The section is driven by the status choice, both on screen and on the server. The veteran verification process is unchanged.
 7. **`is_veteran` is set from the status question at signup.** This closes the gap in §1, where every signup is treated as a veteran.
-8. **At least one service must be ticked.** An applicant with no service has nothing to triage. This is the proposed default, and it's open (§7).
+8. **At least one service must be ticked, and there is no "neither" status for participants.** Staff and volunteers aren't participants and don't use this form (§7).
 
 ## 6. Verification
 - `python manage.py test userprofile pipeline` passes, including new tests for each stage in §4.
@@ -165,22 +164,22 @@ Each stage ends with passing tests and can be merged into develop on its own, ex
 
 ## 7. Open items
 - **Is "neither" a valid status?** The brief lists three options and no "neither". This design requires one of them. A staff-created record can still be neither, through the existing non-veteran path.
-**Answer** No, there should not be a "neither" path. Participants must be either a veteran, formerly incarcerated, or both. Volunteers and staff can be "neither", but they shouldn't have participant profiles unless they fit the approved categories (veteran, formerly incarcerated)
+**Decided:** No, there should not be a "neither" path. Participants must be either a veteran, formerly incarcerated, or both. Volunteers and staff can be "neither", but they shouldn't have participant profiles unless they fit the approved categories (veteran, formerly incarcerated)
 - **Should an applicant be allowed to tick no services?** Proposal 8 requires at least one. If someone signs up only to get verified for another reason, they would be blocked. Confirm.
-**Answer** No, there is no reason to signup for no services. If they don't want either service, they shouldn't sign up.
+**Decided:** No, there is no reason to signup for no services. If they don't want either service, they shouldn't sign up.
 - **Is there a veteran yes/no radio on a deployed signup?** The develop branch has none (§1). If you're seeing one on stage or prod, tell me where it is, because it would change how the status control is built.
-**Answer** No, that was faulty recollection
+**Decided:** No, that was faulty recollection
 - **Can people change their answers after signup?** Services: yes, I'd suggest, from the profile update page. Status: changing after verification should need staff, since the verified flag is what counts. Which? Also: if a profile update changes status from "Veteran" to "Formerly incarcerated", should the stored DD214 be deleted, or kept and hidden?
-**Answer** Changes can be made to services, but not identificaiton. If someone wants to make a change in how they identify, they can reach out to staff via email or some other means not through the website.
+**Decided:** Changes can be made to services, but not identificaiton. If someone wants to make a change in how they identify, they can reach out to staff via email or some other means not through the website.
 - **Should services auto-enroll after verification instead of pre-ticking triage?** Proposal 2 pre-ticks. Auto-enroll is faster but skips staff review of who joins.
-**Answer** Autoenroll in services is fine. Triage is not necessary accept for assignment to staff.
+**Decided:** Autoenroll in services is fine. Triage is not necessary accept for assignment to staff.
 - **Who should review formerly incarcerated status?** Proposal 4 grants the new permission to the same group for now. Should a separate group be used?
-**Answer** Same group of program admins can check all identification claims.
+**Decided:** Same group of program admins can check all identification claims.
 - **Who can see the formerly incarcerated answer on the person page?** Proposal: any staff member, with only the reviewer permission allowing the verify button. Or restrict the view too?
-**Answer** Any staff member should see the status; only reviewers should see the verification button.
+**Decided:** Any staff member should see the status; only reviewers should see the verification button.
 - **"Not a veteran" badge.** A formerly incarcerated non-veteran will show "Not a veteran" on staff views (§3.5). Should that badge read differently, or be hidden when the person is formerly incarcerated?
-**Answer** The "Not a veteran" badge is irrelevant, so it can be changed. There should be three identifying badges: veteran, formerly incarcerated, both. The don't have to be a full phrase - it can be symbols, or abbreviations.
+**Decided:** The "Not a veteran" badge is irrelevant, so it can be changed. There should be three identifying badges: veteran, formerly incarcerated, both. The don't have to be a full phrase - it can be symbols, or abbreviations.
 - **Wording.** Status labels are "Veteran", "Formerly incarcerated", "Both". Service labels are "Resume & job search" and "Coding boot camp". The step title is "Verify Formerly Incarcerated Status". The heading copy in §3.2 is a proposal. Confirm the wording before S2.
-**Answer** 
+**Decided:** Labels as in §3.2.
 - **Existing `bootcamp` data.** Counts of current `bootcamp=True` and of existing profiles with `is_veteran` set to True by default aren't known from the repo. Check on prod before S1 so the migration note is accurate.
-**Answer** There are currently 3 active participants with `is_veteran` and `bootcamp=True` in prod.
+**Decided:** There are currently 3 active participants with `is_veteran` and `bootcamp=True` in prod.
