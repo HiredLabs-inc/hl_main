@@ -5,8 +5,25 @@ from .base import SHARED_MAILBOX, AgentType, normalize
 
 # Local parts of addresses that reach an office, not a person
 SHARED_MAILBOXES = {
-    "admin", "contact", "donate", "donations", "help", "hello", "info", "inquiries", "media", "noreply",
-    "no-reply", "office", "outreach", "press", "support", "team", "veterans", "vso", "webmaster",
+    "admin",
+    "contact",
+    "donate",
+    "donations",
+    "help",
+    "hello",
+    "info",
+    "inquiries",
+    "media",
+    "noreply",
+    "no-reply",
+    "office",
+    "outreach",
+    "press",
+    "support",
+    "team",
+    "veterans",
+    "vso",
+    "webmaster",
 }
 
 

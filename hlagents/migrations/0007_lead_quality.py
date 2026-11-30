@@ -4,6 +4,7 @@ tool and prompts that use it, and the tool rates follow Tavily's pricing.
 As in 0005, a prompt, tool list or rate is only replaced if it is still the
 seeded value, so edits made in the settings page are kept.
 """
+
 from importlib import import_module
 
 from django.db import migrations
@@ -108,7 +109,10 @@ Every final answer is a JSON list of objects with exactly the keys first_name, l
 justification. Return ONLY the JSON with NO OTHER TEXT. If you found nothing, return [].
 """
 
-PROMPTS = {"Funding opportunities": FUNDING_PROMPT, "Outreach partners": OUTREACH_PROMPT}
+PROMPTS = {
+    "Funding opportunities": FUNDING_PROMPT,
+    "Outreach partners": OUTREACH_PROMPT,
+}
 
 SEEDED_TOOLS = ["web_search"]
 TOOLS = ["web_search", "read_page"]
@@ -117,12 +121,16 @@ SEEDED_RATES = {"web_search": "0.008"}
 RATES = {"web_search": "0.016", "read_page": "0.002"}
 
 
-def _replace(apps, old_prompts, new_prompts, old_tools, new_tools, old_rates, new_rates):
+def _replace(
+    apps, old_prompts, new_prompts, old_tools, new_tools, old_rates, new_rates
+):
     # Default requests are unchanged since 0005
     requests = seed_0005.DEFAULT_REQUESTS
     seed_0005._replace(apps, old_prompts, new_prompts, requests, requests)
     AgentConfig = apps.get_model("hlagents", "AgentConfig")
-    AgentConfig.objects.filter(name__in=new_prompts, tools=old_tools).update(tools=new_tools)
+    AgentConfig.objects.filter(name__in=new_prompts, tools=old_tools).update(
+        tools=new_tools
+    )
     AgentLimits = apps.get_model("hlagents", "AgentLimits")
     for limits in AgentLimits.objects.filter(pk=1):
         if limits.tool_costs == old_rates:

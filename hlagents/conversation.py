@@ -1,11 +1,14 @@
 """A run's messages as entries for the run page."""
+
 import json
 
 
 def tool_text(messages) -> str:
     """Everything the run's tools returned, which candidates are checked against
     (AgentType.validate)."""
-    return "\n".join(m.get("content") or "" for m in messages if m.get("role") == "tool")
+    return "\n".join(
+        m.get("content") or "" for m in messages if m.get("role") == "tool"
+    )
 
 
 def note(text, label) -> dict:
@@ -42,31 +45,52 @@ def conversation(messages):
         role = message.get("role")
         content = message.get("content") or ""
         if role == "system":
-            entries.append({"kind": "system", "text": "System prompt", "detail": content})
+            entries.append(
+                {"kind": "system", "text": "System prompt", "detail": content}
+            )
         elif role == "user" and message.get("note"):
             entries.append({"kind": "note", "text": message["note"], "detail": content})
         elif role == "user":
-            label = "Follow-up" if any(e["kind"] == "user" for e in entries) else "Request"
+            label = (
+                "Follow-up" if any(e["kind"] == "user" for e in entries) else "Request"
+            )
             entries.append({"kind": "user", "text": content, "detail": label})
         elif role == "tool":
-            label = "Page" if message.get("tool_name") == "read_page" else "Search results"
-            entries.append({
-                "kind": "result", "text": _tool_summary(content), "detail": content, "label": label,
-                "suggestions": message.get("suggestions", ""),
-            })
+            label = (
+                "Page" if message.get("tool_name") == "read_page" else "Search results"
+            )
+            entries.append(
+                {
+                    "kind": "result",
+                    "text": _tool_summary(content),
+                    "detail": content,
+                    "label": label,
+                    "suggestions": message.get("suggestions", ""),
+                }
+            )
         elif role == "assistant":
             if message.get("thinking"):
-                entries.append({"kind": "thinking", "text": "Thinking", "detail": message["thinking"]})
+                entries.append(
+                    {
+                        "kind": "thinking",
+                        "text": "Thinking",
+                        "detail": message["thinking"],
+                    }
+                )
             for call in message.get("tool_calls") or []:
                 function = call.get("function", {})
                 arguments = function.get("arguments") or {}
-                if isinstance(arguments, dict) and ("query" in arguments or "url" in arguments):
+                if isinstance(arguments, dict) and (
+                    "query" in arguments or "url" in arguments
+                ):
                     text = arguments.get("query") or arguments["url"]
                 else:
                     text = json.dumps(arguments)
                 name = function.get("name", "")
                 label = "Read" if name == "read_page" else "Searched"
-                entries.append({"kind": "search", "text": text, "detail": name, "label": label})
+                entries.append(
+                    {"kind": "search", "text": text, "detail": name, "label": label}
+                )
             if content:
                 entries.append({"kind": "answer", "text": content})
     return entries

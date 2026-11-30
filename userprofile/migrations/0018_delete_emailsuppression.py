@@ -4,13 +4,12 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('userprofile', '0017_profile_service_package_default_none'),
+        ("userprofile", "0017_profile_service_package_default_none"),
     ]
 
     operations = [
         migrations.DeleteModel(
-            name='EmailSuppression',
+            name="EmailSuppression",
         ),
     ]

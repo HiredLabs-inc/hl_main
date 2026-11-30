@@ -5,25 +5,51 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('pipeline', '0003_activity_session_change'),
-        ('userprofile', '0022_review_veteran_status'),
+        ("pipeline", "0003_activity_session_change"),
+        ("userprofile", "0022_review_veteran_status"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='BootCampSeat',
+            name="BootCampSeat",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('enrollment', models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, related_name='bootcamp_seat', to='pipeline.enrollment')),
-                ('session', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='seats', to='userprofile.bootcampsession')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                (
+                    "enrollment",
+                    models.OneToOneField(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="bootcamp_seat",
+                        to="pipeline.enrollment",
+                    ),
+                ),
+                (
+                    "session",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.PROTECT,
+                        related_name="seats",
+                        to="userprofile.bootcampsession",
+                    ),
+                ),
             ],
         ),
         migrations.AddField(
-            model_name='bootcampsession',
-            name='enrollments',
-            field=models.ManyToManyField(blank=True, related_name='bootcamp_sessions', through='userprofile.BootCampSeat', to='pipeline.enrollment'),
+            model_name="bootcampsession",
+            name="enrollments",
+            field=models.ManyToManyField(
+                blank=True,
+                related_name="bootcamp_sessions",
+                through="userprofile.BootCampSeat",
+                to="pipeline.enrollment",
+            ),
         ),
     ]

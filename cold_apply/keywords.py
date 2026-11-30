@@ -5,6 +5,7 @@ Keywords are stored as KeywordAnalysis rows that pair the i-th unigram, bigram
 and trigram. LLM lists differ in length (three-word phrases are scarce), so the
 shorter lists leave blank cells rather than dropping the others' keywords.
 """
+
 import json
 import logging
 import re
@@ -21,7 +22,11 @@ logger = logging.getLogger(__name__)
 
 TASK = "job_keywords"
 # The reply's keys, the KeywordAnalysis field each fills, and its word count
-LISTS = (("unigrams", "unigram", 1), ("bigrams", "bigram", 2), ("trigrams", "trigram", 3))
+LISTS = (
+    ("unigrams", "unigram", 1),
+    ("bigrams", "bigram", 2),
+    ("trigrams", "trigram", 3),
+)
 MOST_PER_LIST = 20
 # KeywordAnalysis fields are CharField(max_length=200)
 MAX_PHRASE_CHARS = 200
@@ -42,7 +47,9 @@ def extract_keywords(job: Job, user=None) -> str:
             raise KeywordError("The job has no description.")
         keywords = llm_keywords(job.description, user)
     except (CompletionFailed, KeywordError) as e:
-        logger.warning("Job %s keywords fell back to the in-house analyzer: %s", job.pk, e)
+        logger.warning(
+            "Job %s keywords fell back to the in-house analyzer: %s", job.pk, e
+        )
         keywords = fallback_keywords(job.description)
         source = "fallback"
     save_keywords(job, keywords)
@@ -53,7 +60,9 @@ def llm_keywords(description: str, user=None) -> dict:
     """{"unigram": [...], "bigram": [...], "trigram": [...]} from the job_keywords
     task, keeping only phrases with the right word count that appear in the
     description. Raises CompletionFailed, or KeywordError if nothing is usable."""
-    keywords = usable_phrases(parse_reply(complete(TASK, description, user=user)), description)
+    keywords = usable_phrases(
+        parse_reply(complete(TASK, description, user=user)), description
+    )
     if not any(keywords.values()):
         raise KeywordError("No usable keywords in the reply.")
     return keywords
@@ -114,4 +123,6 @@ def _normalize(text: str) -> str:
 
 def _appears_in(phrase: str, text: str) -> bool:
     """Whether the phrase is in the (normalized) text as whole words, ignoring case."""
-    return re.search(rf"(?<!\w){re.escape(phrase)}(?!\w)", text, re.IGNORECASE) is not None
+    return (
+        re.search(rf"(?<!\w){re.escape(phrase)}(?!\w)", text, re.IGNORECASE) is not None
+    )

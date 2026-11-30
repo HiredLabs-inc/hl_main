@@ -6,56 +6,88 @@ import django.db.models.deletion
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
-        ('resume', '0001_initial'),
+        ("resume", "0001_initial"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='concentration',
-            name='created_by',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='+', to=settings.AUTH_USER_MODEL),
+            model_name="concentration",
+            name="created_by",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.SET_NULL,
+                related_name="+",
+                to=settings.AUTH_USER_MODEL,
+            ),
         ),
         migrations.AddField(
-            model_name='organization',
-            name='created_by',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='+', to=settings.AUTH_USER_MODEL),
+            model_name="organization",
+            name="created_by",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.SET_NULL,
+                related_name="+",
+                to=settings.AUTH_USER_MODEL,
+            ),
         ),
         migrations.AddField(
-            model_name='position',
-            name='created_by',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='+', to=settings.AUTH_USER_MODEL),
+            model_name="position",
+            name="created_by",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.SET_NULL,
+                related_name="+",
+                to=settings.AUTH_USER_MODEL,
+            ),
         ),
         migrations.AlterField(
-            model_name='certprojectactivity',
-            name='org',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='resume.organization'),
+            model_name="certprojectactivity",
+            name="org",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.PROTECT, to="resume.organization"
+            ),
         ),
         migrations.AlterField(
-            model_name='education',
-            name='concentration',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='resume.concentration'),
+            model_name="education",
+            name="concentration",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.PROTECT, to="resume.concentration"
+            ),
         ),
         migrations.AlterField(
-            model_name='education',
-            name='org',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='resume.organization'),
+            model_name="education",
+            name="org",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.PROTECT, to="resume.organization"
+            ),
         ),
         migrations.AlterField(
-            model_name='experience',
-            name='org',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='resume.organization'),
+            model_name="experience",
+            name="org",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.PROTECT, to="resume.organization"
+            ),
         ),
         migrations.AlterField(
-            model_name='experience',
-            name='position',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, to='resume.position'),
+            model_name="experience",
+            name="position",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.PROTECT, to="resume.position"
+            ),
         ),
         migrations.AlterField(
-            model_name='overview',
-            name='title',
-            field=models.ForeignKey(default=None, null=True, on_delete=django.db.models.deletion.PROTECT, to='resume.position'),
+            model_name="overview",
+            name="title",
+            field=models.ForeignKey(
+                default=None,
+                null=True,
+                on_delete=django.db.models.deletion.PROTECT,
+                to="resume.position",
+            ),
         ),
     ]

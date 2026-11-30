@@ -6,6 +6,7 @@ import requests
 from background_tasks.models import Task
 from background_tasks.queue import TASK_ID_HEADER
 
+
 class Command(BaseCommand):
     def add_arguments(self, parser: CommandParser) -> None:
         parser.add_argument("task_id", type=int, help="Task ID to send to queue")
@@ -19,6 +20,6 @@ class Command(BaseCommand):
             headers={
                 "X-Cloudtasks-Taskname": str(task_id),
                 "Content-type": "application/json",
-                TASK_ID_HEADER: str(task_id)
+                TASK_ID_HEADER: str(task_id),
             },
         )

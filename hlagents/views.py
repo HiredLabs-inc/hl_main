@@ -26,7 +26,15 @@ from .forms import (
     RunForm,
     TaskConfigForm,
 )
-from .models import AgentConfig, AgentLimits, AgentRun, Lead, ProviderConfig, TaskConfig, spent_today
+from .models import (
+    AgentConfig,
+    AgentLimits,
+    AgentRun,
+    Lead,
+    ProviderConfig,
+    TaskConfig,
+    spent_today,
+)
 from .tasks import run_agent_task
 
 agents_required = app_permission_required("hlagents")
@@ -51,9 +59,15 @@ def index_view(request):
     for config in configs:
         config.last_run = config.runs.first()
         choices = services.run_choices(config)
-        config.form = RunForm(initial={"request": config.default_request}, prefix=f"agent-{config.pk}", choices=choices)
+        config.form = RunForm(
+            initial={"request": config.default_request},
+            prefix=f"agent-{config.pk}",
+            choices=choices,
+        )
         config.problem = services.start_problem(config, choices)
-    runs = AgentRun.objects.select_related("config", "started_by").annotate(lead_count=Count("leads"))[:20]
+    runs = AgentRun.objects.select_related("config", "started_by").annotate(
+        lead_count=Count("leads")
+    )[:20]
     return render(request, "hlagents/index.html", {"configs": configs, "runs": runs})
 
 
@@ -62,7 +76,9 @@ def index_view(request):
 def start_run_view(request, config_pk):
     _require(request.user, "hlagents.add_agentrun")
     config = get_object_or_404(AgentConfig, pk=config_pk, active=True)
-    form = RunForm(request.POST, prefix=f"agent-{config.pk}", choices=services.run_choices(config))
+    form = RunForm(
+        request.POST, prefix=f"agent-{config.pk}", choices=services.run_choices(config)
+    )
     if not form.is_valid():
         if "model" in form.errors:
             messages.error(request, "That model isn't available. Pick another.")
@@ -71,7 +87,9 @@ def start_run_view(request, config_pk):
         return redirect("hlagents:index")
     provider, model = form.cleaned_choice()
     try:
-        run = services.start_run(config, request.user, form.cleaned_data["request"], provider, model)
+        run = services.start_run(
+            config, request.user, form.cleaned_data["request"], provider, model
+        )
     except ValidationError as e:
         messages.error(request, e.messages[0])
         return redirect("hlagents:index")
@@ -84,7 +102,9 @@ def _run_context(request, run):
         "conversation": conversation(run.messages),
         "leads": services.attach_stages(run.leads.all()),
     }
-    context["can_stop"] = run.in_progress() and request.user.has_perm("hlagents.add_agentrun")
+    context["can_stop"] = run.in_progress() and request.user.has_perm(
+        "hlagents.add_agentrun"
+    )
     if not run.in_progress() and request.user.has_perm("hlagents.add_agentrun"):
         context["follow_up_problem"] = services.follow_up_problem(run)
         if not context["follow_up_problem"]:
@@ -94,7 +114,9 @@ def _run_context(request, run):
 
 def _get_run(pk):
     services.fail_stale_runs()
-    return get_object_or_404(AgentRun.objects.select_related("config", "provider", "started_by"), pk=pk)
+    return get_object_or_404(
+        AgentRun.objects.select_related("config", "provider", "started_by"), pk=pk
+    )
 
 
 @agents_required
@@ -105,7 +127,9 @@ def run_view(request, pk):
 @agents_required
 def run_status_view(request, pk):
     """The run body, polled while the run is queued or running"""
-    return render(request, "hlagents/partials/run_body.html", _run_context(request, _get_run(pk)))
+    return render(
+        request, "hlagents/partials/run_body.html", _run_context(request, _get_run(pk))
+    )
 
 
 @agents_required
@@ -144,17 +168,27 @@ def leads_view(request):
         if data["source"]:
             leads = leads.filter(source=data["source"])
         if data["stage"]:
-            leads = leads.filter(enrollments__ended_at__isnull=True, enrollments__current_step__title=data["stage"])
+            leads = leads.filter(
+                enrollments__ended_at__isnull=True,
+                enrollments__current_step__title=data["stage"],
+            )
         if data["q"]:
             q = data["q"]
             leads = leads.filter(
-                Q(org_name__icontains=q) | Q(first_name__icontains=q) | Q(last_name__icontains=q) | Q(contact_email__icontains=q)
+                Q(org_name__icontains=q)
+                | Q(first_name__icontains=q)
+                | Q(last_name__icontains=q)
+                | Q(contact_email__icontains=q)
             )
     page = Paginator(leads, 50).get_page(request.GET.get("page"))
     page.object_list = services.attach_stages(page.object_list)
     query = request.GET.copy()
     query.pop("page", None)
-    return render(request, "hlagents/leads.html", {"filters": filters, "page": page, "query": query.urlencode()})
+    return render(
+        request,
+        "hlagents/leads.html",
+        {"filters": filters, "page": page, "query": query.urlencode()},
+    )
 
 
 @agents_required
@@ -179,13 +213,22 @@ def lead_view(request, pk):
         raise PermissionDenied
     timeline = lead.activities.select_related("actor").prefetch_related("actor__groups")
     services.attach_stages([lead])
-    context = {"lead": lead, "form": form, "timeline": timeline, "enrollment": lead.enrollment}
+    context = {
+        "lead": lead,
+        "form": form,
+        "timeline": timeline,
+        "enrollment": lead.enrollment,
+    }
     return render(request, "hlagents/lead.html", context)
 
 
 def _lead_row(request, lead, stage_error=""):
     services.attach_stages([lead])
-    context = {"lead": lead, "show_run": request.POST.get("show_run"), "stage_error": stage_error}
+    context = {
+        "lead": lead,
+        "show_run": request.POST.get("show_run"),
+        "stage_error": stage_error,
+    }
     return render(request, "hlagents/partials/lead_row.html", context)
 
 
@@ -274,7 +317,8 @@ def settings_view(request):
         provider.problem = provider.key_problem()
     today = Q(calls__created_at__date=timezone.localdate())
     tasks = TaskConfig.objects.select_related("provider").annotate(
-        calls_today=Count("calls", filter=today), cost_today=Sum("calls__cost", filter=today)
+        calls_today=Count("calls", filter=today),
+        cost_today=Sum("calls__cost", filter=today),
     )
     return render(
         request,
@@ -299,7 +343,12 @@ def agent_settings_view(request, pk=None):
         copy_pk = request.GET.get("copy", "")
         if copy_pk.isdigit():
             source = get_object_or_404(AgentConfig, pk=copy_pk)
-            agent = AgentConfig(**{f: getattr(source, f) for f in AgentConfigForm.Meta.fields + ["tool_descriptions"]})
+            agent = AgentConfig(
+                **{
+                    f: getattr(source, f)
+                    for f in AgentConfigForm.Meta.fields + ["tool_descriptions"]
+                }
+            )
             agent.name = f"{source.name} (copy)"
     else:
         _require(request.user, "hlagents.change_agentconfig")
@@ -309,7 +358,9 @@ def agent_settings_view(request, pk=None):
         agent = form.save()
         messages.success(request, f"Saved {agent}. The next run uses these settings.")
         return redirect("hlagents:settings")
-    return render(request, "hlagents/agent_settings.html", {"form": form, "agent": agent})
+    return render(
+        request, "hlagents/agent_settings.html", {"form": form, "agent": agent}
+    )
 
 
 @agents_required
@@ -325,7 +376,9 @@ def provider_settings_view(request, pk=None):
         provider = form.save()
         messages.success(request, f"Saved {provider}.")
         return redirect("hlagents:settings")
-    return render(request, "hlagents/provider_settings.html", {"form": form, "provider": provider})
+    return render(
+        request, "hlagents/provider_settings.html", {"form": form, "provider": provider}
+    )
 
 
 @agents_required
@@ -338,7 +391,11 @@ def task_settings_view(request, pk):
         messages.success(request, f"Saved {task}. The next call uses these settings.")
         return redirect("hlagents:settings")
     calls = task.calls.select_related("user")[:20]
-    return render(request, "hlagents/task_settings.html", {"form": form, "task": task, "calls": calls})
+    return render(
+        request,
+        "hlagents/task_settings.html",
+        {"form": form, "task": task, "calls": calls},
+    )
 
 
 @csrf_exempt
@@ -349,4 +406,6 @@ def task_run_agent(request):
         return HttpResponse(status=403)
     task = work_task(request, run_agent_task)
     # A failed run is recorded on the run, not raised, so it isn't retried
-    return JsonResponse({"status": task.status}, status=500 if task.has_failed() else 200)
+    return JsonResponse(
+        {"status": task.status}, status=500 if task.has_failed() else 200
+    )

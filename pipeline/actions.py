@@ -4,6 +4,7 @@ panel). Success triggers "enrollment-changed" so the dashboard refreshes its
 table and counts; refusals leave the page as it is and show a toast.
 Staff may use them all; volunteers with work_lead_flows may move, assign,
 change the status of, reopen and add notes to lead enrollments (pipeline.guards)."""
+
 import json
 from datetime import timedelta
 
@@ -44,7 +45,11 @@ def _toast(response, text, category="success", changed=False):
 
 def _refused(request, error):
     """Keep the page as it is and say why"""
-    messages = error.messages if isinstance(error, ValidationError) else [str(error) or "You can't do that."]
+    messages = (
+        error.messages
+        if isinstance(error, ValidationError)
+        else [str(error) or "You can't do that."]
+    )
     response = render(request, "pipeline/partials/empty.html")
     response["HX-Reswap"] = "none"
     return _toast(response, " ".join(messages), category="error")
@@ -97,7 +102,9 @@ def move_view(request, enrollment_pk):
         except PermissionDenied:
             raise PermissionDenied(_leave_refusal(enrollment.current_step))
         except services.StaleStep:
-            raise ValidationError(_stale_text(enrollment) + " Refresh to see where they are now.")
+            raise ValidationError(
+                _stale_text(enrollment) + " Refresh to see where they are now."
+            )
         return f"Moved to {step.title}."
 
     return _act(request, enrollment_pk, action)
@@ -106,8 +113,16 @@ def move_view(request, enrollment_pk):
 def _stale_text(enrollment):
     """Who moved them where, from their latest step change"""
     enrollment.refresh_from_db()
-    name = (enrollment.person.first_name or enrollment.person.email) if enrollment.person_id else enrollment.label
-    change = enrollment.activities.filter(kind=Activity.Kind.STEP_CHANGE).select_related("actor").first()
+    name = (
+        (enrollment.person.first_name or enrollment.person.email)
+        if enrollment.person_id
+        else enrollment.label
+    )
+    change = (
+        enrollment.activities.filter(kind=Activity.Kind.STEP_CHANGE)
+        .select_related("actor")
+        .first()
+    )
     where = enrollment.current_step.title
     if change is None:
         return f"Someone else moved {name} to {where}."
@@ -122,9 +137,14 @@ def _move_card(request, enrollment_pk):
     and a status the board script uses. 200 moved (toast with Undo); 409 moved
     by someone else since the board loaded; 403 the user may not move them off
     their step; 400 bad step or the enrollment has ended (the card goes)."""
-    enrollment = get_object_or_404(Enrollment.objects.select_related("person", "lead", "current_step"), pk=enrollment_pk)
+    enrollment = get_object_or_404(
+        Enrollment.objects.select_related("person", "lead", "current_step"),
+        pk=enrollment_pk,
+    )
     from_step = enrollment.current_step
-    step = Step.objects.filter(pk=_int(request.POST.get("step")), phase__flow=enrollment.flow_id).first()
+    step = Step.objects.filter(
+        pk=_int(request.POST.get("step")), phase__flow=enrollment.flow_id
+    ).first()
     shown_step = Step.objects.filter(pk=_int(request.POST.get("from_step"))).first()
     status, error = 200, ""
     if enrollment.is_ended:
@@ -140,7 +160,13 @@ def _move_card(request, enrollment_pk):
             status, error = 403, _leave_refusal(from_step)
         except ValidationError as refusal:
             status, error = 400, " ".join(refusal.messages)
-    return _card(request, enrollment, status, error, steps=[s for s in (from_step, shown_step, step) if s])
+    return _card(
+        request,
+        enrollment,
+        status,
+        error,
+        steps=[s for s in (from_step, shown_step, step) if s],
+    )
 
 
 def _card(request, enrollment, status, error, steps):
@@ -150,21 +176,31 @@ def _card(request, enrollment, status, error, steps):
     if card is not None:
         steps.append(card.current_step)
     # A card the board's filters now hide leaves it, as the counts do
-    shown = card is not None and dashboard.filtered(
-        dashboard.open_enrollments(), request.user, flow.slug, filters
-    ).filter(pk=card.pk).exists()
-    step_counts, phase_counts = dashboard.board_counts(request.user, flow, filters, set(steps))
+    shown = (
+        card is not None
+        and dashboard.filtered(
+            dashboard.open_enrollments(), request.user, flow.slug, filters
+        )
+        .filter(pk=card.pk)
+        .exists()
+    )
+    step_counts, phase_counts = dashboard.board_counts(
+        request.user, flow, filters, set(steps)
+    )
     context = {
         "flow": flow,
         "enrollment": card if shown else None,
-        "compact": shown and step_counts[card.current_step_id] > dashboard.BOARD_COMPACT_OVER,
+        "compact": shown
+        and step_counts[card.current_step_id] > dashboard.BOARD_COMPACT_OVER,
         "moved": status == 200,
         "error": error if shown else "",
         "step_counts": step_counts,
         "phase_counts": phase_counts,
         "stale_days": dashboard.DEFAULT_STALE_DAYS,
     }
-    response = render(request, "pipeline/partials/board_move.html", context, status=status)
+    response = render(
+        request, "pipeline/partials/board_move.html", context, status=status
+    )
     # Tells the board script to swap refusals too: they carry the card as it is
     response["HX-Board-Card"] = "true"
     events = {"board-changed": True}
@@ -172,11 +208,16 @@ def _card(request, enrollment, status, error, steps):
         name = enrollment.label
         events["toast"] = {
             "category": "success",
-            "text": f"Moved {name} to {card.current_step.title}." + ("" if shown else " The filters hide them now."),
+            "text": f"Moved {name} to {card.current_step.title}."
+            + ("" if shown else " The filters hide them now."),
             "undo": {
                 "url": reverse("pipeline:move", args=[enrollment.pk]),
                 "card": f"card-{enrollment.pk}",
-                "values": {"step": steps[0].pk, "from_step": card.current_step_id, "render": "card"},
+                "values": {
+                    "step": steps[0].pk,
+                    "from_step": card.current_step_id,
+                    "render": "card",
+                },
             },
         }
     elif not shown:
@@ -194,7 +235,11 @@ def assign_view(request, enrollment_pk):
         if pk and assignee is None:
             raise ValidationError("Choose someone to assign.")
         services.assign(enrollment, assignee, request.user)
-        return f"Assigned to {assignee.get_full_name() or assignee.email}." if assignee else "Unassigned."
+        return (
+            f"Assigned to {assignee.get_full_name() or assignee.email}."
+            if assignee
+            else "Unassigned."
+        )
 
     return _act(request, enrollment_pk, action)
 
@@ -206,7 +251,10 @@ def status_view(request, enrollment_pk):
         if request.POST.get("status") not in Enrollment.Status.values:
             raise ValidationError("Unknown status.")
         enrollment = services.set_status(
-            enrollment, request.POST["status"], request.user, reason=request.POST.get("reason", "")
+            enrollment,
+            request.POST["status"],
+            request.user,
+            reason=request.POST.get("reason", ""),
         )
         return f"Status set to {enrollment.get_status_display()}."
 
@@ -230,13 +278,17 @@ def session_view(request, enrollment_pk):
 
     def action(enrollment):
         pk = request.POST.get("session")
-        session = bootcamp.BootCampSession.objects.filter(pk=_int(pk)).first() if pk else None
+        session = (
+            bootcamp.BootCampSession.objects.filter(pk=_int(pk)).first() if pk else None
+        )
         if pk and session is None:
             raise ValidationError("Choose a session.")
         moved_to = bootcamp.assign_session(enrollment, session, request.user)
         if session is None:
             return "Moved to the waitlist."
-        return f"Session set: {session.label}." + (f" Moved to {moved_to.title}." if moved_to else "")
+        return f"Session set: {session.label}." + (
+            f" Moved to {moved_to.title}." if moved_to else ""
+        )
 
     return _act(request, enrollment_pk, action)
 
@@ -285,7 +337,11 @@ def enroll_view(request, enrollment_pk):
         if enrollment.person_id is None:
             raise ValidationError("Leads join their flow when they're approved.")
         created = _enroll_all(enrollment.person, _flows(request), request.user)
-        return "Enrolled in " + ", ".join(e.flow.name for e in created) + "." if created else "Already enrolled."
+        return (
+            "Enrolled in " + ", ".join(e.flow.name for e in created) + "."
+            if created
+            else "Already enrolled."
+        )
 
     return _act(request, enrollment_pk, action)
 
@@ -303,7 +359,11 @@ def triage_view(request, enrollment_pk):
             raise ValidationError("Choose at least one flow.")
         created = services.complete_triage(enrollment, flows, request.user)
         names = ", ".join(e.flow.name for e in created)
-        return f"Triaged into {names}." if names else "Triaged; they were already in those flows."
+        return (
+            f"Triaged into {names}."
+            if names
+            else "Triaged; they were already in those flows."
+        )
 
     return _act(request, enrollment_pk, action)
 
@@ -312,10 +372,14 @@ def timeline_context(person):
     """What pipeline/partials/timeline.html needs"""
     return {
         "person": person,
-        "timeline": person.activities.select_related("actor", "enrollment__flow").prefetch_related("actor__groups")[
-            :TIMELINE_LENGTH
+        "timeline": person.activities.select_related(
+            "actor", "enrollment__flow"
+        ).prefetch_related("actor__groups")[:TIMELINE_LENGTH],
+        "note_kinds": [
+            (kind, Activity.Kind(kind).label)
+            for kind in Activity.Kind
+            if kind in Activity.CONTACT_KINDS
         ],
-        "note_kinds": [(kind, Activity.Kind(kind).label) for kind in Activity.Kind if kind in Activity.CONTACT_KINDS],
     }
 
 
@@ -328,7 +392,9 @@ def panel_view(request, user_pk):
     except ObjectDoesNotExist:
         profile = None
     enrollments = list(
-        person.enrollments.select_related("flow", "current_step__phase", "assignee").order_by("ended_at", "flow__order")
+        person.enrollments.select_related(
+            "flow", "current_step__phase", "assignee"
+        ).order_by("ended_at", "flow__order")
     )
     bootcamp.add_sessions(enrollments)
     context = {
@@ -346,11 +412,16 @@ def person_note_view(request, user_pk):
     person = get_object_or_404(User, pk=user_pk)
     try:
         services.add_note(
-            person, request.user, request.POST.get("text", ""), kind=request.POST.get("kind") or Activity.Kind.NOTE
+            person,
+            request.user,
+            request.POST.get("text", ""),
+            kind=request.POST.get("kind") or Activity.Kind.NOTE,
         )
     except ValidationError as error:
         return _refused(request, error)
-    response = render(request, "pipeline/partials/timeline.html", timeline_context(person))
+    response = render(
+        request, "pipeline/partials/timeline.html", timeline_context(person)
+    )
     return _toast(response, "Note added.", changed=True)
 
 
@@ -365,5 +436,9 @@ def person_enroll_view(request, user_pk):
         return _refused(request, error)
     response = render(request, "pipeline/partials/empty.html")
     response["HX-Reswap"] = "none"
-    text = "Enrolled in " + ", ".join(e.flow.name for e in created) + "." if created else "Already enrolled."
+    text = (
+        "Enrolled in " + ", ".join(e.flow.name for e in created) + "."
+        if created
+        else "Already enrolled."
+    )
     return _toast(response, text, changed=bool(created))

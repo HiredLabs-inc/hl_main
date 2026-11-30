@@ -14,10 +14,25 @@ class ConversationTest(SimpleTestCase):
                 "role": "assistant",
                 "content": "",
                 "thinking": "Let me search.",
-                "tool_calls": [{"function": {"name": "web_search", "arguments": {"query": "veteran grants"}}}],
+                "tool_calls": [
+                    {
+                        "function": {
+                            "name": "web_search",
+                            "arguments": {"query": "veteran grants"},
+                        }
+                    }
+                ],
             },
-            {"role": "tool", "tool_name": "web_search", "content": json.dumps({"results": [{}, {}]})},
-            {"role": "tool", "tool_name": "web_search", "content": json.dumps({"error": "rate limited"})},
+            {
+                "role": "tool",
+                "tool_name": "web_search",
+                "content": json.dumps({"results": [{}, {}]}),
+            },
+            {
+                "role": "tool",
+                "tool_name": "web_search",
+                "content": json.dumps({"error": "rate limited"}),
+            },
             {"role": "assistant", "content": "[]"},
             {"role": "user", "content": "Only Texas."},
         ]
@@ -34,7 +49,10 @@ class ConversationTest(SimpleTestCase):
                 ("user", "Only Texas."),
             ],
         )
-        self.assertEqual([e["detail"] for e in conversation(messages) if e["kind"] == "user"], ["Request", "Follow-up"])
+        self.assertEqual(
+            [e["detail"] for e in conversation(messages) if e["kind"] == "user"],
+            ["Request", "Follow-up"],
+        )
 
     def test_notes_and_pages(self):
         messages = [
@@ -43,9 +61,20 @@ class ConversationTest(SimpleTestCase):
             {
                 "role": "assistant",
                 "content": "",
-                "tool_calls": [{"function": {"name": "read_page", "arguments": {"url": "https://a.org/grants"}}}],
+                "tool_calls": [
+                    {
+                        "function": {
+                            "name": "read_page",
+                            "arguments": {"url": "https://a.org/grants"},
+                        }
+                    }
+                ],
             },
-            {"role": "tool", "tool_name": "read_page", "content": json.dumps({"url": "https://a.org/grants", "content": "x"})},
+            {
+                "role": "tool",
+                "tool_name": "read_page",
+                "content": json.dumps({"url": "https://a.org/grants", "content": "x"}),
+            },
             {"role": "user", "content": "Only Texas."},
         ]
         entries = conversation(messages)
@@ -64,11 +93,26 @@ class ConversationTest(SimpleTestCase):
 
     def test_search_suggestions_are_on_the_result(self):
         messages = [
-            {"role": "tool", "tool_name": "web_search", "content": json.dumps({"results": []}), "suggestions": "<div>chips</div>"},
-            {"role": "tool", "tool_name": "read_page", "content": json.dumps({"url": "https://a.org"})},
+            {
+                "role": "tool",
+                "tool_name": "web_search",
+                "content": json.dumps({"results": []}),
+                "suggestions": "<div>chips</div>",
+            },
+            {
+                "role": "tool",
+                "tool_name": "read_page",
+                "content": json.dumps({"url": "https://a.org"}),
+            },
         ]
-        self.assertEqual([e["suggestions"] for e in conversation(messages)], ["<div>chips</div>", ""])
+        self.assertEqual(
+            [e["suggestions"] for e in conversation(messages)], ["<div>chips</div>", ""]
+        )
 
     def test_tool_text_is_only_tool_output(self):
-        messages = [{"role": "user", "content": "a@b.org"}, {"role": "tool", "content": "c@d.org"}, {"role": "tool", "content": "e"}]
+        messages = [
+            {"role": "user", "content": "a@b.org"},
+            {"role": "tool", "content": "c@d.org"},
+            {"role": "tool", "content": "e"},
+        ]
         self.assertEqual(tool_text(messages), "c@d.org\ne")

@@ -4,6 +4,7 @@ Providers and agents are configured in the DB so staff can switch model or
 provider without a deploy. Agent types (how a reply is parsed into leads) are
 code, in hlagents.agents.
 """
+
 import os
 from decimal import Decimal
 
@@ -34,8 +35,12 @@ class ProviderConfig(TrackedModel):
     # Gemini only: the Vertex AI location, blank for settings.GEMINI_LOCATION
     location = models.CharField(max_length=50, blank=True)
     # Admin-entered estimates for the cost cap, in $ per million tokens
-    input_cost_per_mtok = models.DecimalField(max_digits=10, decimal_places=4, default=0)
-    output_cost_per_mtok = models.DecimalField(max_digits=10, decimal_places=4, default=0)
+    input_cost_per_mtok = models.DecimalField(
+        max_digits=10, decimal_places=4, default=0
+    )
+    output_cost_per_mtok = models.DecimalField(
+        max_digits=10, decimal_places=4, default=0
+    )
     active = models.BooleanField(default=True)
     # Models anyone who runs agents can pick on /agents/. Last, because the name
     # hides the models module for the rest of the class body.
@@ -64,14 +69,17 @@ class ProviderConfig(TrackedModel):
 
     def token_cost(self, input_tokens, output_tokens):
         return (
-            self.input_cost_per_mtok * input_tokens + self.output_cost_per_mtok * output_tokens
+            self.input_cost_per_mtok * input_tokens
+            + self.output_cost_per_mtok * output_tokens
         ) / Decimal(1_000_000)
 
 
 class AgentConfig(TrackedModel):
     name = models.CharField(max_length=100, unique=True)
     agent_type = models.CharField(max_length=50, choices=agent_type_choices())
-    provider = models.ForeignKey(ProviderConfig, on_delete=models.PROTECT, related_name="agents")
+    provider = models.ForeignKey(
+        ProviderConfig, on_delete=models.PROTECT, related_name="agents"
+    )
     model = models.CharField(max_length=100)
     system_prompt = models.TextField()
     default_request = models.TextField()
@@ -100,13 +108,21 @@ class AgentRun(TrackedModel):
         CAPPED = "capped", "Stopped at cost cap"
         STOPPED = "stopped", "Stopped by staff"
 
-    config = models.ForeignKey(AgentConfig, on_delete=models.PROTECT, related_name="runs")
+    config = models.ForeignKey(
+        AgentConfig, on_delete=models.PROTECT, related_name="runs"
+    )
     # What the run actually used; follow-ups keep using it even if the config
     # changes. The system prompt is the first message.
-    provider = models.ForeignKey(ProviderConfig, on_delete=models.PROTECT, related_name="runs")
+    provider = models.ForeignKey(
+        ProviderConfig, on_delete=models.PROTECT, related_name="runs"
+    )
     model = models.CharField(max_length=100)
-    started_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
-    status = models.CharField(max_length=20, choices=Status.choices, default=Status.QUEUED)
+    started_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    status = models.CharField(
+        max_length=20, choices=Status.choices, default=Status.QUEUED
+    )
     messages = models.JSONField(default=list)
     result = models.TextField(blank=True)
     error = models.TextField(blank=True)
@@ -119,7 +135,11 @@ class AgentRun(TrackedModel):
     # step and tool call (docs/designs/in-progress/gcp-agents.md §3.7)
     stop_requested = models.BooleanField(default=False)
     task = models.ForeignKey(
-        "background_tasks.Task", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+        "background_tasks.Task",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
     )
 
     class Meta:
@@ -134,11 +154,13 @@ class AgentRun(TrackedModel):
     def save_progress(self):
         """Save everything but stop_requested, so the loop's saves can't undo a
         Stop pressed while it works."""
-        self.save(update_fields=[
-            f.name for f in self._meta.concrete_fields
-            if not f.primary_key and f.name not in ("stop_requested", "created_at")
-        ])
-
+        self.save(
+            update_fields=[
+                f.name
+                for f in self._meta.concrete_fields
+                if not f.primary_key and f.name not in ("stop_requested", "created_at")
+            ]
+        )
 
 
 class Lead(TrackedModel):
@@ -156,7 +178,9 @@ class Lead(TrackedModel):
         REJECTED = "rejected", "Rejected"
 
     kind = models.CharField(max_length=20, choices=Kind.choices)
-    source = models.CharField(max_length=20, choices=Source.choices, default=Source.AGENT)
+    source = models.CharField(
+        max_length=20, choices=Source.choices, default=Source.AGENT
+    )
     # Normalized org name (funding) or email (outreach); see hlagents.agents
     dedupe_key = models.CharField(max_length=255)
     org_name = models.CharField(max_length=255, blank=True)
@@ -168,7 +192,9 @@ class Lead(TrackedModel):
     application_deadline = models.CharField(max_length=100, blank=True)
     url = models.URLField(max_length=500, blank=True)
     justification = models.TextField(blank=True)
-    review_status = models.CharField(max_length=20, choices=ReviewStatus.choices, default=ReviewStatus.NEW)
+    review_status = models.CharField(
+        max_length=20, choices=ReviewStatus.choices, default=ReviewStatus.NEW
+    )
     # From the community partners CSV's Status column ("Bounced #3" is 3)
     bounces = models.PositiveSmallIntegerField(default=0)
     # Only a mark on the record; the opt-out itself is handled in the email
@@ -180,7 +206,9 @@ class Lead(TrackedModel):
     class Meta:
         ordering = ["-created_at"]
         constraints = [
-            models.UniqueConstraint(fields=["kind", "dedupe_key"], name="hlagents_lead_unique_per_kind"),
+            models.UniqueConstraint(
+                fields=["kind", "dedupe_key"], name="hlagents_lead_unique_per_kind"
+            ),
         ]
 
     def __str__(self):
@@ -196,8 +224,12 @@ class Lead(TrackedModel):
 class AgentLimits(models.Model):
     """One row (pk=1) of admin-adjustable cost caps (docs/designs/completed/hlagents.md §3.8)."""
 
-    run_cost_cap = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("1.00"))
-    daily_cost_cap = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("10.00"))
+    run_cost_cap = models.DecimalField(
+        max_digits=10, decimal_places=2, default=Decimal("1.00")
+    )
+    daily_cost_cap = models.DecimalField(
+        max_digits=10, decimal_places=2, default=Decimal("10.00")
+    )
     # $ per call, {tool name: "0.008"}
     tool_costs = models.JSONField(default=dict, blank=True)
 
@@ -220,7 +252,9 @@ class TaskConfig(TrackedModel):
     writing a resume overview (docs/designs/completed/ai-tasks.md §3.3)."""
 
     key = models.CharField(max_length=50, unique=True, choices=task_choices())
-    provider = models.ForeignKey(ProviderConfig, on_delete=models.PROTECT, related_name="tasks")
+    provider = models.ForeignKey(
+        ProviderConfig, on_delete=models.PROTECT, related_name="tasks"
+    )
     model = models.CharField(max_length=100)
     # The system prompt; the app builds the user message from its data
     instructions = models.TextField()
@@ -238,9 +272,13 @@ class TaskConfig(TrackedModel):
 class TaskCall(models.Model):
     """One call to a task's provider, kept for the daily cost cap and usage."""
 
-    config = models.ForeignKey(TaskConfig, on_delete=models.CASCADE, related_name="calls")
+    config = models.ForeignKey(
+        TaskConfig, on_delete=models.CASCADE, related_name="calls"
+    )
     model = models.CharField(max_length=100)
-    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    user = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
     input_tokens = models.PositiveIntegerField(default=0)
     output_tokens = models.PositiveIntegerField(default=0)
     cost = models.DecimalField(max_digits=10, decimal_places=4, default=0)
@@ -258,6 +296,10 @@ class TaskCall(models.Model):
 def spent_today():
     """Today's estimated spend: agent runs plus task calls, for the daily cap."""
     today = timezone.localdate()
-    runs = AgentRun.objects.filter(created_at__date=today).aggregate(total=Sum("cost"))["total"]
-    calls = TaskCall.objects.filter(created_at__date=today).aggregate(total=Sum("cost"))["total"]
+    runs = AgentRun.objects.filter(created_at__date=today).aggregate(total=Sum("cost"))[
+        "total"
+    ]
+    calls = TaskCall.objects.filter(created_at__date=today).aggregate(
+        total=Sum("cost")
+    )["total"]
     return (runs or Decimal(0)) + (calls or Decimal(0))

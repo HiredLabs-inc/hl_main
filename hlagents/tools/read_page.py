@@ -1,4 +1,5 @@
 """Reads a page by fetching it directly (docs/designs/in-progress/gcp-agents.md §3.4)."""
+
 import io
 import ipaddress
 import logging
@@ -26,9 +27,38 @@ HTML_TYPES = ("text/html", "application/xhtml+xml")
 DROPPED_TAGS = ("script", "style", "noscript", "template", "svg", "iframe")
 # Tags that start a new line. Inline ones, like a link inside a sentence, don't.
 BLOCK_TAGS = (
-    "address", "article", "aside", "blockquote", "dd", "div", "dl", "dt", "figcaption", "footer", "form", "h1", "h2",
-    "h3", "h4", "h5", "h6", "header", "hr", "li", "main", "nav", "ol", "p", "pre", "section", "table", "td", "th",
-    "title", "tr", "ul",
+    "address",
+    "article",
+    "aside",
+    "blockquote",
+    "dd",
+    "div",
+    "dl",
+    "dt",
+    "figcaption",
+    "footer",
+    "form",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "header",
+    "hr",
+    "li",
+    "main",
+    "nav",
+    "ol",
+    "p",
+    "pre",
+    "section",
+    "table",
+    "td",
+    "th",
+    "title",
+    "tr",
+    "ul",
 )
 
 
@@ -40,7 +70,12 @@ def check_url(url):
     if parts.scheme not in ("http", "https") or not parts.hostname:
         raise ToolError(f"{url} isn't an http or https URL.")
     try:
-        addresses = {info[4][0] for info in socket.getaddrinfo(parts.hostname, parts.port or 443, proto=socket.IPPROTO_TCP)}
+        addresses = {
+            info[4][0]
+            for info in socket.getaddrinfo(
+                parts.hostname, parts.port or 443, proto=socket.IPPROTO_TCP
+            )
+        }
     except (socket.gaierror, UnicodeError):
         raise ToolError(f"Couldn't find {parts.hostname}.") from None
     for address in addresses:
@@ -56,7 +91,11 @@ def fetch(url):
         check_url(url)
         try:
             response = requests.get(
-                url, headers={"User-Agent": USER_AGENT}, allow_redirects=False, stream=True, timeout=TIMEOUT
+                url,
+                headers={"User-Agent": USER_AGENT},
+                allow_redirects=False,
+                stream=True,
+                timeout=TIMEOUT,
             )
         except requests.RequestException as e:
             raise ToolError(f"Couldn't read {url}: {e.__class__.__name__}") from e
@@ -88,7 +127,9 @@ def html_text(html, url, encoding=None):
         if href.startswith(("http://", "https://", "mailto:")):
             text = link.get_text(" ", strip=True)
             # Spaced, so a link with no text can't run into the next one's
-            link.replace_with(f" {text} ({href}) " if text and text != href else f" {href} ")
+            link.replace_with(
+                f" {text} ({href}) " if text and text != href else f" {href} "
+            )
     for tag in soup.find_all("br"):
         tag.replace_with("\n")
     for tag in soup.find_all(BLOCK_TAGS):
@@ -120,13 +161,21 @@ def read_page(url: str) -> dict:
     if response.status_code >= 400:
         response.close()
         raise ToolError(f"Couldn't read {url}: HTTP {response.status_code}")
-    content_type = response.headers.get("Content-Type", "").split(";")[0].strip().lower()
+    content_type = (
+        response.headers.get("Content-Type", "").split(";")[0].strip().lower()
+    )
     if content_type in HTML_TYPES:
         # The header's charset, if it has one; otherwise the page's own
-        encoding = response.encoding if "charset" in response.headers.get("Content-Type", "").lower() else None
+        encoding = (
+            response.encoding
+            if "charset" in response.headers.get("Content-Type", "").lower()
+            else None
+        )
         content = html_text(read_body(response), url, encoding)
     elif content_type == "text/plain":
-        content = read_body(response).decode(response.encoding or "utf-8", errors="replace")
+        content = read_body(response).decode(
+            response.encoding or "utf-8", errors="replace"
+        )
     elif content_type == "application/pdf":
         content = pdf_text(read_body(response))
     else:

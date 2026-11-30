@@ -4,19 +4,18 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('userprofile', '0006_profile_address_profile_country_and_more'),
+        ("userprofile", "0006_profile_address_profile_country_and_more"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='profile',
-            name='service_documents',
+            model_name="profile",
+            name="service_documents",
         ),
         migrations.AddField(
-            model_name='veteranprofile',
-            name='service_doc',
-            field=models.FileField(null=True, upload_to='uploads/'),
+            model_name="veteranprofile",
+            name="service_doc",
+            field=models.FileField(null=True, upload_to="uploads/"),
         ),
     ]

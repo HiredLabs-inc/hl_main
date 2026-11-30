@@ -4,6 +4,7 @@ A task is one provider call with no tools: the TaskConfig's instructions as the
 system prompt and the caller's text as the user message. Every call, failed or
 not, is recorded as a TaskCall and counts toward the agents' daily cap.
 """
+
 import logging
 
 from hlagents.models import TaskCall, TaskConfig
@@ -51,7 +52,9 @@ def complete_result(key, user_message, user=None, limit=None) -> ChatResult:
         provider = get_provider(config.provider, timeout=TIMEOUT)
 
         def chat():
-            return provider.chat(config.model, messages, tools=None, options=config.options)
+            return provider.chat(
+                config.model, messages, tools=None, options=config.options
+            )
 
         result = call_with_limit(chat, limit, config.model) if limit else chat()
     except Exception as e:
@@ -70,7 +73,9 @@ def complete_result(key, user_message, user=None, limit=None) -> ChatResult:
     if not text:
         raise CompletionFailed(config.model, "The reply was empty.")
     # Messages hold participant data, so only sizes are logged
-    logger.debug("Task %s: %d chars from a %d char message", key, len(text), len(user_message))
+    logger.debug(
+        "Task %s: %d chars from a %d char message", key, len(text), len(user_message)
+    )
     return result
 
 

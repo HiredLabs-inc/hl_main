@@ -23,12 +23,18 @@ class BootCampTestCase(TestCase):
         cls.job_search = Flow.objects.get(slug="resume-job-search")
         today = timezone.localdate()
         cls.past = BootCampSession.objects.create(start_date=today - timedelta(days=30))
-        cls.march = BootCampSession.objects.create(start_date=today + timedelta(days=30))
-        cls.june = BootCampSession.objects.create(start_date=today + timedelta(days=120))
+        cls.march = BootCampSession.objects.create(
+            start_date=today + timedelta(days=30)
+        )
+        cls.june = BootCampSession.objects.create(
+            start_date=today + timedelta(days=120)
+        )
 
     def setUp(self):
         self.client.force_login(self.staff)
-        self.enrollment = services.enroll(person("vet@example.com", "Pat", "Vet"), self.boot_camp, None)
+        self.enrollment = services.enroll(
+            person("vet@example.com", "Pat", "Vet"), self.boot_camp, None
+        )
 
     def seat(self):
         return BootCampSeat.objects.filter(enrollment=self.enrollment).first()
@@ -45,9 +51,18 @@ class AssignSessionTest(BootCampTestCase):
         entries = Activity.objects.filter(kind="session_change").order_by("pk")
         self.assertEqual(
             [(e.from_value, e.to_value) for e in entries],
-            [("Waitlist", self.march.label), (self.march.label, self.june.label), (self.june.label, "Waitlist")],
+            [
+                ("Waitlist", self.march.label),
+                (self.march.label, self.june.label),
+                (self.june.label, "Waitlist"),
+            ],
         )
-        self.assertTrue(all(e.actor == self.staff and e.enrollment == self.enrollment for e in entries))
+        self.assertTrue(
+            all(
+                e.actor == self.staff and e.enrollment == self.enrollment
+                for e in entries
+            )
+        )
 
     def test_same_session_records_nothing(self):
         bootcamp.assign_session(self.enrollment, None, self.staff)
@@ -80,10 +95,20 @@ class ConfirmationStepTest(BootCampTestCase):
         super().setUp()
         onboarding = self.enrollment.current_step.phase
         self.start = self.enrollment.current_step
-        self.confirm = Step.objects.create(phase=onboarding, title="Send Enrollment Confirmation", order=self.start.order + 1)
-        self.active = Step.objects.create(phase=onboarding, title="Active Student", order=self.start.order + 2)
-        wait_list = Phase.objects.create(flow=self.boot_camp, title="Boot Camp Wait List", order=onboarding.order + 1)
-        self.priority = Step.objects.create(phase=wait_list, title="Priority Enrollment - Next Cycle", order=0)
+        self.confirm = Step.objects.create(
+            phase=onboarding,
+            title="Send Enrollment Confirmation",
+            order=self.start.order + 1,
+        )
+        self.active = Step.objects.create(
+            phase=onboarding, title="Active Student", order=self.start.order + 2
+        )
+        wait_list = Phase.objects.create(
+            flow=self.boot_camp, title="Boot Camp Wait List", order=onboarding.order + 1
+        )
+        self.priority = Step.objects.create(
+            phase=wait_list, title="Priority Enrollment - Next Cycle", order=0
+        )
 
     def on(self, step):
         services.move_to_step(self.enrollment, step, self.staff)
@@ -101,7 +126,10 @@ class ConfirmationStepTest(BootCampTestCase):
                 bootcamp.assign_session(self.enrollment, None, self.staff)
                 self.assertEqual(self.step_after_assigning(self.march), self.confirm)
                 change = Activity.objects.get(kind="step_change")
-                self.assertEqual((change.from_value, change.to_value, change.actor), (step.title, self.confirm.title, self.staff))
+                self.assertEqual(
+                    (change.from_value, change.to_value, change.actor),
+                    (step.title, self.confirm.title, self.staff),
+                )
                 Activity.objects.filter(kind="step_change").delete()
 
     def test_stays_at_or_past_confirmation(self):
@@ -121,27 +149,41 @@ class ConfirmationStepTest(BootCampTestCase):
     def test_ended_enrollment_gets_a_session_without_moving(self):
         """To record which cohort someone was in after the fact (BUG-037)"""
         services.set_status(self.enrollment, "withdrawn", self.staff)
-        self.assertIsNone(bootcamp.assign_session(self.enrollment, self.past, self.staff))
+        self.assertIsNone(
+            bootcamp.assign_session(self.enrollment, self.past, self.staff)
+        )
         self.enrollment.refresh_from_db()
-        self.assertEqual((self.seat().session, self.enrollment.current_step), (self.past, self.start))
+        self.assertEqual(
+            (self.seat().session, self.enrollment.current_step), (self.past, self.start)
+        )
 
     def test_toast_says_where_they_moved(self):
-        response = self.client.post(reverse("pipeline:session", args=[self.enrollment.pk]), {"session": self.march.pk})
+        response = self.client.post(
+            reverse("pipeline:session", args=[self.enrollment.pk]),
+            {"session": self.march.pk},
+        )
         self.assertEqual(
-            events(response)["toast"]["text"], f"Session set: {self.march.label}. Moved to Send Enrollment Confirmation."
+            events(response)["toast"]["text"],
+            f"Session set: {self.march.label}. Moved to Send Enrollment Confirmation.",
         )
 
 
 class SessionActionTest(BootCampTestCase):
     def post(self, value):
-        return self.client.post(reverse("pipeline:session", args=[self.enrollment.pk]), {"session": value})
+        return self.client.post(
+            reverse("pipeline:session", args=[self.enrollment.pk]), {"session": value}
+        )
 
     def test_set_and_clear(self):
         response = self.post(self.march.pk)
-        self.assertEqual(events(response)["toast"]["text"], f"Session set: {self.march.label}.")
+        self.assertEqual(
+            events(response)["toast"]["text"], f"Session set: {self.march.label}."
+        )
         self.assertTrue(events(response)["enrollment-changed"])
         self.assertContains(response, f'<option value="{self.march.pk}" selected>')
-        self.assertEqual(events(self.post(""))["toast"]["text"], "Moved to the waitlist.")
+        self.assertEqual(
+            events(self.post(""))["toast"]["text"], "Moved to the waitlist."
+        )
         self.assertIsNone(self.seat())
 
     def test_bad_session_refused(self):
@@ -168,7 +210,9 @@ class DashboardTest(BootCampTestCase):
         self.assertEqual(self.rows(session="waitlist")[1], ["vet@example.com"])
         self.assertEqual(self.rows(session=self.march.pk)[1], ["seated@example.com"])
         self.assertEqual(self.rows(session=self.june.pk)[1], [])
-        self.assertEqual(sorted(self.rows()[1]), ["seated@example.com", "vet@example.com"])
+        self.assertEqual(
+            sorted(self.rows()[1]), ["seated@example.com", "vet@example.com"]
+        )
         self.assertIn("session", self.rows()[0].context["filters"].fields)
 
     def test_filter_only_on_boot_camp_tab(self):
@@ -182,16 +226,23 @@ class DashboardTest(BootCampTestCase):
         self.assertContains(response, self.march.label, count=2)  # filter and row
         self.assertContains(response, '<optgroup label="Past sessions">')
         row = response.context["rows"][0]
-        self.assertEqual((row.session_choices, row.past_sessions), ([self.march, self.june], [self.past]))
+        self.assertEqual(
+            (row.session_choices, row.past_sessions),
+            ([self.march, self.june], [self.past]),
+        )
         bootcamp.assign_session(self.enrollment, self.past, self.staff)
         row = self.rows()[0].context["rows"][0]
         self.assertEqual(row.session, self.past)
 
     def test_panel_and_timeline(self):
         bootcamp.assign_session(self.enrollment, self.march, self.staff)
-        response = self.client.get(reverse("pipeline:panel", args=[self.enrollment.person.pk]))
+        response = self.client.get(
+            reverse("pipeline:panel", args=[self.enrollment.person.pk])
+        )
         self.assertContains(response, f'<option value="{self.march.pk}" selected>')
-        self.assertContains(response, f"Boot camp session</span>: Waitlist → {self.march.label}")
+        self.assertContains(
+            response, f"Boot camp session</span>: Waitlist → {self.march.label}"
+        )
 
 
 class EndingTest(BootCampTestCase):
@@ -200,7 +251,9 @@ class EndingTest(BootCampTestCase):
 
     def setUp(self):
         super().setUp()
-        self.graduated = Step.objects.get(phase__flow=self.boot_camp, completes_flow=True)
+        self.graduated = Step.objects.get(
+            phase__flow=self.boot_camp, completes_flow=True
+        )
 
     def choices(self):
         self.enrollment.refresh_from_db()
@@ -216,31 +269,44 @@ class EndingTest(BootCampTestCase):
                 bootcamp.assign_session(self.enrollment, session, self.staff)
                 services.move_to_step(self.enrollment, self.graduated, self.staff)
                 self.assertEqual(self.choices(), [Enrollment.Status.WITHDRAWN])
-                self.assertEqual(self.refusal("completed"), "Give them a session that has started first.")
+                self.assertEqual(
+                    self.refusal("completed"),
+                    "Give them a session that has started first.",
+                )
                 self.assertIn("withdraw them instead", self.refusal("dropped"))
 
     def test_after_their_session_starts_drop_or_complete(self):
         bootcamp.assign_session(self.enrollment, self.past, self.staff)
         self.assertEqual(self.choices(), [Enrollment.Status.DROPPED])
-        self.assertEqual(self.refusal("withdrawn"), "Their session has started; drop them instead.")
+        self.assertEqual(
+            self.refusal("withdrawn"), "Their session has started; drop them instead."
+        )
         self.assertEqual(self.refusal("completed"), "Move them to Graduated first.")
         services.move_to_step(self.enrollment, self.graduated, self.staff)
-        self.assertEqual(self.choices(), [Enrollment.Status.COMPLETED, Enrollment.Status.DROPPED])
+        self.assertEqual(
+            self.choices(), [Enrollment.Status.COMPLETED, Enrollment.Status.DROPPED]
+        )
         with self.assertRaisesMessage(ValidationError, "drop them instead"):
             services.set_status(self.enrollment, "withdrawn", self.staff)
         services.set_status(self.enrollment, "dropped", self.staff)
-        self.assertTrue(self.choices() == [Enrollment.Status.COMPLETED] and self.enrollment.is_ended)
+        self.assertTrue(
+            self.choices() == [Enrollment.Status.COMPLETED] and self.enrollment.is_ended
+        )
 
     def test_fixing_a_graduate_completed_without_a_session(self):
         """The prod case: completed with no cohort, then fixed from the dashboard"""
-        Enrollment.objects.filter(pk=self.enrollment.pk).update(status="completed", ended_at=timezone.now())
+        Enrollment.objects.filter(pk=self.enrollment.pk).update(
+            status="completed", ended_at=timezone.now()
+        )
         self.enrollment.refresh_from_db()
         services.reopen(self.enrollment, self.staff)
         bootcamp.assign_session(self.enrollment, self.past, self.staff)
         services.move_to_step(self.enrollment, self.graduated, self.staff)
         services.set_status(self.enrollment, "completed", self.staff)
         self.enrollment.refresh_from_db()
-        self.assertEqual((self.enrollment.status, self.seat().session), ("completed", self.past))
+        self.assertEqual(
+            (self.enrollment.status, self.seat().session), ("completed", self.past)
+        )
         self.assertTrue(self.enrollment.is_ended)
 
     def test_dashboard_buttons(self):

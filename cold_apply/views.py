@@ -35,7 +35,12 @@ from django.views.generic.edit import FormMixin
 from background_tasks.models import Task, TaskStatusChoices
 from background_tasks.queue import is_authorized_task_request, queue_task, work_task
 from cold_apply import reference
-from cold_apply.guards import OwnedObjectMixin, ParticipantAccessMixin, ParticipantOrStaffMixin, owned_by
+from cold_apply.guards import (
+    OwnedObjectMixin,
+    ParticipantAccessMixin,
+    ParticipantOrStaffMixin,
+    owned_by,
+)
 from cold_apply.jobs import get_jobs_for_participant
 from cold_apply.keywords import extract_keywords
 from cold_apply.resume_formatting import (
@@ -106,7 +111,9 @@ class ParticipantUpdateView(StaffRequiredMixin, RedirectView):
     """Steps are changed on the dashboard or the person's workspace now"""
 
     def get_redirect_url(self, pk):
-        return reverse("staff_person", args=[get_object_or_404(Participant, pk=pk).user_id])
+        return reverse(
+            "staff_person", args=[get_object_or_404(Participant, pk=pk).user_id]
+        )
 
 
 # General-use confirmation page for creating and updating.
@@ -157,8 +164,8 @@ class ParticipantDetailView(OwnedObjectMixin, FormMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['signed_url'] = 'None'
-        context['debug'] = settings.DEBUG
+        context["signed_url"] = "None"
+        context["debug"] = settings.DEBUG
         latest_experience = (
             Experience.objects.filter(participant_id=self.kwargs["pk"])
             .order_by("-start_date")
@@ -174,10 +181,14 @@ class ParticipantDetailView(OwnedObjectMixin, FormMixin, DetailView):
             context["profile"] = self.object.user.profile
         except ObjectDoesNotExist:
             context["profile"] = None
-        if not settings.DEBUG and context['profile'] is not None and context['profile'].resume:
-            context['signed_url'] = generate_signed_url(
+        if (
+            not settings.DEBUG
+            and context["profile"] is not None
+            and context["profile"].resume
+        ):
+            context["signed_url"] = generate_signed_url(
                 bucket_name=settings.GS_BUCKET_NAME,
-                object_name=context['profile'].resume.name,
+                object_name=context["profile"].resume.name,
                 expiration=SIGNED_URL_EXPIRATION,
             )
 
@@ -284,7 +295,9 @@ def job_status_update_modal_view(request, job_id):
     status_form_class = model_forms.modelform_factory(Job, fields=["status"])
     status_form = status_form_class(request.POST)
 
-    job = get_object_or_404(owned_by(Job.objects, request.user, "participant__user"), pk=job_id)
+    job = get_object_or_404(
+        owned_by(Job.objects, request.user, "participant__user"), pk=job_id
+    )
     if status_form.is_valid():
         job.status = status_form.cleaned_data["status"]
 
@@ -338,7 +351,9 @@ class JobUpdateView(HtmxViewMixin, OwnedObjectMixin, UpdateView):
 def job_keywords_view(request, pk):
     """The job's keywords, found first if it has none. The job page loads this
     with htmx, because the LLM can take a minute."""
-    job = get_object_or_404(owned_by(Job.objects, request.user, "participant__user"), pk=pk)
+    job = get_object_or_404(
+        owned_by(Job.objects, request.user, "participant__user"), pk=pk
+    )
     if not KeywordAnalysis.objects.filter(job=job).exists():
         extract_keywords(job, request.user)
     return render(
@@ -351,7 +366,9 @@ def job_keywords_view(request, pk):
 @login_required
 @require_POST
 def refresh_keywords(request, pk):
-    job = get_object_or_404(owned_by(Job.objects, request.user, "participant__user"), pk=pk)
+    job = get_object_or_404(
+        owned_by(Job.objects, request.user, "participant__user"), pk=pk
+    )
     KeywordAnalysis.objects.filter(job=job).delete()
     return redirect(reverse("cold_apply:job_detail", kwargs={"pk": pk}))
 
@@ -359,7 +376,9 @@ def refresh_keywords(request, pk):
 @login_required
 @require_POST
 def delete_job(request, pk):
-    job = get_object_or_404(owned_by(Job.objects, request.user, "participant__user"), pk=pk)
+    job = get_object_or_404(
+        owned_by(Job.objects, request.user, "participant__user"), pk=pk
+    )
     participant = job.participant_id
     job.delete()
     return redirect(
@@ -476,7 +495,9 @@ class ConcentrationCreateView(ReuseExistingMixin, HtmxViewMixin, CreateView):
 @login_required
 @require_POST
 def delete_exp(request, pk):
-    exp = get_object_or_404(owned_by(Experience.objects, request.user, "participant__user"), pk=pk)
+    exp = get_object_or_404(
+        owned_by(Experience.objects, request.user, "participant__user"), pk=pk
+    )
     participant_id = exp.participant_id
 
     exp.delete()
@@ -488,7 +509,9 @@ def delete_exp(request, pk):
 @login_required
 @require_POST
 def delete_education(request, pk):
-    education = get_object_or_404(owned_by(Education.objects, request.user, "participant__user"), pk=pk)
+    education = get_object_or_404(
+        owned_by(Education.objects, request.user, "participant__user"), pk=pk
+    )
     participant_id = education.participant_id
     education.delete()
     return redirect(
@@ -500,7 +523,11 @@ def delete_education(request, pk):
 @require_POST
 def delete_bullet(request, pk):
     bullet = get_object_or_404(
-        owned_by(Bullet.objects.select_related("experience"), request.user, "experience__participant__user"),
+        owned_by(
+            Bullet.objects.select_related("experience"),
+            request.user,
+            "experience__participant__user",
+        ),
         pk=pk,
     )
     WeightedBullet.objects.filter(bullet=bullet).delete()
@@ -518,7 +545,10 @@ def delete_bullet(request, pk):
 @login_required
 def configure_tailored_resume_view(request, job_pk):
     job = get_object_or_404(
-        owned_by(Job.objects.select_related("participant"), request.user, "participant__user"), pk=job_pk
+        owned_by(
+            Job.objects.select_related("participant"), request.user, "participant__user"
+        ),
+        pk=job_pk,
     )
     experiences = Experience.objects.filter(participant=job.participant)
     skills = Skill.objects.filter(
@@ -666,7 +696,7 @@ def tailored_resume_view(request, job_pk):
                 cert_section_title = cert_varities[0]
             else:
                 cert_section_title = (
-                        ", ".join(cert_varities[:-1]) + " & " + cert_varities[-1]
+                    ", ".join(cert_varities[:-1]) + " & " + cert_varities[-1]
                 )
             context["cert_section_title"] = cert_section_title
 
@@ -725,7 +755,9 @@ class OverviewCreateView(HtmxViewMixin, ParticipantAccessMixin, CreateView):
 
     def get_form(self, form_class=None):
         self.position = Position.objects.get(id=self.kwargs["position_pk"])
-        self.job = get_object_or_404(Job, pk=self.kwargs["job_pk"], participant_id=self.kwargs["pk"])
+        self.job = get_object_or_404(
+            Job, pk=self.kwargs["job_pk"], participant_id=self.kwargs["pk"]
+        )
         return super().get_form(form_class)
 
     def get_context_data(self, **kwargs: Any) -> Dict[str, Any]:
@@ -767,7 +799,9 @@ class OverviewDeleteView(HtmxViewMixin, OwnedObjectMixin, DeleteView):
     def get_success_url(self) -> str:
         job = self.object.participant.job_set.filter(title=self.object.title).first()
         if job is None:
-            return reverse("cold_apply:participant_detail", args=[self.object.participant_id])
+            return reverse(
+                "cold_apply:participant_detail", args=[self.object.participant_id]
+            )
         return reverse("cold_apply:configure_tailored_resume", args=[job.id])
 
 
@@ -865,9 +899,12 @@ class BulletCreateView(HtmxViewMixin, ParticipantAccessMixin, CreateView):
 @require_POST
 def regenerate_bullet_view(request, bullet_id, job_id):
     bullet = get_object_or_404(
-        owned_by(Bullet.objects, request.user, "experience__participant__user"), pk=bullet_id
+        owned_by(Bullet.objects, request.user, "experience__participant__user"),
+        pk=bullet_id,
     )
-    job = get_object_or_404(owned_by(Job.objects, request.user, "participant__user"), pk=job_id)
+    job = get_object_or_404(
+        owned_by(Job.objects, request.user, "participant__user"), pk=job_id
+    )
 
     try:
         rewritten_text = rewrite_bullet_for_job(bullet, job, user=request.user)
@@ -1036,10 +1073,14 @@ class ReferenceUpdateView(ReferenceMixin, UpdateView):
         return model_forms.modelform_factory(self.ref.model, fields=self.ref.fields)
 
     def form_valid(self, form):
-        existing = reference.find_existing(self.ref.model, form.cleaned_data, exclude_pk=self.object.pk)
+        existing = reference.find_existing(
+            self.ref.model, form.cleaned_data, exclude_pk=self.object.pk
+        )
         if existing:
             # Merging duplicates is IDEA-003
-            form.add_error(self.ref.text_field, f'"{existing}" already exists. Pick it instead.')
+            form.add_error(
+                self.ref.text_field, f'"{existing}" already exists. Pick it instead.'
+            )
             return self.form_invalid(form)
         form.save()
         messages.success(self.request, f"Saved {self.object}.")
@@ -1050,10 +1091,15 @@ class ReferenceDeleteView(ReferenceMixin, View):
     http_method_names = ["post"]
 
     def post(self, request, *args, **kwargs):
-        obj = get_object_or_404(reference.visible(self.ref.model, request.user), pk=kwargs["pk"])
+        obj = get_object_or_404(
+            reference.visible(self.ref.model, request.user), pk=kwargs["pk"]
+        )
         uses = reference.uses(obj)
         if uses:
-            messages.error(request, f"{obj} is used by {uses} record{pluralize(uses)}. Change those first.")
+            messages.error(
+                request,
+                f"{obj} is used by {uses} record{pluralize(uses)}. Change those first.",
+            )
             return redirect(self.list_url())
         if not reference.can_delete(request.user, obj):
             raise PermissionDenied
@@ -1069,7 +1115,9 @@ class ReferenceDeleteView(ReferenceMixin, View):
 
 @login_required
 def find_new_jobs_view(request, participant_id):
-    participant = get_object_or_404(owned_by(Participant.objects, request.user, "user"), pk=participant_id)
+    participant = get_object_or_404(
+        owned_by(Participant.objects, request.user, "user"), pk=participant_id
+    )
 
     job_searches = JobSearch.objects.filter(participant=participant).order_by(
         "-created_at"
@@ -1137,8 +1185,8 @@ def get_task_status_view(request):
         request.session["task_request_time"] = datetime.timestamp(timezone.now())
 
     is_after_timeout = (
-            datetime.timestamp(timezone.now())
-            > request.session["task_request_time"] + timeout
+        datetime.timestamp(timezone.now())
+        > request.session["task_request_time"] + timeout
     )
 
     task = Task.objects.filter(id=task_id).first()
@@ -1174,4 +1222,6 @@ def task_get_jobs_for_participant(request):
 
     task = work_task(request, get_jobs_for_participant)
     # A 5xx makes Cloud Tasks retry the task
-    return JsonResponse({"status": task.status}, status=500 if task.has_failed() else 200)
+    return JsonResponse(
+        {"status": task.status}, status=500 if task.has_failed() else 200
+    )

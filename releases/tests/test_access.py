@@ -13,7 +13,9 @@ class ReleasesAccessTest(TestCase):
         cls.user = UserFactory()
         cls.staff = UserFactory(is_staff=True)
         cls.permitted = UserFactory(is_staff=True)
-        cls.permitted.user_permissions.add(Permission.objects.get(codename="view_release"))
+        cls.permitted.user_permissions.add(
+            Permission.objects.get(codename="view_release")
+        )
 
     def urls(self):
         return [
@@ -49,6 +51,10 @@ class ReleasesAccessTest(TestCase):
 
     def test_releases_permission_can_open_create_pages(self):
         self.client.force_login(self.permitted)
-        for name in ("releases:release_create", "releases:app_create", "releases:submit_feedback"):
+        for name in (
+            "releases:release_create",
+            "releases:app_create",
+            "releases:submit_feedback",
+        ):
             with self.subTest(page=name):
                 self.assertEqual(self.client.get(reverse(name)).status_code, 200)

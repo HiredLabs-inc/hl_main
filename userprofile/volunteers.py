@@ -7,6 +7,7 @@
    Volunteers and the invite's groups, and skips onboarding.
 3. home_view (/volunteer/home/): where volunteers land after logging in.
 """
+
 import logging
 import smtplib
 from datetime import timedelta
@@ -47,7 +48,13 @@ NOT_OFFERED = [VOLUNTEERS_GROUP, "Staff", "Veteran reviewers"]
 
 def account_for(email):
     """The account using email, as its login email or any of its addresses"""
-    return User.objects.filter(Q(email__iexact=email) | Q(emailaddress__email__iexact=email)).distinct().first()
+    return (
+        User.objects.filter(
+            Q(email__iexact=email) | Q(emailaddress__email__iexact=email)
+        )
+        .distinct()
+        .first()
+    )
 
 
 class VolunteerInviteForm(forms.Form):
@@ -62,7 +69,9 @@ class VolunteerInviteForm(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["groups"].queryset = Group.objects.exclude(name__in=NOT_OFFERED).order_by("name")
+        self.fields["groups"].queryset = Group.objects.exclude(
+            name__in=NOT_OFFERED
+        ).order_by("name")
         for name in ("email", "first_name", "last_name"):
             self.fields[name].widget.attrs["class"] = "staff-field w-full"
 
@@ -72,7 +81,9 @@ class VolunteerInviteForm(forms.Form):
         if account is not None and account.is_staff:
             raise forms.ValidationError("That's a staff account.")
         if account is not None and is_volunteer(account):
-            raise forms.ValidationError("They're already a volunteer. Change their groups in Django admin.")
+            raise forms.ValidationError(
+                "They're already a volunteer. Change their groups in Django admin."
+            )
         return email
 
 
@@ -82,7 +93,9 @@ def make_token(invite):
 
 
 def invite_link(invite, request=None):
-    return absolute_url(reverse("volunteer_invite_accept", args=[make_token(invite)]), request)
+    return absolute_url(
+        reverse("volunteer_invite_accept", args=[make_token(invite)]), request
+    )
 
 
 def send_invite(request, invite):
@@ -95,7 +108,9 @@ def send_invite(request, invite):
         "current_site": get_current_site(request),
     }
     try:
-        get_adapter(request).send_mail("account/email/volunteer_invite", invite.email, context)
+        get_adapter(request).send_mail(
+            "account/email/volunteer_invite", invite.email, context
+        )
     except (smtplib.SMTPException, OSError):
         logger.exception("Volunteer invite to %s failed", invite.email)
         return SEND_ERROR
@@ -111,14 +126,22 @@ def invites_view(request):
         data = form.cleaned_data
         with transaction.atomic():
             # Inviting an email again replaces its pending invite
-            invite = VolunteerInvite.objects.filter(email=data["email"], accepted_at__isnull=True).first()
+            invite = VolunteerInvite.objects.filter(
+                email=data["email"], accepted_at__isnull=True
+            ).first()
             invite = invite or VolunteerInvite(email=data["email"])
-            invite.first_name, invite.last_name, invite.invited_by = data["first_name"], data["last_name"], request.user
+            invite.first_name, invite.last_name, invite.invited_by = (
+                data["first_name"],
+                data["last_name"],
+                request.user,
+            )
             invite.save()
             invite.groups.set(data["groups"])
         error = send_invite(request, invite)
         if error:
-            messages.error(request, f"The invite for {invite.email} is saved, but: {error}")
+            messages.error(
+                request, f"The invite for {invite.email} is saved, but: {error}"
+            )
         else:
             messages.success(request, f"Invited {invite.email}.")
         return redirect("staff_volunteers")
@@ -131,14 +154,21 @@ def invites_view(request):
         .order_by("-created_at")
     )
     for invite in invites:
-        invite.expired = invite.last_sent_at is not None and invite.last_sent_at < expired_before
+        invite.expired = (
+            invite.last_sent_at is not None and invite.last_sent_at < expired_before
+        )
     volunteers = (
         User.objects.filter(groups__name=VOLUNTEERS_GROUP)
         .select_related("profile")
         .prefetch_related("groups")
         .order_by("-is_active", "first_name", "last_name", "email")
     )
-    context = {"form": form, "invites": invites, "volunteers": volunteers, "volunteers_group": VOLUNTEERS_GROUP}
+    context = {
+        "form": form,
+        "invites": invites,
+        "volunteers": volunteers,
+        "volunteers_group": VOLUNTEERS_GROUP,
+    }
     return render(request, "userprofile/volunteers/invites.html", context)
 
 
@@ -154,7 +184,9 @@ def invite_action_view(request, pk, action):
             messages.success(request, f"Sent a new invite link to {invite.email}.")
     elif action == "revoke":
         invite.delete()
-        messages.success(request, f"Revoked the invite for {invite.email}. Its link no longer works.")
+        messages.success(
+            request, f"Revoked the invite for {invite.email}. Its link no longer works."
+        )
     else:
         raise Http404
     return redirect("staff_volunteers")
@@ -166,7 +198,11 @@ def _invalid(request, **context):
 
 def _locked(invite):
     """Re-read a pending invite under a row lock, so a double submit can't accept it twice"""
-    return VolunteerInvite.objects.select_for_update().filter(pk=invite.pk, accepted_at__isnull=True).first()
+    return (
+        VolunteerInvite.objects.select_for_update()
+        .filter(pk=invite.pk, accepted_at__isnull=True)
+        .first()
+    )
 
 
 def _join(user, invite):
@@ -180,7 +216,9 @@ def accept_view(request, token):
     payload, expired = read_token(token, salt=TOKEN_SALT)
     if payload is None or expired:
         return _invalid(request, expired=expired)
-    invite = VolunteerInvite.objects.filter(pk=payload.get("id"), email=payload.get("email")).first()
+    invite = VolunteerInvite.objects.filter(
+        pk=payload.get("id"), email=payload.get("email")
+    ).first()
     if invite is None:
         # Revoked by staff
         return _invalid(request)
@@ -193,7 +231,12 @@ def accept_view(request, token):
 
 
 def _accept_new(request, invite):
-    user = User(username=invite.email, email=invite.email, first_name=invite.first_name, last_name=invite.last_name)
+    user = User(
+        username=invite.email,
+        email=invite.email,
+        first_name=invite.first_name,
+        last_name=invite.last_name,
+    )
     form = SetPasswordForm(user, request.POST or None)
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
@@ -201,18 +244,28 @@ def _accept_new(request, invite):
             if locked is None or account_for(invite.email):
                 return _invalid(request, used=True)
             form.save()
-            EmailAddress.objects.create(user=user, email=invite.email, verified=True, primary=True)
+            EmailAddress.objects.create(
+                user=user, email=invite.email, verified=True, primary=True
+            )
             _join(user, locked)
-        login(request, user, backend="allauth.account.auth_backends.AuthenticationBackend")
+        login(
+            request, user, backend="allauth.account.auth_backends.AuthenticationBackend"
+        )
         return redirect("volunteer_home")
-    return render(request, "account/volunteer_invite.html", {"invite": invite, "form": form, "mode": "new"})
+    return render(
+        request,
+        "account/volunteer_invite.html",
+        {"invite": invite, "form": form, "mode": "new"},
+    )
 
 
 def _accept_existing(request, invite, account):
     context = {"invite": invite}
     if not request.user.is_authenticated:
         context["mode"] = "log_in"
-        context["login_url"] = reverse("account_login") + "?" + urlencode({"next": request.path})
+        context["login_url"] = (
+            reverse("account_login") + "?" + urlencode({"next": request.path})
+        )
     elif request.user != account:
         context["mode"] = "wrong_account"
     elif request.method == "POST":
@@ -235,7 +288,11 @@ def home_view(request):
     user = request.user
     if not is_volunteer(user):
         return redirect("userprofile:user_home")
-    lead_flows = Flow.objects.filter(active=True, subject=Flow.Subject.LEAD) if can_work_lead_flows(user) else []
+    lead_flows = (
+        Flow.objects.filter(active=True, subject=Flow.Subject.LEAD)
+        if can_work_lead_flows(user)
+        else []
+    )
     context = {
         "lead_flows": lead_flows,
         "participant": is_participant(user),

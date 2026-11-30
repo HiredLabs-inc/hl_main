@@ -4,14 +4,13 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('userprofile', '0012_alter_profile_linkedin_alter_profile_phone_and_more'),
+        ("userprofile", "0012_alter_profile_linkedin_alter_profile_phone_and_more"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='profile',
-            name='onboarding_step',
+            model_name="profile",
+            name="onboarding_step",
         ),
     ]

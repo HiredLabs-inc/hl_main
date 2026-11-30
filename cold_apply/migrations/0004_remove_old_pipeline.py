@@ -7,39 +7,38 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('cold_apply', '0003_alter_job_status_reason'),
-        ('pipeline', '0002_seed_flows'),
+        ("cold_apply", "0003_alter_job_status_reason"),
+        ("pipeline", "0002_seed_flows"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='interaction',
-            name='participant',
+            model_name="interaction",
+            name="participant",
         ),
         migrations.RemoveField(
-            model_name='interaction',
-            name='user',
+            model_name="interaction",
+            name="user",
         ),
         migrations.RemoveField(
-            model_name='step',
-            name='phase',
+            model_name="step",
+            name="phase",
         ),
         migrations.RemoveField(
-            model_name='participant',
-            name='current_step',
+            model_name="participant",
+            name="current_step",
         ),
         migrations.DeleteModel(
-            name='Application',
+            name="Application",
         ),
         migrations.DeleteModel(
-            name='Interaction',
+            name="Interaction",
         ),
         migrations.DeleteModel(
-            name='Phase',
+            name="Phase",
         ),
         migrations.DeleteModel(
-            name='Step',
+            name="Step",
         ),
     ]

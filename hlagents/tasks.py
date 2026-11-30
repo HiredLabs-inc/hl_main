@@ -1,4 +1,5 @@
 """Work done by the worker service, queued through background_tasks."""
+
 from django.db import transaction
 
 from hlagents.loop import run_agent
