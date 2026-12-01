@@ -10,8 +10,8 @@
         <div class="hl-container flex flex-wrap items-end justify-between gap-x-12 gap-y-6 py-10 md:py-16">
             <div class="flex min-w-0 flex-[1_1_520px] flex-col gap-4">
                 <p class="hl-eyebrow">Services</p>
-                <h1 class="text-[36px] font-extrabold leading-[1.08] tracking-[-0.03em] md:text-[52px]">Free programs for enlisted veterans.</h1>
-                <p class="hl-lead max-w-[620px]">We're on a mission to end veteran underemployment. Start with our coding boot camp, or get one-on-one help with your job search.</p>
+                <h1 class="text-[36px] font-extrabold leading-[1.08] tracking-[-0.03em] md:text-[52px]">Free coding and career programs.</h1>
+                <p class="hl-lead max-w-[620px]">For veterans and people who have been incarcerated. Start with our coding boot camp, or get one-on-one help with your job search.</p>
             </div>
             <nav aria-label="On this page" class="flex flex-wrap gap-2.5">
                 <a href="#boot-camp" class="rounded-full border border-hl-steel bg-white px-[18px] py-2.5 text-[15px] font-semibold no-underline hover:border-hl-navy">Coding boot camp</a>
@@ -54,7 +54,7 @@
                 <div class="flex justify-between gap-4"><dt class="text-hl-steel">Length</dt><dd class="font-semibold">6 weeks</dd></div>
                 <div class="flex justify-between gap-4"><dt class="text-hl-steel">Classes</dt><dd class="text-right font-semibold">Tue and Thu, 6:00 to 7:30 pm PT</dd></div>
                 <div class="flex justify-between gap-4"><dt class="text-hl-steel">Where</dt><dd class="font-semibold">Online, in your browser</dd></div>
-                <div class="flex justify-between gap-4"><dt class="text-hl-steel">Cost</dt><dd class="font-semibold">Free for veterans</dd></div>
+                <div class="flex justify-between gap-4"><dt class="text-hl-steel">Cost</dt><dd class="font-semibold">Free</dd></div>
             </dl>
             <a href="{% url 'custom_account_signup' %}" class="hl-btn-primary text-center">
                 {% if next_bootcamp %}Save my seat{% else %}Join the waitlist{% endif %}
@@ -144,12 +144,14 @@
         <div class="hl-container flex flex-wrap gap-x-16 gap-y-8">
             <div class="flex min-w-0 flex-[1_1_340px] flex-col gap-3">
                 <h2 class="text-[28px] font-extrabold leading-tight tracking-[-0.02em] md:text-[38px]">Who we serve</h2>
-                <p class="text-[17px] leading-relaxed text-hl-ink">Our programs are built for enlisted veterans of the U.S. military.</p>
+                <p class="text-[17px] leading-relaxed text-hl-ink">Our programs are built for U.S. military veterans and for people who have been incarcerated. We review each status separately, so you can qualify as a veteran, as formerly incarcerated, or both.</p>
             </div>
             <ul class="flex min-w-0 flex-[1.4_1_480px] flex-col gap-3.5">
-                <li class="rounded-[14px] border border-hl-line bg-white px-6 py-5 leading-relaxed"><strong>Eligible:</strong> U.S. military veterans who completed active duty at a rank between E-1 and E-9, with service characterized as anything other than dishonorable or uncharacterized.</li>
+                <li class="rounded-[14px] border border-hl-line bg-white px-6 py-5 leading-relaxed"><strong>Eligible veterans:</strong> U.S. military veterans who completed active duty at a rank between E-1 and E-9, with service characterized as anything other than dishonorable or uncharacterized.</li>
+                {# TODO: replace with the eligibility criteria for formerly incarcerated people once they're set with community feedback. #}
+                <li class="rounded-[14px] border border-hl-line bg-white px-6 py-5 leading-relaxed"><strong>Eligible, formerly incarcerated people:</strong> we're setting these criteria with input from the community. Sign up and we'll let you know when they're final.</li>
                 <li class="rounded-[14px] border border-hl-line bg-white px-6 py-5 leading-relaxed"><strong>Waitlist:</strong> veterans who served as commissioned or warrant officers are welcome to apply, and are enrolled as space becomes available.</li>
-                <li class="rounded-[14px] border border-hl-line bg-white px-6 py-5 leading-relaxed"><strong>Not eligible:</strong> non-veterans and veterans of countries other than the United States.</li>
+                <li class="rounded-[14px] border border-hl-line bg-white px-6 py-5 leading-relaxed"><strong>Not eligible as veterans:</strong> veterans of militaries other than the U.S. If you have been incarcerated, you may still qualify as formerly incarcerated.</li>
             </ul>
         </div>
     </section>
