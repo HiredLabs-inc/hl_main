@@ -32,7 +32,11 @@ class Organization(models.Model):
     # Who added it, so they can edit or delete it while nobody else uses it
     # (cold_apply/reference.py). None for imported or older rows: staff only.
     created_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
     )
 
     def __str__(self):
@@ -48,7 +52,11 @@ class Position(models.Model):
     # Who added it, so they can edit or delete it while nobody else uses it
     # (cold_apply/reference.py). None for imported or older rows: staff only.
     created_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
     )
 
     def __str__(self):
@@ -72,7 +80,11 @@ class Concentration(models.Model):
     # Who added it, so they can edit or delete it while nobody else uses it
     # (cold_apply/reference.py). None for imported or older rows: staff only.
     created_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
     )
 
     def __str__(self):

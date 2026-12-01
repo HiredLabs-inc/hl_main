@@ -53,7 +53,11 @@ def dashboard_view(request):
     if request.GET.get("part") == "counts":
         if not staff:
             raise PermissionDenied
-        return render(request, "pipeline/partials/count_strip.html", {"counts": dashboard.header_counts()})
+        return render(
+            request,
+            "pipeline/partials/count_strip.html",
+            {"counts": dashboard.header_counts()},
+        )
     flow = Flow.objects.filter(slug=tab).first()
     view = _view(request, flow)
     # The filter form carries the view, so filtering and refreshes keep it
@@ -105,7 +109,12 @@ def board_column_view(request, slug, step_pk):
         offset = 0
     after = _after(request.GET)
     if not filters.is_valid():
-        return render(request, "pipeline/partials/filter_errors.html", {"filters": filters}, status=400)
+        return render(
+            request,
+            "pipeline/partials/filter_errors.html",
+            {"filters": filters},
+            status=400,
+        )
     column = dashboard.board_column(request.user, flow, step, filters, offset, after)
     context = {
         "flow": flow,
@@ -130,9 +139,11 @@ def _after(params):
 def flows_view(request):
     """What each flow's phases and steps are for, with how many people are on each step"""
     # Meta.ordering doesn't apply to GROUP BY queries, so order explicitly
-    steps = Step.objects.annotate(open=Count("enrollments", filter=Q(enrollments__ended_at__isnull=True))).order_by(
-        *Step._meta.ordering
-    )
+    steps = Step.objects.annotate(
+        open=Count("enrollments", filter=Q(enrollments__ended_at__isnull=True))
+    ).order_by(*Step._meta.ordering)
     phases = Phase.objects.prefetch_related(Prefetch("steps", queryset=steps))
-    flows = Flow.objects.filter(active=True).prefetch_related(Prefetch("phases", queryset=phases))
+    flows = Flow.objects.filter(active=True).prefetch_related(
+        Prefetch("phases", queryset=phases)
+    )
     return render(request, "pipeline/flows.html", {"flows": flows})

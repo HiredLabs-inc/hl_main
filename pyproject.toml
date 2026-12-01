@@ -1,6 +1,6 @@
 [project]
 name = "hl_main"
-version = "3.4.4"
+version = "4.0.0"
 description = "Main HiredLabs Site and Tools"
 readme = "README.md"
 authors = [
@@ -10,3 +10,28 @@ license = { text = "GPL-3.0" }
 
 [project.urls]
 "Homepage" = "https://hiredlabs.org/"
+
+[tool.ruff]
+# The pinned requirements install on Python 3.10 and 3.11 (not 3.8, 3.9 or 3.12).
+target-version = "py311"
+line-length = 88
+extend-exclude = ["venv", "*.md"]  # ruff formats code blocks in Markdown; leave docs alone
+
+[tool.ruff.lint]
+# Not yet enforced in CI; see the lint cleanup work effort.
+select = [
+  "E", "W",   # pycodestyle
+  "F",        # pyflakes
+  "I",        # isort
+  "B",        # flake8-bugbear
+  "UP",       # pyupgrade
+  "DJ",       # flake8-django
+  "SIM",      # flake8-simplify
+]
+
+[tool.ruff.lint.per-file-ignores]
+"*/migrations/*.py" = ["E501"]   # generated; long lines are fine
+"hl_main/settings/*.py" = ["F403", "F405"]  # star imports between settings modules
+
+[tool.ruff.lint.isort]
+known-first-party = ["hl_main", "background_tasks", "cold_apply", "hlagents", "pipeline", "rates", "resume", "userprofile"]

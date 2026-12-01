@@ -1,6 +1,14 @@
 from django.contrib import admin
 
-from .models import AgentConfig, AgentLimits, AgentRun, Lead, ProviderConfig, TaskCall, TaskConfig
+from .models import (
+    AgentConfig,
+    AgentLimits,
+    AgentRun,
+    Lead,
+    ProviderConfig,
+    TaskCall,
+    TaskConfig,
+)
 
 
 @admin.register(ProviderConfig)
@@ -16,14 +24,31 @@ class AgentConfigAdmin(admin.ModelAdmin):
 
 @admin.register(AgentRun)
 class AgentRunAdmin(admin.ModelAdmin):
-    list_display = ("id", "config", "model", "status", "started_by", "iterations", "cost", "created_at")
+    list_display = (
+        "id",
+        "config",
+        "model",
+        "status",
+        "started_by",
+        "iterations",
+        "cost",
+        "created_at",
+    )
     list_filter = ("status", "config")
     readonly_fields = ("created_at", "updated_at")
 
 
 @admin.register(Lead)
 class LeadAdmin(admin.ModelAdmin):
-    list_display = ("__str__", "kind", "source", "contact_email", "review_status", "opted_out_at", "created_at")
+    list_display = (
+        "__str__",
+        "kind",
+        "source",
+        "contact_email",
+        "review_status",
+        "opted_out_at",
+        "created_at",
+    )
     list_filter = ("kind", "source", "review_status")
     search_fields = ("org_name", "first_name", "last_name", "contact_email")
 
@@ -35,7 +60,17 @@ class TaskConfigAdmin(admin.ModelAdmin):
 
 @admin.register(TaskCall)
 class TaskCallAdmin(admin.ModelAdmin):
-    list_display = ("id", "config", "model", "user", "ok", "input_tokens", "output_tokens", "cost", "created_at")
+    list_display = (
+        "id",
+        "config",
+        "model",
+        "user",
+        "ok",
+        "input_tokens",
+        "output_tokens",
+        "cost",
+        "created_at",
+    )
     list_filter = ("config", "ok")
     readonly_fields = ("created_at",)
 

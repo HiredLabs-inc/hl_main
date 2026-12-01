@@ -1,5 +1,6 @@
 """Web search through the web_search task: a Gemini call with Google Search
-grounding (docs/gcp-agents.md §3.2)."""
+grounding (docs/designs/in-progress/gcp-agents.md §3.2)."""
+
 import re
 from urllib.parse import urlsplit
 
@@ -37,7 +38,9 @@ def search(query, max_results) -> tuple[list, str]:
         if not url or any(r["url"] == url for r in results):
             continue
         snippet = " ".join(UNGROUNDED.sub("", " ".join(source["snippets"])).split())
-        results.append({"title": source["title"], "url": url, "content": snippet[:SNIPPET_LENGTH]})
+        results.append(
+            {"title": source["title"], "url": url, "content": snippet[:SNIPPET_LENGTH]}
+        )
         if len(results) >= max_results:
             break
     return results, result.suggestions
@@ -72,7 +75,10 @@ WEB_SEARCH = Tool(
         "type": "object",
         "properties": {
             "query": {"type": "string", "description": "The search query"},
-            "max_results": {"type": "integer", "description": f"How many results, 1-20 (default {MAX_RESULTS})"},
+            "max_results": {
+                "type": "integer",
+                "description": f"How many results, 1-20 (default {MAX_RESULTS})",
+            },
         },
         "required": ["query"],
     },

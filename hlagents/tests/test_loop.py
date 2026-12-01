@@ -7,11 +7,28 @@ from django.test import TestCase, override_settings
 from hlagents import services
 from hlagents.loop import run_agent
 from hlagents.models import AgentLimits, AgentRun, Lead
-from hlagents.tests.fakes import FUNDERS, FakeProvider, answer, cite, make_config, make_provider, make_run, tool_call
+from hlagents.tests.fakes import (
+    FUNDERS,
+    FakeProvider,
+    answer,
+    cite,
+    make_config,
+    make_provider,
+    make_run,
+    tool_call,
+)
 
 SEARCH_RESULTS = [
-    {"title": "Acme grants", "url": "https://acme.example.org/grants", "content": "Workforce grants."},
-    {"title": "Bolt giving", "url": "https://www.bolt.example.org/giving/", "content": "Tech education."},
+    {
+        "title": "Acme grants",
+        "url": "https://acme.example.org/grants",
+        "content": "Workforce grants.",
+    },
+    {
+        "title": "Bolt giving",
+        "url": "https://www.bolt.example.org/giving/",
+        "content": "Tech education.",
+    },
 ]
 TRIMMED_RESULTS = {"results": SEARCH_RESULTS}
 
@@ -20,7 +37,9 @@ TRIMMED_RESULTS = {"results": SEARCH_RESULTS}
 class RunAgentTest(TestCase):
     def test_tool_call_then_answer_saves_leads(self, search):
         run = make_run()
-        provider = FakeProvider(tool_call(query="veteran grants"), answer(FUNDERS, fenced=True))
+        provider = FakeProvider(
+            tool_call(query="veteran grants"), answer(FUNDERS, fenced=True)
+        )
 
         run_agent(run, provider)
 
@@ -29,16 +48,34 @@ class RunAgentTest(TestCase):
         self.assertEqual(run.result, "Inserted 2.")
         search.assert_called_once_with("veteran grants", 8)
         self.assertEqual(
-            [m["role"] for m in run.messages], ["system", "user", "assistant", "tool", "assistant"]
+            [m["role"] for m in run.messages],
+            ["system", "user", "assistant", "tool", "assistant"],
         )
-        self.assertEqual(run.messages[3], {"role": "tool", "tool_name": "web_search", "content": json.dumps(TRIMMED_RESULTS)})
-        self.assertEqual((run.iterations, run.tool_calls, run.input_tokens, run.output_tokens), (2, 1, 300, 70))
+        self.assertEqual(
+            run.messages[3],
+            {
+                "role": "tool",
+                "tool_name": "web_search",
+                "content": json.dumps(TRIMMED_RESULTS),
+            },
+        )
+        self.assertEqual(
+            (run.iterations, run.tool_calls, run.input_tokens, run.output_tokens),
+            (2, 1, 300, 70),
+        )
 
         leads = Lead.objects.order_by("dedupe_key")
-        self.assertEqual([l.dedupe_key for l in leads], ["acme foundation", "bolt giving"])
+        self.assertEqual(
+            [l.dedupe_key for l in leads], ["acme foundation", "bolt giving"]
+        )
         acme = leads[0]
-        self.assertEqual((acme.kind, acme.source, acme.review_status), ("funding", "agent", "new"))
-        self.assertEqual((acme.funding_amount, acme.url, acme.source_run), ("50000", "https://acme.example.org/grants", run))
+        self.assertEqual(
+            (acme.kind, acme.source, acme.review_status), ("funding", "agent", "new")
+        )
+        self.assertEqual(
+            (acme.funding_amount, acme.url, acme.source_run),
+            ("50000", "https://acme.example.org/grants", run),
+        )
 
     def test_sends_model_and_tool_schema_with_description_override(self, search):
         config = make_config(tool_descriptions={"web_search": "Search for grants."})
@@ -49,9 +86,16 @@ class RunAgentTest(TestCase):
         call = provider.calls[0]
         self.assertEqual(call["model"], "test-model")
         self.assertEqual([t["function"]["name"] for t in call["tools"]], ["web_search"])
-        self.assertTrue(call["messages"][0]["content"].startswith("You find things.\n\nToday is "))
-        self.assertEqual(call["tools"][0]["function"]["description"], "Search for grants. Snippets leave out links and email addresses: read the page for those.")
-        self.assertEqual(call["messages"][1], {"role": "user", "content": "Find 2 things."})
+        self.assertTrue(
+            call["messages"][0]["content"].startswith("You find things.\n\nToday is ")
+        )
+        self.assertEqual(
+            call["tools"][0]["function"]["description"],
+            "Search for grants. Snippets leave out links and email addresses: read the page for those.",
+        )
+        self.assertEqual(
+            call["messages"][1], {"role": "user", "content": "Find 2 things."}
+        )
 
     def test_tools_not_enabled_on_the_config_are_not_offered(self, search):
         provider = FakeProvider(answer([]))
@@ -60,10 +104,21 @@ class RunAgentTest(TestCase):
 
     def test_unknown_or_disabled_tool_returns_an_error_to_the_model(self, search):
         run = make_run(make_config(tools=[]))
-        run_agent(run, FakeProvider(tool_call(name="web_search"), tool_call(name="shell"), answer([])))
+        run_agent(
+            run,
+            FakeProvider(
+                tool_call(name="web_search"), tool_call(name="shell"), answer([])
+            ),
+        )
 
         errors = [json.loads(m["content"]) for m in run.messages if m["role"] == "tool"]
-        self.assertEqual(errors, [{"error": "There is no tool named web_search."}, {"error": "There is no tool named shell."}])
+        self.assertEqual(
+            errors,
+            [
+                {"error": "There is no tool named web_search."},
+                {"error": "There is no tool named shell."},
+            ],
+        )
         self.assertEqual(run.status, AgentRun.Status.DONE)
         search.assert_not_called()
 
@@ -72,7 +127,9 @@ class RunAgentTest(TestCase):
         run = make_run()
         run_agent(run, FakeProvider(tool_call(), answer([])))
 
-        self.assertEqual(json.loads(run.messages[3]["content"]), {"error": "rate limited"})
+        self.assertEqual(
+            json.loads(run.messages[3]["content"]), {"error": "rate limited"}
+        )
         self.assertEqual(run.status, AgentRun.Status.DONE)
 
     def test_arguments_as_a_json_string(self, search):
@@ -81,7 +138,9 @@ class RunAgentTest(TestCase):
         run_agent(make_run(), FakeProvider(call, answer([])))
         search.assert_called_once_with("grants", 8)
 
-    def test_search_suggestions_are_kept_beside_the_reply_for_the_run_page(self, search):
+    def test_search_suggestions_are_kept_beside_the_reply_for_the_run_page(
+        self, search
+    ):
         search.return_value = (SEARCH_RESULTS, "<div>chips</div>")
         run = make_run()
         run_agent(run, FakeProvider(tool_call(), answer([])))
@@ -104,7 +163,9 @@ class RunAgentTest(TestCase):
 
     def test_unparseable_answer_twice_fails_and_keeps_the_reply(self, search):
         run = make_run()
-        run_agent(run, FakeProvider(answer("Sorry, nothing found."), answer("Still nothing.")))
+        run_agent(
+            run, FakeProvider(answer("Sorry, nothing found."), answer("Still nothing."))
+        )
 
         run.refresh_from_db()
         self.assertEqual(run.status, AgentRun.Status.FAILED)
@@ -149,11 +210,21 @@ class RunAgentTest(TestCase):
 
     def test_rejected_candidates_are_sent_back_once(self, search):
         run = make_run()
-        made_up = {**FUNDERS[0], "org_name": "Made Up Fund", "application_url": "https://made.up/grants"}
-        home_page = {**FUNDERS[0], "org_name": "Cora Fund", "application_url": "https://cora.example.org/"}
+        made_up = {
+            **FUNDERS[0],
+            "org_name": "Made Up Fund",
+            "application_url": "https://made.up/grants",
+        }
+        home_page = {
+            **FUNDERS[0],
+            "org_name": "Cora Fund",
+            "application_url": "https://cora.example.org/",
+        }
         fixed = {**FUNDERS[1]}
         provider = FakeProvider(
-            tool_call(), answer([FUNDERS[0], made_up, home_page]), answer([fixed, made_up]),
+            tool_call(),
+            answer([FUNDERS[0], made_up, home_page]),
+            answer([fixed, made_up]),
         )
 
         run_agent(run, provider)
@@ -164,12 +235,21 @@ class RunAgentTest(TestCase):
         self.assertEqual(correction["note"], "Fix rejected candidates")
         self.assertIn("Made Up Fund", correction["content"])
         self.assertIn("home page", correction["content"])
-        self.assertEqual(sorted(Lead.objects.values_list("dedupe_key", flat=True)), ["acme foundation", "bolt giving"])
-        self.assertEqual(run.result, "Inserted 2. Skipped: 2 not in sources, 1 home page.")
+        self.assertEqual(
+            sorted(Lead.objects.values_list("dedupe_key", flat=True)),
+            ["acme foundation", "bolt giving"],
+        )
+        self.assertEqual(
+            run.result, "Inserted 2. Skipped: 2 not in sources, 1 home page."
+        )
 
     def test_no_correction_without_steps_to_spare(self, search):
         run = make_run(make_config(max_iterations=3))
-        made_up = {**FUNDERS[0], "org_name": "Made Up Fund", "application_url": "https://made.up/grants"}
+        made_up = {
+            **FUNDERS[0],
+            "org_name": "Made Up Fund",
+            "application_url": "https://made.up/grants",
+        }
 
         run_agent(run, FakeProvider(tool_call(), answer([made_up])))
 
@@ -190,7 +270,9 @@ class RunAgentTest(TestCase):
         run.refresh_from_db()
         self.assertEqual(run.status, AgentRun.Status.FAILED)
         self.assertEqual(run.error, "provider down")
-        self.assertEqual([m["role"] for m in run.messages], ["system", "user", "assistant", "tool"])
+        self.assertEqual(
+            [m["role"] for m in run.messages], ["system", "user", "assistant", "tool"]
+        )
 
     @override_settings(HLAGENTS_PROVIDER_SECRETS=["HLAGENTS_TEST_UNSET_KEY"])
     def test_missing_provider_key_fails_the_run(self, search):
@@ -200,7 +282,10 @@ class RunAgentTest(TestCase):
         run_agent(run)
 
         self.assertEqual(run.status, AgentRun.Status.FAILED)
-        self.assertEqual(run.error, f"HLAGENTS_TEST_UNSET_KEY isn't set, so {provider} can't be used.")
+        self.assertEqual(
+            run.error,
+            f"HLAGENTS_TEST_UNSET_KEY isn't set, so {provider} can't be used.",
+        )
 
 
 @mock.patch("hlagents.tools.web_search.search", return_value=(SEARCH_RESULTS, ""))
@@ -210,13 +295,20 @@ class CostCapTest(TestCase):
         self.limits.tool_costs = {"web_search": "0.01"}
         self.limits.save()
         # $1 per million input tokens, $2 per million output tokens
-        self.config = make_config(provider=make_provider(input_cost_per_mtok=1, output_cost_per_mtok=2))
+        self.config = make_config(
+            provider=make_provider(input_cost_per_mtok=1, output_cost_per_mtok=2)
+        )
 
     def test_cost_counts_tokens_and_tool_calls(self, search):
         self.limits.run_cost_cap = Decimal("5.00")
         self.limits.save()
         run = make_run(self.config)
-        run_agent(run, FakeProvider(tool_call(tokens=(1_000_000, 0)), answer([], tokens=(0, 500_000))))
+        run_agent(
+            run,
+            FakeProvider(
+                tool_call(tokens=(1_000_000, 0)), answer([], tokens=(0, 500_000))
+            ),
+        )
         # $1 input + $1 output + $0.01 search
         self.assertEqual(run.cost, Decimal("2.01"))
 
@@ -224,7 +316,9 @@ class CostCapTest(TestCase):
         self.limits.run_cost_cap = Decimal("0.02")
         self.limits.save()
         run = make_run(self.config)
-        provider = FakeProvider(tool_call(tokens=(0, 0)), tool_call(tokens=(0, 0)), answer([]))
+        provider = FakeProvider(
+            tool_call(tokens=(0, 0)), tool_call(tokens=(0, 0)), answer([])
+        )
 
         run_agent(run, provider)
 
@@ -252,11 +346,19 @@ class CostCapTest(TestCase):
 class SaveLeadsTest(TestCase):
     def test_dedupes_within_and_across_runs(self):
         first = make_run()
-        result = services.save_leads(first, cite(first, FUNDERS + [{"org_name": "ACME foundation"}]))
+        result = services.save_leads(
+            first, cite(first, FUNDERS + [{"org_name": "ACME foundation"}])
+        )
         self.assertEqual((result.inserted, result.skipped), (2, {"already known": 1}))
 
         second = make_run()
-        more = cite(second, [{**FUNDERS[1], "org_name": "Bolt Giving"}, {**FUNDERS[0], "org_name": "Cora Fund"}])
+        more = cite(
+            second,
+            [
+                {**FUNDERS[1], "org_name": "Bolt Giving"},
+                {**FUNDERS[0], "org_name": "Cora Fund"},
+            ],
+        )
         result = services.save_leads(second, more)
         self.assertEqual((result.inserted, result.skipped), (1, {"already known": 1}))
         self.assertEqual(Lead.objects.get(dedupe_key="cora fund").source_run, second)
@@ -266,7 +368,10 @@ class SaveLeadsTest(TestCase):
         services.save_leads(run, cite(run, FUNDERS[:1]))
         Lead.objects.update(review_status=Lead.ReviewStatus.REJECTED)
         run = make_run()
-        self.assertEqual(services.save_leads(run, cite(run, FUNDERS[:1])).skipped, {"already known": 1})
+        self.assertEqual(
+            services.save_leads(run, cite(run, FUNDERS[:1])).skipped,
+            {"already known": 1},
+        )
 
     def test_same_key_in_another_kind_is_not_a_duplicate(self):
         Lead.objects.create(kind=Lead.Kind.OUTREACH, dedupe_key="acme foundation")
@@ -278,13 +383,27 @@ class SaveLeadsTest(TestCase):
         cite(run, [{"url": "https://WWW.Acme.example.org/grants/?ref=x"}])
         candidates = [
             FUNDERS[0],
-            {**FUNDERS[0], "org_name": "Home", "application_url": "https://acme.example.org/"},
+            {
+                **FUNDERS[0],
+                "org_name": "Home",
+                "application_url": "https://acme.example.org/",
+            },
             {**FUNDERS[0], "org_name": "None", "application_url": ""},
-            {**FUNDERS[0], "org_name": "Elsewhere", "application_url": "https://acme.example.org/other"},
+            {
+                **FUNDERS[0],
+                "org_name": "Elsewhere",
+                "application_url": "https://acme.example.org/other",
+            },
         ]
         result = services.save_leads(run, candidates)
-        self.assertEqual((result.inserted, result.skipped), (1, {"home page": 2, "not in sources": 1}))
-        self.assertEqual([reason for _, reason in result.rejected], ["home page", "home page", "not in sources"])
+        self.assertEqual(
+            (result.inserted, result.skipped),
+            (1, {"home page": 2, "not in sources": 1}),
+        )
+        self.assertEqual(
+            [reason for _, reason in result.rejected],
+            ["home page", "home page", "not in sources"],
+        )
 
     def test_outreach_skips_missing_invalid_unsourced_and_shared_emails(self):
         run = make_run(make_config("outreach"))
@@ -300,14 +419,31 @@ class SaveLeadsTest(TestCase):
         result = services.save_leads(run, candidates)
         self.assertEqual(
             (result.inserted, result.skipped),
-            (1, {"incomplete": 2, "already known": 1, "not in sources": 1, "shared mailbox": 1}),
+            (
+                1,
+                {
+                    "incomplete": 2,
+                    "already known": 1,
+                    "not in sources": 1,
+                    "shared mailbox": 1,
+                },
+            ),
         )
         lead = Lead.objects.get()
-        self.assertEqual((lead.kind, lead.contact_email, lead.first_name), ("outreach", "pat@dav.org", "Pat"))
+        self.assertEqual(
+            (lead.kind, lead.contact_email, lead.first_name),
+            ("outreach", "pat@dav.org", "Pat"),
+        )
 
     def test_long_values_are_truncated(self):
         run = make_run()
-        services.save_leads(run, cite(run, [{**FUNDERS[0], "org_name": "x" * 300, "funding_amount": "9" * 200}]))
+        services.save_leads(
+            run,
+            cite(
+                run,
+                [{**FUNDERS[0], "org_name": "x" * 300, "funding_amount": "9" * 200}],
+            ),
+        )
         lead = Lead.objects.get()
         self.assertEqual((len(lead.org_name), len(lead.funding_amount)), (255, 100))
 
@@ -320,26 +456,59 @@ class CreateRunTest(TestCase):
         config.save()
 
         run.refresh_from_db()
-        self.assertEqual((run.provider, run.model, run.status), (config.provider, "test-model", AgentRun.Status.QUEUED))
+        self.assertEqual(
+            (run.provider, run.model, run.status),
+            (config.provider, "test-model", AgentRun.Status.QUEUED),
+        )
         self.assertEqual(run.messages[0]["role"], "system")
-        self.assertRegex(run.messages[0]["content"], r"^You find things.\n\nToday is \w+ \d+, \d{4}\.$")
-        self.assertEqual(run.messages[1:], [{"role": "user", "content": "Only foundations in Texas."}])
+        self.assertRegex(
+            run.messages[0]["content"],
+            r"^You find things.\n\nToday is \w+ \d+, \d{4}\.$",
+        )
+        self.assertEqual(
+            run.messages[1:],
+            [{"role": "user", "content": "Only foundations in Texas."}],
+        )
 
     def test_tells_the_agent_which_leads_are_known(self):
-        Lead.objects.create(kind=Lead.Kind.FUNDING, org_name="Acme Foundation", dedupe_key="acme foundation")
-        Lead.objects.create(kind=Lead.Kind.FUNDING, org_name="Bolt Giving", dedupe_key="bolt giving",
-                            review_status=Lead.ReviewStatus.REJECTED)
-        Lead.objects.create(kind=Lead.Kind.OUTREACH, org_name="DAV", contact_email="pat@dav.org", dedupe_key="pat@dav.org")
+        Lead.objects.create(
+            kind=Lead.Kind.FUNDING,
+            org_name="Acme Foundation",
+            dedupe_key="acme foundation",
+        )
+        Lead.objects.create(
+            kind=Lead.Kind.FUNDING,
+            org_name="Bolt Giving",
+            dedupe_key="bolt giving",
+            review_status=Lead.ReviewStatus.REJECTED,
+        )
+        Lead.objects.create(
+            kind=Lead.Kind.OUTREACH,
+            org_name="DAV",
+            contact_email="pat@dav.org",
+            dedupe_key="pat@dav.org",
+        )
 
         note = make_run().messages[2]
 
         self.assertEqual(note["note"], "Already known")
-        self.assertEqual(note["content"], "We already know these funders. Don't return them again:\n- Bolt Giving\n- Acme Foundation")
+        self.assertEqual(
+            note["content"],
+            "We already know these funders. Don't return them again:\n- Bolt Giving\n- Acme Foundation",
+        )
 
     def test_outreach_known_leads_list_emails(self):
-        Lead.objects.create(kind=Lead.Kind.OUTREACH, contact_email="x@vso.org", dedupe_key="x@vso.org")
-        Lead.objects.create(kind=Lead.Kind.OUTREACH, first_name="Pat", last_name="Rivera", org_name="DAV",
-                            contact_email="pat@dav.org", dedupe_key="pat@dav.org")
+        Lead.objects.create(
+            kind=Lead.Kind.OUTREACH, contact_email="x@vso.org", dedupe_key="x@vso.org"
+        )
+        Lead.objects.create(
+            kind=Lead.Kind.OUTREACH,
+            first_name="Pat",
+            last_name="Rivera",
+            org_name="DAV",
+            contact_email="pat@dav.org",
+            dedupe_key="pat@dav.org",
+        )
         self.assertEqual(
             services.known_leads_hint(Lead.Kind.OUTREACH),
             "We already know these people. Don't return them again:\n- pat@dav.org (Pat Rivera, DAV)\n- x@vso.org",

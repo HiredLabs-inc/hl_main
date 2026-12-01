@@ -1,5 +1,6 @@
 """Legacy accounts from the old signup flow, which created a User as soon as an
 email was entered (signup redesign Step 7). Used by purge_legacy_unverified_users."""
+
 from allauth.account.adapter import get_adapter
 from django.contrib.auth.hashers import UNUSABLE_PASSWORD_PREFIX
 from django.contrib.auth.models import User
@@ -35,7 +36,11 @@ def invite_and_delete(user):
         return
     PendingSignup.objects.filter(email=email).delete()
     pending = PendingSignup.objects.create(email=email)
-    context = {"email": email, "signup_url": signup_link(pending), "current_site": get_current_site(None)}
+    context = {
+        "email": email,
+        "signup_url": signup_link(pending),
+        "current_site": get_current_site(None),
+    }
     try:
         get_adapter().send_mail("account/email/signup_invite", email, context)
     except Exception:

@@ -22,10 +22,9 @@ class VeteranProfileAdmin(ServiceDocHiddenMixin, admin.ModelAdmin):
         "user",
         "service_branch",
     )
-    list_filter = (
-        "service_branch",
-    )
+    list_filter = ("service_branch",)
     search_fields = USER_SEARCH_FIELDS
+
 
 class ProfileAdmin(ServiceDocHiddenMixin, admin.ModelAdmin):
     list_display = (
@@ -35,30 +34,28 @@ class ProfileAdmin(ServiceDocHiddenMixin, admin.ModelAdmin):
         "is_veteran",
         "is_onboarded",
         "veteran_verified",
-        "bootcamp",
-        "dnc"
-        )
+        "is_formerly_incarcerated",
+        "wants_boot_camp",
+        "dnc",
+    )
     list_filter = (
         "state",
         "city",
         "is_veteran",
         "veteran_verified",
         "is_onboarded",
-        "bootcamp",
-        "dnc"
-        )
+        "is_formerly_incarcerated",
+        "wants_boot_camp",
+        "dnc",
+    )
     search_fields = USER_SEARCH_FIELDS + ("city", "state")
 
+
 class ServicePackageAdmin(admin.ModelAdmin):
-    list_display = (
-        "name",
-    )
-    list_filter = (
-        "name",
-    )
-    search_fields = (
-        "name",
-    )
+    list_display = ("name",)
+    list_filter = ("name",)
+    search_fields = ("name",)
+
 
 class CommentAdmin(admin.ModelAdmin):
     list_display = (
@@ -74,9 +71,11 @@ class CommentAdmin(admin.ModelAdmin):
         "email",
     )
 
+
 class BootCampSessionAdmin(admin.ModelAdmin):
     list_display = ("start_date", "created_at")
     ordering = ("-start_date",)
+
 
 admin.site.register(BootCampSession, BootCampSessionAdmin)
 admin.site.register(Comment, CommentAdmin)

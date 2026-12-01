@@ -17,7 +17,12 @@ class ContactCommentTest(TestCase):
         self.addCleanup(patcher.stop)
 
     def post_comment(self, **overrides):
-        data = {"name": "Pat Doe", "email": "pat@example.com", "comment": "Hello there", **overrides}
+        data = {
+            "name": "Pat Doe",
+            "email": "pat@example.com",
+            "comment": "Hello there",
+            **overrides,
+        }
         return self.client.post(reverse("contact"), data)
 
     def test_comment_is_saved_and_emailed(self):
@@ -31,16 +36,24 @@ class ContactCommentTest(TestCase):
         self.assertEqual(message.reply_to, ["pat@example.com"])
         self.assertEqual(message.subject, "New comment from Pat Doe")
         self.assertIn("Hello there", message.body)
-        self.assertIn(reverse("admin:userprofile_comment_change", args=[comment.pk]), message.body)
+        self.assertIn(
+            reverse("admin:userprofile_comment_change", args=[comment.pk]), message.body
+        )
 
     def test_newline_in_name_does_not_break_subject(self):
         response = self.post_comment(name="Pat\nBcc: x@example.com")
         self.assertRedirects(response, reverse("thanks"))
-        self.assertEqual(mail.outbox[0].subject, "New comment from Pat Bcc: x@example.com")
+        self.assertEqual(
+            mail.outbox[0].subject, "New comment from Pat Bcc: x@example.com"
+        )
 
     def test_failed_send_still_saves_comment(self):
-        with mock.patch("django.core.mail.EmailMessage.send", side_effect=smtplib.SMTPException), \
-                self.assertLogs("userprofile.views", level="ERROR"):
+        with (
+            mock.patch(
+                "django.core.mail.EmailMessage.send", side_effect=smtplib.SMTPException
+            ),
+            self.assertLogs("userprofile.views", level="ERROR"),
+        ):
             response = self.post_comment()
         self.assertRedirects(response, reverse("thanks"))
         self.assertEqual(Comment.objects.count(), 1)

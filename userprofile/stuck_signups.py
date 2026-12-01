@@ -1,4 +1,5 @@
 """Staff page listing people stuck in signup, with resend/remind/delete actions."""
+
 import smtplib
 
 from django.contrib import messages
@@ -18,8 +19,12 @@ MAX_ROWS = 200
 @staff_required
 def stuck_signups_view(request):
     context = {
-        "pending": PendingSignup.objects.filter(completed_at__isnull=True).order_by("-created_at")[:MAX_ROWS],
-        "users": reminders.unfinished_users().select_related("onboardingreminder").order_by("-date_joined")[:MAX_ROWS],
+        "pending": PendingSignup.objects.filter(completed_at__isnull=True).order_by(
+            "-created_at"
+        )[:MAX_ROWS],
+        "users": reminders.unfinished_users()
+        .select_related("onboardingreminder")
+        .order_by("-date_joined")[:MAX_ROWS],
         "max_rows": MAX_ROWS,
     }
     return render(request, "userprofile/stuck_signups.html", context)
@@ -33,7 +38,11 @@ def stuck_signup_action_view(request, kind, pk, action):
         email = pending.email
         if action == "resend":
             error = send_signup_email(request, email)
-            messages.add_message(request, messages.ERROR if error else messages.SUCCESS, error or f"Sent a new signup link to {email}.")
+            messages.add_message(
+                request,
+                messages.ERROR if error else messages.SUCCESS,
+                error or f"Sent a new signup link to {email}.",
+            )
         elif action == "delete":
             pending.delete()
             messages.success(request, f"Deleted the pending signup for {email}.")

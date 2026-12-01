@@ -1,9 +1,10 @@
 """Seed the Ollama Cloud provider, the funding and outreach agents from the
-prototype (examples/utils), and the cost caps (docs/hlagents.md §3.2, §3.8).
+prototype (examples/utils), and the cost caps (docs/designs/completed/hlagents.md §3.2, §3.8).
 
 Prompts are copied from examples/utils/system_prompts and edited in the agents UI
 from here on.
 """
+
 from django.db import migrations
 
 # The prototype ran gemma4:31b-cloud through a local Ollama. Calling
@@ -84,14 +85,18 @@ AGENTS = [
         "agent_type": "funding",
         "system_prompt": FUNDING_PROMPT,
         "default_request": "Find up to 10 funding opportunities for a non-profit.",
-        "tool_descriptions": {"web_search": "Search the web for information about funding opportunities."},
+        "tool_descriptions": {
+            "web_search": "Search the web for information about funding opportunities."
+        },
     },
     {
         "name": "Outreach partners",
         "agent_type": "outreach",
         "system_prompt": OUTREACH_PROMPT,
         "default_request": "Find 10 veteran-serving organizations for outreach partnerships.",
-        "tool_descriptions": {"web_search": "Search the web for information about veteran-serving organizations."},
+        "tool_descriptions": {
+            "web_search": "Search the web for information about veteran-serving organizations."
+        },
     },
 ]
 
@@ -103,20 +108,35 @@ def seed(apps, schema_editor=None):
 
     provider, _ = ProviderConfig.objects.get_or_create(
         name="Ollama Cloud",
-        defaults={"kind": "ollama", "base_url": "https://ollama.com", "secret_env": "OLLAMA_API_KEY"},
+        defaults={
+            "kind": "ollama",
+            "base_url": "https://ollama.com",
+            "secret_env": "OLLAMA_API_KEY",
+        },
     )
     for agent in AGENTS:
         AgentConfig.objects.get_or_create(
             name=agent["name"],
-            defaults={**agent, "provider": provider, "model": DEFAULT_MODEL, "tools": ["web_search"]},
+            defaults={
+                **agent,
+                "provider": provider,
+                "model": DEFAULT_MODEL,
+                "tools": ["web_search"],
+            },
         )
     # Tavily basic search is about $0.008 a call
-    AgentLimits.objects.get_or_create(pk=1, defaults={"tool_costs": {"web_search": "0.008"}})
+    AgentLimits.objects.get_or_create(
+        pk=1, defaults={"tool_costs": {"web_search": "0.008"}}
+    )
 
 
 def unseed(apps, schema_editor=None):
-    apps.get_model("hlagents", "AgentConfig").objects.filter(name__in=[a["name"] for a in AGENTS]).delete()
-    apps.get_model("hlagents", "ProviderConfig").objects.filter(name="Ollama Cloud").delete()
+    apps.get_model("hlagents", "AgentConfig").objects.filter(
+        name__in=[a["name"] for a in AGENTS]
+    ).delete()
+    apps.get_model("hlagents", "ProviderConfig").objects.filter(
+        name="Ollama Cloud"
+    ).delete()
     apps.get_model("hlagents", "AgentLimits").objects.filter(pk=1).delete()
 
 

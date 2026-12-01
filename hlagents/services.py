@@ -1,5 +1,6 @@
 """The only code that changes runs and leads. Every change to a lead is recorded
-on its pipeline Activity timeline (docs/hlagents.md §3.10)."""
+on its pipeline Activity timeline (docs/designs/completed/hlagents.md §3.10)."""
+
 import csv
 import io
 import re
@@ -16,19 +17,38 @@ from django.utils import timezone
 from background_tasks.queue import queue_task
 from hlagents.agents import CORRECTABLE, DUPLICATE, INCOMPLETE, agent_for_lead_kind
 from hlagents.conversation import note, tool_text
-from hlagents.models import AgentConfig, AgentLimits, AgentRun, Lead, ProviderConfig, spent_today
+from hlagents.models import (
+    AgentConfig,
+    AgentLimits,
+    AgentRun,
+    Lead,
+    ProviderConfig,
+    spent_today,
+)
 from pipeline import services as pipeline
 from pipeline.models import Activity, Enrollment, Flow, Step
 
-# The pipeline flow each kind of lead joins when approved (docs/hlagents.md §3.6)
+# The pipeline flow each kind of lead joins when approved (docs/designs/completed/hlagents.md §3.6)
 FLOW_SLUGS = {Lead.Kind.FUNDING: "funding", Lead.Kind.OUTREACH: "outreach"}
 # Where community partners go in the Outreach flow
 PARTNER_STEP = "Partner"
 
 # Fields staff can edit, per lead kind
 EDITABLE_FIELDS = {
-    Lead.Kind.FUNDING: ["org_name", "funding_amount", "application_deadline", "url", "justification"],
-    Lead.Kind.OUTREACH: ["first_name", "last_name", "org_name", "contact_email", "justification"],
+    Lead.Kind.FUNDING: [
+        "org_name",
+        "funding_amount",
+        "application_deadline",
+        "url",
+        "justification",
+    ],
+    Lead.Kind.OUTREACH: [
+        "first_name",
+        "last_name",
+        "org_name",
+        "contact_email",
+        "justification",
+    ],
 }
 FIELD_LABELS = {
     "org_name": "Organization",
@@ -41,12 +61,19 @@ FIELD_LABELS = {
 
 
 def field_label(field):
-    return FIELD_LABELS.get(field) or Lead._meta.get_field(field).verbose_name.capitalize()
+    return (
+        FIELD_LABELS.get(field) or Lead._meta.get_field(field).verbose_name.capitalize()
+    )
 
 
 def _record(lead, actor, kind, text="", from_value="", to_value=""):
     return Activity.objects.create(
-        lead=lead, kind=kind, text=text, from_value=from_value[:200], to_value=to_value[:200], actor=actor
+        lead=lead,
+        kind=kind,
+        text=text,
+        from_value=from_value[:200],
+        to_value=to_value[:200],
+        actor=actor,
     )
 
 
@@ -68,11 +95,16 @@ def known_leads_hint(kind) -> str:
             lines.append(f"- {lead.contact_email}" + (f" ({about})" if about else ""))
         what = "people"
     else:
-        lines = [f"- {name}" for name in dict.fromkeys(lead.org_name for lead in leads if lead.org_name)]
+        lines = [
+            f"- {name}"
+            for name in dict.fromkeys(lead.org_name for lead in leads if lead.org_name)
+        ]
         what = "funders"
     if not lines:
         return ""
-    return f"We already know these {what}. Don't return them again:\n" + "\n".join(lines)
+    return f"We already know these {what}. Don't return them again:\n" + "\n".join(
+        lines
+    )
 
 
 def _with_known_leads(messages, kind):
@@ -81,7 +113,9 @@ def _with_known_leads(messages, kind):
     return messages
 
 
-def create_run(config: AgentConfig, started_by, request: str = "", provider=None, model=None) -> AgentRun:
+def create_run(
+    config: AgentConfig, started_by, request: str = "", provider=None, model=None
+) -> AgentRun:
     """A queued run of the config, starting from its prompt and default request,
     with today's date and the leads we already have. It runs on the config's
     provider and model unless others are given."""
@@ -93,7 +127,10 @@ def create_run(config: AgentConfig, started_by, request: str = "", provider=None
         started_by=started_by,
         messages=_with_known_leads(
             [
-                {"role": "system", "content": f"{config.system_prompt}\n\nToday is {today}."},
+                {
+                    "role": "system",
+                    "content": f"{config.system_prompt}\n\nToday is {today}.",
+                },
                 {"role": "user", "content": request or config.default_request},
             ],
             config.agent().lead_kind,
@@ -121,13 +158,19 @@ def run_choices(config: AgentConfig) -> list[tuple[ProviderConfig, str]]:
     """The (provider, model) pairs a run of the config can use: its own first,
     then the models staff listed on each provider. Providers that can't be used
     right now are left out."""
-    providers = [config.provider] + [p for p in ProviderConfig.objects.filter(active=True) if p.pk != config.provider_id]
+    providers = [config.provider] + [
+        p
+        for p in ProviderConfig.objects.filter(active=True)
+        if p.pk != config.provider_id
+    ]
     choices = []
     for provider in providers:
         if provider_problem(provider):
             continue
         models = [config.model] if provider == config.provider else []
-        choices += [(provider, model) for model in dict.fromkeys(models + provider.models)]
+        choices += [
+            (provider, model) for model in dict.fromkeys(models + provider.models)
+        ]
     return choices
 
 
@@ -137,7 +180,10 @@ def start_problem(config: AgentConfig, choices=None) -> str:
     if problem := cap_problem():
         return problem
     if not (run_choices(config) if choices is None else choices):
-        return provider_problem(config.provider) or "No provider can run this agent right now."
+        return (
+            provider_problem(config.provider)
+            or "No provider can run this agent right now."
+        )
     return ""
 
 
@@ -153,7 +199,9 @@ def _queue(run):
     run.save(update_fields=["task", "updated_at"])
 
 
-def start_run(config: AgentConfig, started_by, request: str = "", provider=None, model=None) -> AgentRun:
+def start_run(
+    config: AgentConfig, started_by, request: str = "", provider=None, model=None
+) -> AgentRun:
     """Create a run and queue it for the worker, on the config's provider and
     model or one of its other run_choices. Raises ValidationError if it can't
     start (start_problem), or the choice isn't one of them."""
@@ -171,13 +219,17 @@ def start_run(config: AgentConfig, started_by, request: str = "", provider=None,
 
 def follow_up(run: AgentRun, text: str) -> AgentRun:
     """Add a message to a finished run and queue it again. New candidates are
-    added to the same run (docs/hlagents.md §3.3). Raises ValidationError if
+    added to the same run (docs/designs/completed/hlagents.md §3.3). Raises ValidationError if
     the run can't continue (follow_up_problem)."""
     text = (text or "").strip()
     if not text:
         raise ValidationError("The message can't be empty.")
     with transaction.atomic():
-        run = AgentRun.objects.select_for_update().select_related("provider").get(pk=run.pk)
+        run = (
+            AgentRun.objects.select_for_update()
+            .select_related("provider")
+            .get(pk=run.pk)
+        )
         if problem := follow_up_problem(run):
             raise ValidationError(problem)
         run.messages.append({"role": "user", "content": text})
@@ -192,7 +244,7 @@ def follow_up(run: AgentRun, text: str) -> AgentRun:
 
 def stop_run(run: AgentRun) -> AgentRun:
     """Stop a queued run now. A running one is asked to stop, and does before its
-    next step or tool call (docs/gcp-agents.md §3.7)."""
+    next step or tool call (docs/designs/in-progress/gcp-agents.md §3.7)."""
     with transaction.atomic():
         run = AgentRun.objects.select_for_update().get(pk=run.pk)
         if run.status == AgentRun.Status.QUEUED:
@@ -212,8 +264,13 @@ def fail_stale_runs() -> int:
     The loop saves after every step, so a live run is never this old."""
     now = timezone.now()
     cutoff = now - timedelta(seconds=settings.HLAGENTS_STALE_RUN_AFTER)
-    return AgentRun.objects.filter(status=AgentRun.Status.RUNNING, updated_at__lt=cutoff).update(
-        status=AgentRun.Status.FAILED, error=WORKER_DIED, stop_requested=False, updated_at=now
+    return AgentRun.objects.filter(
+        status=AgentRun.Status.RUNNING, updated_at__lt=cutoff
+    ).update(
+        status=AgentRun.Status.FAILED,
+        error=WORKER_DIED,
+        stop_requested=False,
+        updated_at=now,
     )
 
 
@@ -238,7 +295,13 @@ class SaveResult:
     def summary(self) -> str:
         text = f"Inserted {self.inserted}."
         if self.skipped:
-            text += " Skipped: " + ", ".join(f"{count} {reason}" for reason, count in self.skipped.most_common()) + "."
+            text += (
+                " Skipped: "
+                + ", ".join(
+                    f"{count} {reason}" for reason, count in self.skipped.most_common()
+                )
+                + "."
+            )
         return text
 
 
@@ -258,11 +321,21 @@ def save_leads(run: AgentRun, candidates) -> SaveResult:
         else:
             reason = agent.validate(candidate, sources)
         if not reason:
-            values = {field: _fit(field, value) for field, value in agent.to_lead(candidate).items()}
+            values = {
+                field: _fit(field, value)
+                for field, value in agent.to_lead(candidate).items()
+            }
             try:
                 with transaction.atomic():
-                    lead = Lead.objects.create(kind=agent.lead_kind, dedupe_key=key, source_run=run, **values)
-                    _record(lead, run.started_by, Activity.Kind.LEAD_FOUND, text=f"{run.config.name}, run {run.pk}")
+                    lead = Lead.objects.create(
+                        kind=agent.lead_kind, dedupe_key=key, source_run=run, **values
+                    )
+                    _record(
+                        lead,
+                        run.started_by,
+                        Activity.Kind.LEAD_FOUND,
+                        text=f"{run.config.name}, run {run.pk}",
+                    )
             except IntegrityError:
                 # Another run saved it first
                 reason = DUPLICATE
@@ -276,14 +349,20 @@ def save_leads(run: AgentRun, candidates) -> SaveResult:
 
 
 def open_enrollment(lead: Lead):
-    return Enrollment.objects.filter(lead=lead, ended_at__isnull=True).select_related("flow", "current_step").first()
+    return (
+        Enrollment.objects.filter(lead=lead, ended_at__isnull=True)
+        .select_related("flow", "current_step")
+        .first()
+    )
 
 
 def attach_stages(leads) -> list:
     """Set lead.enrollment (open, or None) and lead.stage_steps (its flow's
     steps, in board order) on each lead, in two queries plus one per flow"""
     leads = list(leads)
-    enrollments = Enrollment.objects.filter(lead__in=leads, ended_at__isnull=True).select_related("flow", "current_step")
+    enrollments = Enrollment.objects.filter(
+        lead__in=leads, ended_at__isnull=True
+    ).select_related("flow", "current_step")
     by_lead = {e.lead_id: e for e in enrollments}
     steps = {}
     for lead in leads:
@@ -292,7 +371,9 @@ def attach_stages(leads) -> list:
         if lead.enrollment:
             flow_id = lead.enrollment.flow_id
             if flow_id not in steps:
-                steps[flow_id] = list(Step.objects.filter(phase__flow_id=flow_id).select_related("phase"))
+                steps[flow_id] = list(
+                    Step.objects.filter(phase__flow_id=flow_id).select_related("phase")
+                )
             lead.stage_steps = steps[flow_id]
     return leads
 
@@ -300,7 +381,9 @@ def attach_stages(leads) -> list:
 def stage_choices():
     """Step titles of the lead flows, grouped by flow, for filtering leads by stage"""
     choices = {}
-    steps = Step.objects.filter(phase__flow__slug__in=FLOW_SLUGS.values()).select_related("phase__flow")
+    steps = Step.objects.filter(
+        phase__flow__slug__in=FLOW_SLUGS.values()
+    ).select_related("phase__flow")
     for step in steps:
         choices.setdefault(step.phase.flow.name, []).append((step.title, step.title))
     return list(choices.items())
@@ -323,7 +406,11 @@ def _place(lead: Lead, actor, step_title=None) -> bool:
     flow = Flow.objects.filter(slug=FLOW_SLUGS[lead.kind], active=True).first()
     if flow is None:
         return False
-    step = Step.objects.filter(phase__flow=flow, title=step_title).first() if step_title else None
+    step = (
+        Step.objects.filter(phase__flow=flow, title=step_title).first()
+        if step_title
+        else None
+    )
     enrollment = open_enrollment(lead)
     if enrollment is None:
         pipeline.enroll(None, flow, actor, step=step, lead=lead)
@@ -345,11 +432,19 @@ def review(lead: Lead, status, actor) -> Lead:
     old = lead.get_review_status_display()
     lead.review_status = status
     lead.save(update_fields=["review_status", "updated_at"])
-    _record(lead, actor, Activity.Kind.REVIEW, from_value=old, to_value=lead.get_review_status_display())
+    _record(
+        lead,
+        actor,
+        Activity.Kind.REVIEW,
+        from_value=old,
+        to_value=lead.get_review_status_display(),
+    )
     if status == Lead.ReviewStatus.APPROVED:
         _place(lead, actor, PARTNER_STEP if lead.source == Lead.Source.IMPORT else None)
     elif status == Lead.ReviewStatus.REJECTED and (enrollment := open_enrollment(lead)):
-        pipeline.set_status(enrollment, Enrollment.Status.WITHDRAWN, actor, reason="Lead rejected")
+        pipeline.set_status(
+            enrollment, Enrollment.Status.WITHDRAWN, actor, reason="Lead rejected"
+        )
     return lead
 
 
@@ -362,13 +457,17 @@ def update_lead(lead: Lead, values: dict, actor) -> Lead:
         new = (values.get(field) or "").strip()
         old = getattr(lead, field)
         if new != old:
-            changes.append(f"{field_label(field)}: {old or '(blank)'} → {new or '(blank)'}")
+            changes.append(
+                f"{field_label(field)}: {old or '(blank)'} → {new or '(blank)'}"
+            )
             setattr(lead, field, new)
     if not changes:
         return lead
 
     key_field = "contact_email" if lead.kind == Lead.Kind.OUTREACH else "org_name"
-    key = agent_for_lead_kind(lead.kind).dedupe_key({key_field: getattr(lead, key_field)})
+    key = agent_for_lead_kind(lead.kind).dedupe_key(
+        {key_field: getattr(lead, key_field)}
+    )
     if not key:
         raise ValidationError({key_field: "This is needed to tell leads apart."})
     if Lead.objects.filter(kind=lead.kind, dedupe_key=key).exclude(pk=lead.pk).exists():
@@ -389,7 +488,12 @@ def set_opted_out(lead: Lead, opted_out: bool, actor) -> Lead:
         return lead
     lead.opted_out_at = timezone.now() if opted_out else None
     lead.save(update_fields=["opted_out_at", "updated_at"])
-    _record(lead, actor, Activity.Kind.OPT_OUT, to_value="Opted out" if opted_out else "Opt-out removed")
+    _record(
+        lead,
+        actor,
+        Activity.Kind.OPT_OUT,
+        to_value="Opted out" if opted_out else "Opt-out removed",
+    )
     return lead
 
 
@@ -409,7 +513,7 @@ def _bounces(status):
 
 def read_partners_csv(file) -> dict[str, int]:
     """{email: bounces} from a community partners CSV (EMAIL and Status
-    columns, docs/hlagents.md §3.9). Raises ValidationError listing every bad
+    columns, docs/designs/completed/hlagents.md §3.9). Raises ValidationError listing every bad
     row, so nothing is imported from a file with problems."""
     try:
         text = file.read().decode("utf-8-sig")
@@ -430,7 +534,9 @@ def read_partners_csv(file) -> dict[str, int]:
         email = agent.dedupe_key({"contact_email": raw_email})
         bounces = _bounces(status)
         if not email:
-            errors.append(f"Row {line}: {raw_email or '(blank)'} isn't an email address.")
+            errors.append(
+                f"Row {line}: {raw_email or '(blank)'} isn't an email address."
+            )
         elif bounces is None:
             errors.append(f"Row {line}: unknown Status {status.strip()!r}.")
         else:
@@ -446,7 +552,12 @@ def import_partners(partners: dict[str, int], actor) -> dict[str, int]:
     Outreach flow's Partner step. Returns counts of created, updated and
     unchanged leads."""
     counts = {"created": 0, "updated": 0, "unchanged": 0}
-    existing = {lead.dedupe_key: lead for lead in Lead.objects.filter(kind=Lead.Kind.OUTREACH, dedupe_key__in=partners)}
+    existing = {
+        lead.dedupe_key: lead
+        for lead in Lead.objects.filter(
+            kind=Lead.Kind.OUTREACH, dedupe_key__in=partners
+        )
+    }
     for email, bounces in partners.items():
         lead = existing.get(email)
         if lead is None:
@@ -458,14 +569,21 @@ def import_partners(partners: dict[str, int], actor) -> dict[str, int]:
                 review_status=Lead.ReviewStatus.APPROVED,
                 bounces=bounces,
             )
-            _record(lead, actor, Activity.Kind.LEAD_IMPORTED, text="Community partners CSV")
+            _record(
+                lead, actor, Activity.Kind.LEAD_IMPORTED, text="Community partners CSV"
+            )
             _place(lead, actor, PARTNER_STEP)
             counts["created"] += 1
             continue
 
         changed = False
         if lead.bounces != bounces:
-            _record(lead, actor, Activity.Kind.LEAD_EDITED, text=f"Bounces: {lead.bounces} → {bounces} (partners CSV)")
+            _record(
+                lead,
+                actor,
+                Activity.Kind.LEAD_EDITED,
+                text=f"Bounces: {lead.bounces} → {bounces} (partners CSV)",
+            )
             lead.bounces = bounces
             lead.save(update_fields=["bounces", "updated_at"])
             changed = True

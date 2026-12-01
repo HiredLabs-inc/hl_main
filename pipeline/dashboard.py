@@ -1,5 +1,6 @@
 """Queries behind the staff dashboard at /staff/: which enrollments a tab and
 its filters show, and the counts in the header strip."""
+
 from collections import defaultdict
 from urllib.parse import urlsplit
 from dataclasses import dataclass, field
@@ -41,10 +42,18 @@ class DashboardFilters(forms.Form):
 
     tab = forms.CharField(required=False, widget=forms.HiddenInput)
     view = forms.CharField(required=False, widget=forms.HiddenInput)
-    q = forms.CharField(required=False, label="Search", widget=forms.TextInput(attrs={"placeholder": "Name or email"}))
+    q = forms.CharField(
+        required=False,
+        label="Search",
+        widget=forms.TextInput(attrs={"placeholder": "Name or email"}),
+    )
     assignee = forms.ChoiceField(required=False, choices=ASSIGNEE_CHOICES)
-    phase = forms.ModelChoiceField(required=False, queryset=Phase.objects.none(), empty_label="Any phase")
-    step = forms.ModelChoiceField(required=False, queryset=Step.objects.none(), empty_label="Any step")
+    phase = forms.ModelChoiceField(
+        required=False, queryset=Phase.objects.none(), empty_label="Any phase"
+    )
+    step = forms.ModelChoiceField(
+        required=False, queryset=Step.objects.none(), empty_label="Any step"
+    )
     status = forms.ChoiceField(required=False, choices=STATUS_CHOICES)
     days = forms.IntegerField(required=False, min_value=1, label="Days in step over")
     # Boot Camp tab only: "waitlist" or a session pk
@@ -59,14 +68,20 @@ class DashboardFilters(forms.Form):
             del self.fields["phase"]
             self.fields["step"].queryset = Step.objects.select_related("phase__flow")
         if flow is not None and flow.slug == bootcamp.FLOW_SLUG:
-            self.fields["session"].choices = [("", "Any session"), ("waitlist", bootcamp.WAITLIST)] + [
-                (str(session.pk), session.label) for session in bootcamp.BootCampSession.objects.all()
+            self.fields["session"].choices = [
+                ("", "Any session"),
+                ("waitlist", bootcamp.WAITLIST),
+            ] + [
+                (str(session.pk), session.label)
+                for session in bootcamp.BootCampSession.objects.all()
             ]
         else:
             del self.fields["session"]
         for field in self.visible_fields():
             field.field.widget.attrs["class"] = "staff-field"
-        self.fields["q"].widget.attrs.update({"class": "staff-field w-56", "type": "search"})
+        self.fields["q"].widget.attrs.update(
+            {"class": "staff-field w-56", "type": "search"}
+        )
         self.fields["days"].widget.attrs["class"] = "staff-field w-24"
 
 
@@ -76,7 +91,9 @@ def tabs(user=None):
     only the tabs they may see: everything for staff, the lead flows for
     volunteers with work_lead_flows."""
     active = Flow.objects.filter(active=True)
-    leads = [(flow.slug, flow.name) for flow in active.filter(subject=Flow.Subject.LEAD)]
+    leads = [
+        (flow.slug, flow.name) for flow in active.filter(subject=Flow.Subject.LEAD)
+    ]
     if user is not None and not user.is_staff:
         return leads if can_work_lead_flows(user) else []
     people = [(flow.slug, flow.name) for flow in active.for_people()]
@@ -103,7 +120,9 @@ def _last_activity(field):
 
     def latest(subject):
         return Subquery(
-            Activity.objects.filter(**{subject: OuterRef(subject)}).order_by("-created_at").values(field)[:1]
+            Activity.objects.filter(**{subject: OuterRef(subject)})
+            .order_by("-created_at")
+            .values(field)[:1]
         )
 
     return Coalesce(latest("person"), latest("lead"))
@@ -112,7 +131,9 @@ def _last_activity(field):
 def row_queryset():
     """Enrollments with what a dashboard row shows (assignee groups for the Volunteer badge)"""
     return (
-        Enrollment.objects.select_related("person__profile", "lead", "flow", "current_step__phase", "assignee")
+        Enrollment.objects.select_related(
+            "person__profile", "lead", "flow", "current_step__phase", "assignee"
+        )
         .prefetch_related("assignee__groups")
         .annotate(last_activity=_last_activity("created_at"))
     )
@@ -128,14 +149,22 @@ def decorate(rows, user):
     past_sessions."""
     rows = list(rows)
     steps_by_flow = defaultdict(list)
-    for step in Step.objects.filter(phase__flow__in={row.flow_id for row in rows}).select_related("phase"):
+    for step in Step.objects.filter(
+        phase__flow__in={row.flow_id for row in rows}
+    ).select_related("phase"):
         steps_by_flow[step.phase.flow_id].append(step)
     open_flows = defaultdict(dict)
-    for person_id, flow_id, flow_name in open_enrollments().filter(
-        person__in={row.person_id for row in rows}
-    ).values_list("person_id", "flow_id", "flow__name"):
+    for person_id, flow_id, flow_name in (
+        open_enrollments()
+        .filter(person__in={row.person_id for row in rows})
+        .values_list("person_id", "flow_id", "flow__name")
+    ):
         open_flows[person_id][flow_id] = flow_name
-    joinable = [flow for flow in Flow.objects.filter(active=True).for_people() if flow.slug != INTAKE]
+    joinable = [
+        flow
+        for flow in Flow.objects.filter(active=True).for_people()
+        if flow.slug != INTAKE
+    ]
     bootcamp.add_sessions(rows)
     for row in rows:
         row.step_choices = steps_by_flow[row.flow_id]
@@ -144,8 +173,14 @@ def decorate(rows, user):
         if row.person_id is None:
             row.enroll_choices = row.also_in = []
             continue
-        row.enroll_choices = [flow for flow in joinable if flow.pk not in open_flows[row.person_id]]
-        row.also_in = [name for flow_id, name in open_flows[row.person_id].items() if flow_id != row.flow_id]
+        row.enroll_choices = [
+            flow for flow in joinable if flow.pk not in open_flows[row.person_id]
+        ]
+        row.also_in = [
+            name
+            for flow_id, name in open_flows[row.person_id].items()
+            if flow_id != row.flow_id
+        ]
     return rows
 
 
@@ -197,7 +232,9 @@ def filtered(qs, user, tab, filters):
     elif data.get("session"):
         qs = qs.filter(bootcamp_seat__session_id=data["session"])
     if data.get("days"):
-        qs = qs.filter(step_entered_at__lt=timezone.now() - timedelta(days=data["days"]))
+        qs = qs.filter(
+            step_entered_at__lt=timezone.now() - timedelta(days=data["days"])
+        )
     if data.get("q"):
         for word in data["q"].split():
             qs = qs.filter(
@@ -210,8 +247,13 @@ def filtered(qs, user, tab, filters):
                 | Q(lead__contact_email__icontains=word)
             )
     return qs.order_by(
-        "flow__order", "current_step__phase__order", "current_step__phase_id",
-        "current_step__order", "current_step_id", "step_entered_at", "pk",
+        "flow__order",
+        "current_step__phase__order",
+        "current_step__phase_id",
+        "current_step__order",
+        "current_step_id",
+        "step_entered_at",
+        "pk",
     )
 
 
@@ -250,7 +292,11 @@ class Column:
 
     @property
     def count_title(self):
-        return f"{self.count} of {self.open} match the filters" if self.count != self.open else ""
+        return (
+            f"{self.count} of {self.open} match the filters"
+            if self.count != self.open
+            else ""
+        )
 
     @property
     def compact(self):
@@ -275,12 +321,18 @@ def card_queryset():
     """Open enrollments with what a board card shows: row_queryset, plus the
     last activity's kind and the enrollment's latest status change reason"""
     reason = (
-        Activity.objects.filter(enrollment=OuterRef("pk"), kind=Activity.Kind.STATUS_CHANGE)
+        Activity.objects.filter(
+            enrollment=OuterRef("pk"), kind=Activity.Kind.STATUS_CHANGE
+        )
         .order_by("-created_at")
         .values("text")[:1]
     )
-    return row_queryset().filter(ended_at__isnull=True).annotate(
-        last_activity_kind=_last_activity("kind"), status_reason=Subquery(reason)
+    return (
+        row_queryset()
+        .filter(ended_at__isnull=True)
+        .annotate(
+            last_activity_kind=_last_activity("kind"), status_reason=Subquery(reason)
+        )
     )
 
 
@@ -288,10 +340,19 @@ def cards(rows, user):
     rows = decorate(rows, user)
     now = timezone.now()
     for row in rows:
-        row.last_activity_days = (now - row.last_activity).days if row.last_activity else None
-        row.last_activity_label = Activity.Kind(row.last_activity_kind).label if row.last_activity_kind else ""
+        row.last_activity_days = (
+            (now - row.last_activity).days if row.last_activity else None
+        )
+        row.last_activity_label = (
+            Activity.Kind(row.last_activity_kind).label
+            if row.last_activity_kind
+            else ""
+        )
         # A soft rejection shows its reason ("Unclear DD214") while it's the latest activity
-        rejected = row.status == Enrollment.Status.REJECTED and row.last_activity_kind == Activity.Kind.STATUS_CHANGE
+        rejected = (
+            row.status == Enrollment.Status.REJECTED
+            and row.last_activity_kind == Activity.Kind.STATUS_CHANGE
+        )
         if rejected and row.status_reason:
             row.last_activity_label = row.status_reason
         row.assignee_initials = initials(row.assignee) if row.assignee else ""
@@ -308,8 +369,12 @@ def board(user, flow, filters):
     steps = (
         Step.objects.filter(phase__flow=flow)
         .select_related("phase")
-        .annotate(open=Count("enrollments", filter=Q(enrollments__ended_at__isnull=True)))
-        .order_by(*Step._meta.ordering)  # Meta.ordering doesn't apply to GROUP BY queries
+        .annotate(
+            open=Count("enrollments", filter=Q(enrollments__ended_at__isnull=True))
+        )
+        .order_by(
+            *Step._meta.ordering
+        )  # Meta.ordering doesn't apply to GROUP BY queries
     )
     phase_filter = filters.cleaned_data.get("phase")
     phases = {}
@@ -348,7 +413,10 @@ def board_counts(user, flow, filters, steps):
     qs = filtered(open_enrollments(), user, flow.slug, filters).order_by()
     step_counts = dict.fromkeys((step.pk for step in steps), 0)
     step_counts.update(
-        qs.filter(current_step__in=steps).values("current_step").annotate(n=Count("pk")).values_list("current_step", "n")
+        qs.filter(current_step__in=steps)
+        .values("current_step")
+        .annotate(n=Count("pk"))
+        .values_list("current_step", "n")
     )
     phase_counts = dict.fromkeys((step.phase_id for step in steps), 0)
     phase_counts.update(
@@ -367,9 +435,13 @@ def board_column(user, flow, step, filters, offset, after=None):
     is still how many the board shows already, for "Showing N of M"."""
     qs = filtered(card_queryset(), user, flow.slug, filters).filter(current_step=step)
     if after is None:
-        return Column(step, cards(qs[offset : offset + BOARD_PAGE], user), qs.count(), 0, offset)
+        return Column(
+            step, cards(qs[offset : offset + BOARD_PAGE], user), qs.count(), 0, offset
+        )
     entered, pk = after
-    rest = qs.filter(Q(step_entered_at__gt=entered) | Q(step_entered_at=entered, pk__gt=pk))
+    rest = qs.filter(
+        Q(step_entered_at__gt=entered) | Q(step_entered_at=entered, pk__gt=pk)
+    )
     page = cards(rest[:BOARD_PAGE], user)
     return Column(step, page, qs.count(), 0, offset, left=rest.count() - len(page))
 
@@ -378,21 +450,37 @@ def header_counts():
     """Counts for the strip above the tabs, each with the GET params that show them"""
     intake_steps = (
         Step.objects.filter(phase__flow__slug=INTAKE)
-        .annotate(open=Count("enrollments", filter=Q(enrollments__ended_at__isnull=True)))
-        .order_by(*Step._meta.ordering)  # Meta.ordering doesn't apply to GROUP BY queries
+        .annotate(
+            open=Count("enrollments", filter=Q(enrollments__ended_at__isnull=True))
+        )
+        .order_by(
+            *Step._meta.ordering
+        )  # Meta.ordering doesn't apply to GROUP BY queries
     )
     counts = [
-        {"label": f"In {step.title}", "count": step.open, "params": {"tab": INTAKE, "step": step.pk}}
+        {
+            "label": f"In {step.title}",
+            "count": step.open,
+            "params": {"tab": INTAKE, "step": step.pk},
+        }
         for step in intake_steps
     ]
     stale_before = timezone.now() - timedelta(days=DEFAULT_STALE_DAYS)
     # People only, like the Everyone tab these link to
-    totals = open_enrollments().filter(flow__subject=Flow.Subject.PERSON).aggregate(
-        unassigned=Count("pk", filter=Q(assignee__isnull=True)),
-        stale=Count("pk", filter=Q(step_entered_at__lt=stale_before)),
+    totals = (
+        open_enrollments()
+        .filter(flow__subject=Flow.Subject.PERSON)
+        .aggregate(
+            unassigned=Count("pk", filter=Q(assignee__isnull=True)),
+            stale=Count("pk", filter=Q(step_entered_at__lt=stale_before)),
+        )
     )
     counts += [
-        {"label": "Unassigned", "count": totals["unassigned"], "params": {"tab": ALL, "assignee": "unassigned"}},
+        {
+            "label": "Unassigned",
+            "count": totals["unassigned"],
+            "params": {"tab": ALL, "assignee": "unassigned"},
+        },
         {
             "label": f"In step over {DEFAULT_STALE_DAYS} days",
             "count": totals["stale"],

@@ -21,7 +21,9 @@ BEFORE = "2026-10-01"
 
 
 def make_user(email, joined="2026-01-01", password=None, **kwargs):
-    user = User.objects.create_user(email, email, password, **kwargs)  # password=None -> unusable
+    user = User.objects.create_user(
+        email, email, password, **kwargs
+    )  # password=None -> unusable
     user.date_joined = timezone.make_aware(timezone.datetime.fromisoformat(joined))
     user.save()
     return user
@@ -29,7 +31,13 @@ def make_user(email, joined="2026-01-01", password=None, **kwargs):
 
 def run(*args):
     out = StringIO()
-    call_command("purge_legacy_unverified_users", f"--before={BEFORE}", *args, stdout=out, stderr=StringIO())
+    call_command(
+        "purge_legacy_unverified_users",
+        f"--before={BEFORE}",
+        *args,
+        stdout=out,
+        stderr=StringIO(),
+    )
     return out.getvalue()
 
 
@@ -39,11 +47,15 @@ class PurgeTest(TestCase):
         self.legacy = make_user("legacy@example.com")
         self.keep = [
             make_user("new@example.com", joined="2026-10-15"),
-            make_user("haspassword@example.com", password="a-Long-unusual-passphrase-42"),
+            make_user(
+                "haspassword@example.com", password="a-Long-unusual-passphrase-42"
+            ),
             make_user("staff@example.com", is_staff=True),
         ]
         verified = make_user("verified@example.com")
-        EmailAddress.objects.create(user=verified, email=verified.email, verified=True, primary=True)
+        EmailAddress.objects.create(
+            user=verified, email=verified.email, verified=True, primary=True
+        )
         onboarded = make_user("onboarded@example.com")
         Profile.objects.create(user=onboarded, is_onboarded=True)
         participant = make_user("participant@example.com")
@@ -78,7 +90,10 @@ class PurgeTest(TestCase):
         self.assertContains(response, "Set Your Password")
 
     def test_invite_send_failure_keeps_account(self):
-        with mock.patch("allauth.account.adapter.DefaultAccountAdapter.send_mail", side_effect=smtplib.SMTPException("down")):
+        with mock.patch(
+            "allauth.account.adapter.DefaultAccountAdapter.send_mail",
+            side_effect=smtplib.SMTPException("down"),
+        ):
             with self.assertRaises(CommandError):
                 run("--invite")
         self.assertTrue(User.objects.filter(pk=self.legacy.pk).exists())
@@ -99,7 +114,11 @@ class PurgeTest(TestCase):
 class PendingExpiryTest(TestCase):
     def test_daily_job_deletes_unfinished_signups_after_30_days(self):
         old = PendingSignup.objects.create(email="old@example.com")
-        PendingSignup.objects.filter(pk=old.pk).update(created_at=timezone.now() - reminders.PENDING_EXPIRY - timedelta(days=1))
+        PendingSignup.objects.filter(pk=old.pk).update(
+            created_at=timezone.now() - reminders.PENDING_EXPIRY - timedelta(days=1)
+        )
         PendingSignup.objects.create(email="recent@example.com")
         call_command("send_signup_reminders", stdout=StringIO())
-        self.assertEqual([p.email for p in PendingSignup.objects.all()], ["recent@example.com"])
+        self.assertEqual(
+            [p.email for p in PendingSignup.objects.all()], ["recent@example.com"]
+        )

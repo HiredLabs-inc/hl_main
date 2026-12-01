@@ -5,6 +5,7 @@ Environment differences come only from environment variables: the Cloud Run
 service sets GCP_PROJECT_ID and GCP_SECRETS_NAME, and the rest is read from the
 .env-formatted Secret Manager secret named by GCP_SECRETS_NAME.
 """
+
 import os
 from io import StringIO
 from urllib.parse import urlparse
@@ -23,18 +24,24 @@ GCP_PROJECT_ID = env("GCP_PROJECT_ID")
 GCP_SECRETS_NAME = env("GCP_SECRETS_NAME")
 _client = secretmanager.SecretManagerServiceClient()
 _name = f"projects/{GCP_PROJECT_ID}/secrets/{GCP_SECRETS_NAME}/versions/latest"
-env.read_env(StringIO(_client.access_secret_version(name=_name).payload.data.decode("UTF-8")))
+env.read_env(
+    StringIO(_client.access_secret_version(name=_name).payload.data.decode("UTF-8"))
+)
 
 SECRET_KEY = env("DJANGO_SECRET_KEY")
 VA_API_KEY = env("VA_API_KEY")
-# Optional until hlagents is deployed (docs/hlagents.md §3.7)
+# Optional until hlagents is deployed (docs/designs/completed/hlagents.md §3.7)
 TAVILY_API_KEY = env("TAVILY_API_KEY", default="")
 SITE_ID = env.int("SITE_ID", default=1)
 TURNSTILE_SITE_KEY = env("TURNSTILE_SITE_KEY")
 TURNSTILE_SECRET_KEY = env("TURNSTILE_SECRET_KEY")
 
 # Hosts: custom domains (comma-separated) plus both Cloud Run URLs (see hl_main/cloudrun.py).
-ALLOWED_HOSTS = [h for h in env.list("ALLOWED_HOSTS", default=["www.hiredlabs.org", "hiredlabs.org"]) if h]
+ALLOWED_HOSTS = [
+    h
+    for h in env.list("ALLOWED_HOSTS", default=["www.hiredlabs.org", "hiredlabs.org"])
+    if h
+]
 CSRF_TRUSTED_ORIGINS = [f"https://{host}" for host in ALLOWED_HOSTS]
 CLOUDRUN_SERVICE_URL = env("CLOUDRUN_SERVICE_URL", default="")
 CLOUDRUN_WORKER_URL = env("CLOUDRUN_WORKER_URL", default="")

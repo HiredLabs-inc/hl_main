@@ -1,8 +1,9 @@
-"""Agent types: how an agent's final reply becomes leads (docs/hlagents.md §3.1).
+"""Agent types: how an agent's final reply becomes leads (docs/designs/completed/hlagents.md §3.1).
 
 Prompts, models and providers live in AgentConfig rows; only parsing and
 mapping are code.
 """
+
 from .base import CORRECTABLE, DUPLICATE, INCOMPLETE, AgentType, ParseError
 from .funding import FundingAgent
 from .outreach import OutreachAgent

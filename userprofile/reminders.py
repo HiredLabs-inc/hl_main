@@ -6,6 +6,7 @@ send_signup_reminders command; staff can also send them from the Stuck signups p
   days after joining. Accounts older than ONBOARDING_REMINDER_WINDOW get none
   (legacy accounts are handled by the purge in Step 7 of the signup redesign).
 """
+
 import logging
 from datetime import timedelta
 
@@ -33,7 +34,9 @@ PENDING_EXPIRY = timedelta(days=30)
 
 def expired_pending(now=None):
     now = now or timezone.now()
-    return PendingSignup.objects.filter(completed_at__isnull=True, created_at__lt=now - PENDING_EXPIRY)
+    return PendingSignup.objects.filter(
+        completed_at__isnull=True, created_at__lt=now - PENDING_EXPIRY
+    )
 
 
 def unfinished_users():
@@ -61,21 +64,38 @@ def pending_due(now=None):
 def users_due(now=None):
     now = now or timezone.now()
     due = []
-    users = unfinished_users().filter(date_joined__gte=now - ONBOARDING_REMINDER_WINDOW).select_related("onboardingreminder")
+    users = (
+        unfinished_users()
+        .filter(date_joined__gte=now - ONBOARDING_REMINDER_WINDOW)
+        .select_related("onboardingreminder")
+    )
     for user in users:
         reminder = getattr(user, "onboardingreminder", None)
         sent = reminder.sent_count if reminder else 0
-        if sent >= len(ONBOARDING_REMINDERS_AFTER) or user.date_joined > now - ONBOARDING_REMINDERS_AFTER[sent]:
+        if (
+            sent >= len(ONBOARDING_REMINDERS_AFTER)
+            or user.date_joined > now - ONBOARDING_REMINDERS_AFTER[sent]
+        ):
             continue
-        if reminder and reminder.last_sent_at and reminder.last_sent_at > now - ONBOARDING_REMINDER_GAP:
+        if (
+            reminder
+            and reminder.last_sent_at
+            and reminder.last_sent_at > now - ONBOARDING_REMINDER_GAP
+        ):
             continue
         due.append(user)
     return due
 
 
 def send_pending_reminder(pending, request=None):
-    context = {"email": pending.email, "signup_url": signup_link(pending, request), "current_site": get_current_site(request)}
-    get_adapter(request).send_mail("account/email/signup_reminder", pending.email, context)
+    context = {
+        "email": pending.email,
+        "signup_url": signup_link(pending, request),
+        "current_site": get_current_site(request),
+    }
+    get_adapter(request).send_mail(
+        "account/email/signup_reminder", pending.email, context
+    )
     pending.reminder_sent_at = timezone.now()
     pending.save(update_fields=["reminder_sent_at"])
 
@@ -87,7 +107,9 @@ def send_onboarding_reminder(user, request=None):
         "reset_url": absolute_url(reverse("account_reset_password"), request),
         "current_site": get_current_site(request),
     }
-    get_adapter(request).send_mail("account/email/onboarding_reminder", user.email, context)
+    get_adapter(request).send_mail(
+        "account/email/onboarding_reminder", user.email, context
+    )
     reminder, _ = OnboardingReminder.objects.get_or_create(user=user)
     reminder.sent_count += 1
     reminder.last_sent_at = timezone.now()

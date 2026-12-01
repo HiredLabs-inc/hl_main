@@ -14,7 +14,9 @@ class HomeNavTest(TestCase):
         self.assertNotContains(response, LOGOUT_FORM)
 
     def test_logged_in_shows_my_account_and_logout_button(self):
-        self.client.force_login(User.objects.create_user("a@example.com", "a@example.com", PASSWORD))
+        self.client.force_login(
+            User.objects.create_user("a@example.com", "a@example.com", PASSWORD)
+        )
         response = self.client.get(reverse("home"))
         self.assertContains(response, f'href="{reverse("userprofile:user_home")}"')
         self.assertContains(response, LOGOUT_FORM)
@@ -28,23 +30,35 @@ class LoginTest(TestCase):
         self.assertContains(response, f'href="{reverse("account_reset_password")}"')
 
     def test_staff_login_lands_on_staff_page(self):
-        User.objects.create_user("staff@example.com", "staff@example.com", PASSWORD, is_staff=True)
-        response = self.client.post(reverse("account_login"), {"login": "staff@example.com", "password": PASSWORD}, follow=True)
+        User.objects.create_user(
+            "staff@example.com", "staff@example.com", PASSWORD, is_staff=True
+        )
+        response = self.client.post(
+            reverse("account_login"),
+            {"login": "staff@example.com", "password": PASSWORD},
+            follow=True,
+        )
         self.assertEqual(response.redirect_chain[-1][0], reverse("staff"))
         self.assertContains(response, LOGOUT_FORM)
 
 
 class WelcomeTest(TestCase):
     def test_done_does_not_log_out(self):
-        self.client.force_login(User.objects.create_user("a@example.com", "a@example.com", PASSWORD))
+        self.client.force_login(
+            User.objects.create_user("a@example.com", "a@example.com", PASSWORD)
+        )
         response = self.client.get(reverse("welcome"))
         self.assertNotContains(response, 'type="submit">Done')
-        self.assertContains(response, f'href="{reverse("home")}" class="auth-primary-button">Done')
+        self.assertContains(
+            response, f'href="{reverse("home")}" class="auth-primary-button">Done'
+        )
 
 
 class LogoutTest(TestCase):
     def test_get_does_not_log_out_and_post_does(self):
-        self.client.force_login(User.objects.create_user("a@example.com", "a@example.com", PASSWORD))
+        self.client.force_login(
+            User.objects.create_user("a@example.com", "a@example.com", PASSWORD)
+        )
         self.client.get(reverse("account_logout"))
         self.assertIn("_auth_user_id", self.client.session)
         self.client.post(reverse("account_logout"))

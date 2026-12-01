@@ -1,0 +1,23 @@
+{% comment %}Triage on an Intake enrollment: assign a staff member, optionally enroll in other flows (IDEA-011 §3.5){% endcomment %}
+<form hx-post="{% url 'pipeline:triage' enrollment.pk %}" hx-target="#enrollment-{{ enrollment.pk }}" hx-swap="outerHTML" class="space-y-2">
+    <div>
+        <label for="triage-assignee-{{ enrollment.pk }}" class="text-xs font-semibold uppercase tracking-wide text-hl-muted">Assign to</label>
+        <select id="triage-assignee-{{ enrollment.pk }}" name="assignee" required class="staff-field mt-1 w-full max-w-[14rem] !py-1">
+            <option value="">Choose staff</option>
+            {% for staff in staff_users %}
+                <option value="{{ staff.pk }}">{{ staff.get_full_name|default:staff.email }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    {% if enrollment.enroll_choices %}
+    <fieldset>
+        <legend class="text-xs font-semibold uppercase tracking-wide text-hl-muted">Also enroll in</legend>
+        {% for flow in enrollment.enroll_choices %}
+            <label class="mt-1 flex items-center gap-2 text-sm text-hl-ink">
+                <input type="checkbox" name="flows" value="{{ flow.pk }}" class="rounded border-hl-line text-hl-blue focus:ring-hl-blue"> {{ flow.name }}
+            </label>
+        {% endfor %}
+    </fieldset>
+    {% endif %}
+    <button type="submit" class="btn btn-primary !px-3 !py-1 !text-sm">Complete triage</button>
+</form>

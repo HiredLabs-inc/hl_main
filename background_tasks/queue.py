@@ -48,7 +48,10 @@ def is_authorized_task_request(request):
     if not auth_header.startswith("Bearer "):
         return False
     # Tasks queued before the audience was set carry the full target URL instead
-    audiences = [settings.CLOUDRUN_WORKER_URL, f"{settings.CLOUDRUN_WORKER_URL}{request.path}"]
+    audiences = [
+        settings.CLOUDRUN_WORKER_URL,
+        f"{settings.CLOUDRUN_WORKER_URL}{request.path}",
+    ]
     try:
         claims = id_token.verify_oauth2_token(
             auth_header.removeprefix("Bearer "), Request(), audience=audiences
@@ -56,7 +59,9 @@ def is_authorized_task_request(request):
     except ValueError:
         logger.warning("Rejected task request with an invalid OIDC token")
         return False
-    return claims.get("email") == settings.GCP_SERVICE_ACCOUNT and claims.get("email_verified", False)
+    return claims.get("email") == settings.GCP_SERVICE_ACCOUNT and claims.get(
+        "email_verified", False
+    )
 
 
 def work_task(request, task_func):

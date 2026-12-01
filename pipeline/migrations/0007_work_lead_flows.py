@@ -1,6 +1,7 @@
 """pipeline.work_lead_flows, given to the Agents group so volunteers in it can
-work the Funding and Outreach boards (docs/volunteer-logins.md §3.3). Staff pass
+work the Funding and Outreach boards (docs/designs/in-progress/volunteer-logins.md §3.3). Staff pass
 through is_staff, so nothing changes for them."""
+
 from django.contrib.auth.management import create_permissions
 from django.db import migrations
 
@@ -17,12 +18,18 @@ def add_to_agents(apps, schema_editor):
     Group = apps.get_model("auth", "Group")
     Permission = apps.get_model("auth", "Permission")
     group, _ = Group.objects.get_or_create(name=AGENTS_GROUP)
-    group.permissions.add(Permission.objects.get(codename="work_lead_flows", content_type__app_label="pipeline"))
+    group.permissions.add(
+        Permission.objects.get(
+            codename="work_lead_flows", content_type__app_label="pipeline"
+        )
+    )
 
 
 def remove_from_agents(apps, schema_editor):
     Permission = apps.get_model("auth", "Permission")
-    Permission.objects.filter(codename="work_lead_flows", content_type__app_label="pipeline").delete()
+    Permission.objects.filter(
+        codename="work_lead_flows", content_type__app_label="pipeline"
+    ).delete()
 
 
 class Migration(migrations.Migration):
@@ -36,7 +43,14 @@ class Migration(migrations.Migration):
     operations = [
         migrations.AlterModelOptions(
             name="enrollment",
-            options={"permissions": [("work_lead_flows", "Can view and work Funding and Outreach enrollments")]},
+            options={
+                "permissions": [
+                    (
+                        "work_lead_flows",
+                        "Can view and work Funding and Outreach enrollments",
+                    )
+                ]
+            },
         ),
         migrations.RunPython(add_to_agents, remove_from_agents),
     ]

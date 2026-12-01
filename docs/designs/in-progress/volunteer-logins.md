@@ -5,7 +5,7 @@ Branch `feature/volunteer-logins` (from `develop` at 20bc6a0), worktree `.claude
 > **Status:** V1 built 2026-10-22 (§5, "V1 — built"). V2 isn't started. Jeff answered two rounds of questions (§6), and §3 matches them. No questions are open (§7).
 
 ## 1. Context
-IDEA-005 in `docs/backlog.md`: let volunteers log in with a limited role. It comes from the signup/login redesign ("no volunteer login yet") and from `docs/cold-apply-staff-redesign.md` §5.5 and §7.
+IDEA-005 in `docs/backlog.md`: let volunteers log in with a limited role. It comes from the signup/login redesign ("no volunteer login yet") and from `docs/designs/completed/cold-apply-staff-redesign.md` §5.5 and §7.
 
 **Today the only role is `is_staff`.** Apart from veteran review, nothing finer-grained exists:
 
@@ -190,3 +190,6 @@ Logged in `docs/bug-log.md` (2026-10-22):
 - **BUG-040:** `/resume/resumes/<pk>` has no login check and always returns a 500.
 - **BUG-041:** `ConfirmApplicationView` is dead code.
 - **BUG-042:** release-notes links show to staff who can't open them. The V1 nav work (§3.7) can fix this.
+
+## Dependency on IDEA-011 (signup services and status)
+Volunteer-to-participant onboarding (V2) runs the signup form, which now asks for status and services (IDEA-011). A participant profile always has a status: veteran, formerly incarcerated or both. Don't add a path that creates one without it (`docs/designs/planned/signup-services-and-status.md` §3.2, §7).

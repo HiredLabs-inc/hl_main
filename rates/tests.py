@@ -13,10 +13,16 @@ class RatesAccessTest(TestCase):
         cls.user = UserFactory()
         cls.staff = UserFactory(is_staff=True)
         cls.permitted = UserFactory(is_staff=True)
-        cls.permitted.user_permissions.add(Permission.objects.get(codename="view_raterequest"))
+        cls.permitted.user_permissions.add(
+            Permission.objects.get(codename="view_raterequest")
+        )
 
     def urls(self):
-        return [reverse("rates:nothingness"), reverse("rates:world_rates"), reverse("rates:index")]
+        return [
+            reverse("rates:nothingness"),
+            reverse("rates:world_rates"),
+            reverse("rates:index"),
+        ]
 
     def test_without_rates_permission_is_forbidden(self):
         for user in (self.user, self.staff):

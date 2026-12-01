@@ -90,6 +90,29 @@ def veteran_reviewer_required(view):
     return decorator
 
 
+REVIEW_STATUS_PERMISSION = "userprofile.review_formerly_incarcerated_status"
+
+
+def can_review_formerly_incarcerated_status(user):
+    """Staff holding review_formerly_incarcerated_status (or superusers) may press
+    the formerly incarcerated verify button. It grants no DD214 access."""
+    return user.is_staff and user.has_perm(REVIEW_STATUS_PERMISSION)
+
+
+def status_reviewer_required(view):
+    """Like veteran_reviewer_required, for the formerly incarcerated verification"""
+
+    @wraps(view)
+    def decorator(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect_to_login(request.get_full_path())
+        if not can_review_formerly_incarcerated_status(request.user):
+            raise PermissionDenied
+        return view(request, *args, **kwargs)
+
+    return decorator
+
+
 class StaffRequiredMixin(UserPassesTestMixin):
     """CBV version of staff_required"""
 
@@ -129,7 +152,7 @@ VOLUNTEERS_GROUP = "Volunteers"
 
 
 def is_volunteer(user):
-    """In the Volunteers group (docs/volunteer-logins.md §3.1). For routing,
+    """In the Volunteers group (docs/designs/in-progress/volunteer-logins.md §3.1). For routing,
     filters and the badge only: what a volunteer may do comes from permissions.
     Uses prefetched groups when the caller has them."""
     if not user.is_authenticated:
@@ -138,7 +161,7 @@ def is_volunteer(user):
 
 
 def is_participant(user):
-    """Finished onboarding (docs/volunteer-logins.md §3.2)"""
+    """Finished onboarding (docs/designs/in-progress/volunteer-logins.md §3.2)"""
     profile = getattr(user, "profile", None) if user.is_authenticated else None
     return bool(profile and profile.is_onboarded)
 
@@ -147,4 +170,6 @@ def volunteers_only():
     """Volunteers who aren't also participants, for leaving them out of lists of participants"""
     from django.contrib.auth.models import User
 
-    return User.objects.filter(groups__name=VOLUNTEERS_GROUP).exclude(profile__is_onboarded=True)
+    return User.objects.filter(groups__name=VOLUNTEERS_GROUP).exclude(
+        profile__is_onboarded=True
+    )

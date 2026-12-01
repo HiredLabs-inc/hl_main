@@ -33,7 +33,9 @@ class Command(BaseCommand):
         admin_user = User.objects.create_superuser(
             username="admin@admin.com", email="admin@admin.com", password="admin"
         )
-        EmailAddress.objects.create(user=admin_user, email=admin_user.email, verified=True, primary=True)
+        EmailAddress.objects.create(
+            user=admin_user, email=admin_user.email, verified=True, primary=True
+        )
         Profile.objects.create(user=admin_user)
 
         Skill.objects.all().delete()
@@ -50,8 +52,12 @@ class Command(BaseCommand):
         Organization.objects.all().delete()
 
         # An upcoming session, so the Boot Camp tab has one to assign
-        if not BootCampSession.objects.filter(start_date__gte=timezone.localdate()).exists():
-            BootCampSession.objects.create(start_date=timezone.localdate() + timedelta(days=45))
+        if not BootCampSession.objects.filter(
+            start_date__gte=timezone.localdate()
+        ).exists():
+            BootCampSession.objects.create(
+                start_date=timezone.localdate() + timedelta(days=45)
+            )
 
         # One participant per flow, plus a second applicant, so every dashboard tab has someone
         flows = ["intake", "intake", "resume-job-search", "boot-camp", "nurture"]

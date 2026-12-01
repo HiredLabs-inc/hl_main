@@ -29,6 +29,7 @@ def existing_or_new(model, model_factory):
     so factories work both against seeded dev data and an empty test database."""
     return model.objects.order_by("?").first() or model_factory()
 
+
 custom_bullet_text = [
     "Led a cross-functional team to successfully launch a new product",
     "Implemented data-driven strategies resulting in a 20% increase in user engagement",
@@ -216,7 +217,9 @@ class CountryFactory(DjangoModelFactory):
 
     rank = factory.Faker("random_int", min=1, max=200)
     # One Faker country is longer than Country.name allows (BUG-033)
-    name = factory.LazyFunction(lambda: fake.country()[: Country._meta.get_field("name").max_length])
+    name = factory.LazyFunction(
+        lambda: fake.country()[: Country._meta.get_field("name").max_length]
+    )
     value = factory.Faker("pydecimal", left_digits=5, right_digits=3, positive=True)
     hdi = factory.Faker("random_element", elements=["High", "Medium", "Low"])
     zone = factory.Faker("random_element", elements=["A", "B", "C"])
@@ -289,7 +292,9 @@ class ExperienceFactory(DjangoModelFactory):
 
     start_date = factory.Faker("date_this_decade", locale="en_US")
     end_date = factory.LazyAttribute(lambda o: o.start_date + timedelta(days=365))
-    org = factory.LazyFunction(lambda: existing_or_new(Organization, OrganizationFactory))
+    org = factory.LazyFunction(
+        lambda: existing_or_new(Organization, OrganizationFactory)
+    )
     position = factory.LazyFunction(lambda: existing_or_new(Position, PositionFactory))
 
     bullets = factory.RelatedFactoryList(BulletFactory, "experience", size=5)

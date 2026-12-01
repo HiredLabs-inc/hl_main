@@ -4,11 +4,16 @@ Resume & Job Search (rename it once the flow's outcome is defined). Intake ends
 through triage and Nurture has no end, so neither gets one. Existing
 enrollments are left as they are.
 """
+
 from django.db import migrations, models
 
 # flow slug -> (phase title, step title, step description)
 FINAL_STEPS = {
-    "boot-camp": ("Graduation", "Graduated", "Finished the boot camp course. Complete the enrollment from here."),
+    "boot-camp": (
+        "Graduation",
+        "Graduated",
+        "Finished the boot camp course. Complete the enrollment from here.",
+    ),
     "resume-job-search": (
         "Finish",
         "Service Complete",
@@ -30,8 +35,15 @@ def add_final_steps(apps, schema_editor=None):
             phase = Phase.objects.filter(flow=flow, title=phase_title).first()
             if phase is None:
                 last = Phase.objects.filter(flow=flow).order_by("-order").first()
-                phase = Phase.objects.create(flow=flow, title=phase_title, order=last.order + 1 if last else 0)
-            step = Step.objects.create(phase=phase, title=step_title, description=description, order=phase.steps.count())
+                phase = Phase.objects.create(
+                    flow=flow, title=phase_title, order=last.order + 1 if last else 0
+                )
+            step = Step.objects.create(
+                phase=phase,
+                title=step_title,
+                description=description,
+                order=phase.steps.count(),
+            )
         Step.objects.filter(pk=step.pk).update(completes_flow=True)
 
 
@@ -41,11 +53,12 @@ def remove_final_steps(apps, schema_editor=None):
     for slug, (phase_title, step_title, _) in FINAL_STEPS.items():
         # PROTECT stops this if anyone has been moved onto the step
         Step.objects.filter(phase__flow__slug=slug, title=step_title).delete()
-        Phase.objects.filter(flow__slug=slug, title=phase_title, steps__isnull=True).delete()
+        Phase.objects.filter(
+            flow__slug=slug, title=phase_title, steps__isnull=True
+        ).delete()
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("pipeline", "0003_activity_session_change"),
     ]

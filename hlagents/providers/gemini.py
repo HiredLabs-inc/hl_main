@@ -18,7 +18,7 @@ class GeminiProvider(ChatProvider):
     """Gemini on Vertex AI, with Application Default Credentials (no API key).
 
     Translates the canonical messages to Gemini contents and back, tool calls
-    included (docs/gcp-agents.md §3.1). The loop runs the tools, so automatic
+    included (docs/designs/in-progress/gcp-agents.md §3.1). The loop runs the tools, so automatic
     function calling is always off."""
 
     def __init__(self, base_url="", api_key="", timeout=None, location=""):
@@ -28,7 +28,9 @@ class GeminiProvider(ChatProvider):
         # deadline, and with it set, calls that take 3 s without it ran until the
         # deadline and failed with 504 DEADLINE_EXCEEDED (2026-10-23, global endpoint).
         # Agent runs limit each call with call_with_limit instead.
-        self.client = genai.Client(vertexai=True, project=settings.GCP_PROJECT_ID, location=self.location)
+        self.client = genai.Client(
+            vertexai=True, project=settings.GCP_PROJECT_ID, location=self.location
+        )
 
     @classmethod
     def from_config(cls, config, timeout=None):
@@ -43,14 +45,20 @@ class GeminiProvider(ChatProvider):
         config = types.GenerateContentConfig(
             system_instruction="\n\n".join(system) or None,
             tools=gemini_tools or None,
-            automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
+            automatic_function_calling=types.AutomaticFunctionCallingConfig(
+                disable=True
+            ),
             **{name: options[name] for name in GENERATION_OPTIONS if name in options},
         )
         if "thinking_budget" in options:
-            config.thinking_config = types.ThinkingConfig(thinking_budget=options["thinking_budget"])
+            config.thinking_config = types.ThinkingConfig(
+                thinking_budget=options["thinking_budget"]
+            )
 
         contents = _contents([m for m in messages if m["role"] != "system"])
-        response = self.client.models.generate_content(model=model, contents=contents, config=config)
+        response = self.client.models.generate_content(
+            model=model, contents=contents, config=config
+        )
         candidate = response.candidates[0] if response.candidates else None
         parts = (candidate and candidate.content and candidate.content.parts) or []
         text = "".join(part.text for part in parts if part.text and not part.thought)
@@ -73,7 +81,8 @@ class GeminiProvider(ChatProvider):
             suggestions=suggestions,
             input_tokens=(usage and usage.prompt_token_count) or 0,
             # Thinking is billed as output
-            output_tokens=((usage and usage.candidates_token_count) or 0) + ((usage and usage.thoughts_token_count) or 0),
+            output_tokens=((usage and usage.candidates_token_count) or 0)
+            + ((usage and usage.thoughts_token_count) or 0),
         )
 
 
@@ -105,8 +114,13 @@ def _contents(messages):
         if role == "assistant":
             gemini_role = "model"
             calls = message.get("tool_calls") or []
-            parts = [types.Part(text=message["content"])] if message.get("content") else []
-            parts += [_function_call(call, first=index == 0) for index, call in enumerate(calls)]
+            parts = (
+                [types.Part(text=message["content"])] if message.get("content") else []
+            )
+            parts += [
+                _function_call(call, first=index == 0)
+                for index, call in enumerate(calls)
+            ]
             call_ids = [call.get("id") for call in calls]
         elif role == "tool":
             gemini_role = "user"
@@ -141,7 +155,9 @@ def _function_call(call, first):
     elif first:
         signature = DUMMY_SIGNATURE
     return types.Part(
-        function_call=types.FunctionCall(name=function.get("name", ""), args=arguments, id=call.get("id")),
+        function_call=types.FunctionCall(
+            name=function.get("name", ""), args=arguments, id=call.get("id")
+        ),
         thought_signature=signature or None,
     )
 
@@ -154,7 +170,8 @@ def _function_response(message, call_id):
     except json.JSONDecodeError:
         output = message.get("content")
     part = types.Part.from_function_response(
-        name=message.get("tool_name") or "", response=output if isinstance(output, dict) else {"output": output}
+        name=message.get("tool_name") or "",
+        response=output if isinstance(output, dict) else {"output": output},
     )
     part.function_response.id = call_id
     return part
@@ -163,7 +180,12 @@ def _function_response(message, call_id):
 def _tool_call(part):
     """A Gemini function-call part as a canonical tool call. The thought
     signature is kept, base64-encoded, so the next call can send it back."""
-    call = {"function": {"name": part.function_call.name, "arguments": dict(part.function_call.args or {})}}
+    call = {
+        "function": {
+            "name": part.function_call.name,
+            "arguments": dict(part.function_call.args or {}),
+        }
+    }
     if part.function_call.id:
         call["id"] = part.function_call.id
     if part.thought_signature:
@@ -179,7 +201,9 @@ def _grounding(candidate):
         return [], ""
     # Kept in Gemini's order, since supports refer to chunks by index
     sources = [
-        {"title": chunk.web.title or "", "uri": chunk.web.uri or "", "snippets": []} if chunk.web else None
+        {"title": chunk.web.title or "", "uri": chunk.web.uri or "", "snippets": []}
+        if chunk.web
+        else None
         for chunk in metadata.grounding_chunks or []
     ]
     for support in metadata.grounding_supports or []:
@@ -189,4 +213,6 @@ def _grounding(candidate):
             if source and text and text not in source["snippets"]:
                 source["snippets"].append(text)
     entry_point = metadata.search_entry_point
-    return [s for s in sources if s and s["uri"]], (entry_point and entry_point.rendered_content) or ""
+    return [s for s in sources if s and s["uri"]], (
+        entry_point and entry_point.rendered_content
+    ) or ""
