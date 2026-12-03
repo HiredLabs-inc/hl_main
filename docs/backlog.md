@@ -25,6 +25,7 @@ Design and development ideas that came up during other work and are **not bugs**
 | IDEA-009 | Planned     | cold_apply | Parse an uploaded resume into experience, education, companies, titles and locations |
 | IDEA-010 | Planned     | whole_site | Add dark-mode option                                                                 |
 | IDEA-011 | In progress | accounts   | Signup: pick services (resume & job search, boot camp) and self-identify as veteran or formerly incarcerated |
+| IDEA-012 | Planned     | bootcamp   | Automate boot camp confirmation: in-site forms, confirmations, pre-course info, reminders and countdown emails |
 
 ---
 
@@ -81,6 +82,12 @@ Design and development ideas that came up during other work and are **not bugs**
 - **Plan:** `docs/designs/planned/signup-services-and-status.md` (drafted 2026-11-19, not agreed): stages S1 (data and routing), S2 (signup form), S3 (Intake routing and verification), S4 (triage and person page), S5 (check and merge).
 - **What:** at signup, applicants opt in to each service they want (separate checkboxes for Resume & job search and Coding boot camp, none pre-ticked) and pick a status (Veteran, Formerly incarcerated, or Both). The document section appears only for veteran status. Veterans keep the DD214 upload and veteran review unchanged. Formerly incarcerated applicants have no upload and get a manual verification button with no document to review. Triage starts with the chosen services ticked.
 - **Notes:** signup never sets `is_veteran` today, so every signup goes through veteran review. `Profile.bootcamp` is replaced by a services choice. Needs a new `review_formerly_incarcerated_status` permission and a `Step.applies_to` field in pipeline. Sensitive data: a boolean only, shown on the person page, never in the people table.
+
+## IDEA-012 — Boot camp confirmation automation
+- **Status:** Planned · **Area:** bootcamp (new app) · **Source:** Jeff's request (2026-12-03)
+- **Plan:** `docs/designs/planned/bootcamp-automation.md` (drafted 2026-12-03, not agreed): stages BA1 (foundations, steps migration), BA2 (forms), BA3 (schedule and emails), BA4 (staff pages), BA5 (infra and rollout).
+- **What:** replace the manual Google Docs, Sheets and Forms steps of Boot Camp on-boarding. The site hosts the commitment form and the pre- and post-course surveys, and sends enrollment confirmations (with a calendar invite), pre-course information as the start date approaches, form reminders, and countdown emails that keep applicants warm between signup and the course start. Waitlisted people get a welcome and occasional "still interested?" check-ins.
+- **Notes:** builds on `BootCampSession`/`BootCampSeat` (`userprofile/bootcamp.py`) and the `send_signup_reminders` Cloud Run Job pattern. Changes the 2026-10-20 rule that assigning a session moves people to Send Enrollment Confirmation. Shares a send-and-record helper with IDEA-006's check-in emails. Needs the current Google Forms and email texts to seed questions and templates.
 
 ## Completed
 | ID | Status | Area | Summary |
