@@ -1,4 +1,5 @@
 from datetime import timedelta
+from unittest import mock
 
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
@@ -7,12 +8,12 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from bootcamp import services as bootcamp
+from bootcamp.models import BootCampSeat, BootCampSession
 from pipeline import services
-from pipeline.models import Activity, Enrollment, Flow, Phase, Step
+from pipeline.models import Activity, Enrollment, Flow, Step
 from pipeline.tests.test_actions import events
 from pipeline.tests.test_dashboard import person
-from userprofile import bootcamp
-from userprofile.models import BootCampSeat, BootCampSession
 
 
 class BootCampTestCase(TestCase):
@@ -87,28 +88,22 @@ class AssignSessionTest(BootCampTestCase):
             self.march.delete()
 
 
-class ConfirmationStepTest(BootCampTestCase):
-    """A session moves people on to Send Enrollment Confirmation, unless they're
-    already at or past it in On-boarding"""
+class SeatStepTest(BootCampTestCase):
+    """A seat moves people to Send Commitment Form, or to Confirmed if they've
+    committed to that session, unless they're at or past Confirmed (IDEA-012 §3.9)"""
 
     def setUp(self):
         super().setUp()
-        onboarding = self.enrollment.current_step.phase
-        self.start = self.enrollment.current_step
-        self.confirm = Step.objects.create(
-            phase=onboarding,
-            title="Send Enrollment Confirmation",
-            order=self.start.order + 1,
-        )
-        self.active = Step.objects.create(
-            phase=onboarding, title="Active Student", order=self.start.order + 2
-        )
-        wait_list = Phase.objects.create(
-            flow=self.boot_camp, title="Boot Camp Wait List", order=onboarding.order + 1
-        )
-        self.priority = Step.objects.create(
-            phase=wait_list, title="Priority Enrollment - Next Cycle", order=0
-        )
+        steps = {
+            step.title: step for step in Step.objects.filter(phase__flow=self.boot_camp)
+        }
+        self.commitment = steps["Send Commitment Form"]
+        self.fill_out = steps["Fill out Commitment Form"]
+        self.confirmed = steps["Confirmed"]
+        self.active = steps["Active Student"]
+        self.priority = steps["Priority Enrollment - Next Cycle"]
+        self.never = steps["Never Committed"]
+        self.graduated = steps["Graduated"]
 
     def on(self, step):
         services.move_to_step(self.enrollment, step, self.staff)
@@ -119,21 +114,40 @@ class ConfirmationStepTest(BootCampTestCase):
         self.enrollment.refresh_from_db()
         return self.enrollment.current_step
 
-    def test_moves_from_earlier_steps_and_the_wait_list(self):
-        for step in (self.start, self.priority):
+    def test_new_enrollments_start_on_send_commitment_form(self):
+        self.assertEqual(self.enrollment.current_step, self.commitment)
+
+    def test_moves_from_the_wait_list_and_the_commitment_steps(self):
+        for step in (self.priority, self.never, self.fill_out):
             with self.subTest(step=step.title):
                 self.on(step)
                 bootcamp.assign_session(self.enrollment, None, self.staff)
-                self.assertEqual(self.step_after_assigning(self.march), self.confirm)
+                self.assertEqual(self.step_after_assigning(self.march), self.commitment)
                 change = Activity.objects.get(kind="step_change")
                 self.assertEqual(
                     (change.from_value, change.to_value, change.actor),
-                    (step.title, self.confirm.title, self.staff),
+                    (step.title, self.commitment.title, self.staff),
                 )
                 Activity.objects.filter(kind="step_change").delete()
 
-    def test_stays_at_or_past_confirmation(self):
-        for step in (self.confirm, self.active):
+    def test_a_new_session_sends_them_back_for_its_commitment(self):
+        bootcamp.assign_session(self.enrollment, self.march, self.staff)
+        self.on(self.fill_out)
+        self.assertEqual(self.step_after_assigning(self.june), self.commitment)
+
+    def test_already_on_send_commitment_form(self):
+        self.assertIsNone(
+            bootcamp.assign_session(self.enrollment, self.march, self.staff)
+        )
+        self.assertFalse(Activity.objects.filter(kind="step_change").exists())
+
+    def test_committed_to_the_session_goes_to_confirmed(self):
+        self.on(self.priority)
+        with mock.patch.object(bootcamp, "has_committed", return_value=True):
+            self.assertEqual(self.step_after_assigning(self.march), self.confirmed)
+
+    def test_stays_at_or_past_confirmed(self):
+        for step in (self.confirmed, self.active, self.graduated):
             with self.subTest(step=step.title):
                 self.on(step)
                 bootcamp.assign_session(self.enrollment, None, self.staff)
@@ -148,23 +162,26 @@ class ConfirmationStepTest(BootCampTestCase):
 
     def test_ended_enrollment_gets_a_session_without_moving(self):
         """To record which cohort someone was in after the fact (BUG-037)"""
+        self.on(self.priority)
         services.set_status(self.enrollment, "withdrawn", self.staff)
         self.assertIsNone(
             bootcamp.assign_session(self.enrollment, self.past, self.staff)
         )
         self.enrollment.refresh_from_db()
         self.assertEqual(
-            (self.seat().session, self.enrollment.current_step), (self.past, self.start)
+            (self.seat().session, self.enrollment.current_step),
+            (self.past, self.priority),
         )
 
     def test_toast_says_where_they_moved(self):
+        self.on(self.priority)
         response = self.client.post(
             reverse("pipeline:session", args=[self.enrollment.pk]),
             {"session": self.march.pk},
         )
         self.assertEqual(
             events(response)["toast"]["text"],
-            f"Session set: {self.march.label}. Moved to Send Enrollment Confirmation.",
+            f"Session set: {self.march.label}. Moved to Send Commitment Form.",
         )
 
 

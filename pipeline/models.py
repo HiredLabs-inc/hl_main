@@ -23,6 +23,16 @@ class FlowQuerySet(models.QuerySet):
         return self.filter(subject=Flow.Subject.PERSON)
 
 
+class FlowManager(models.Manager.from_queryset(FlowQuerySet)):
+    def get_by_natural_key(self, slug):
+        return self.get(slug=slug)
+
+
+class StepManager(models.Manager):
+    def get_by_natural_key(self, flow_slug, title):
+        return self.get(phase__flow__slug=flow_slug, title=title)
+
+
 class Flow(models.Model):
     class Subject(models.TextChoices):
         PERSON = "person", "People"
@@ -38,13 +48,17 @@ class Flow(models.Model):
         max_length=20, choices=Subject.choices, default=Subject.PERSON
     )
 
-    objects = FlowQuerySet.as_manager()
+    objects = FlowManager()
 
     class Meta:
         ordering = ["order", "id"]
 
     def __str__(self):
         return self.name
+
+    def natural_key(self):
+        """Fixtures refer to flows by slug, as ids differ between databases"""
+        return (self.slug,)
 
     def first_step(self):
         return Step.objects.filter(phase__flow=self).first()
@@ -88,6 +102,8 @@ class Step(models.Model):
     # A final step: enrollments can only be completed from one (e.g. Graduated)
     completes_flow = models.BooleanField(default=False)
 
+    objects = StepManager()
+
     class Meta:
         ordering = [
             "phase__flow__order",
@@ -100,6 +116,12 @@ class Step(models.Model):
 
     def __str__(self):
         return f"{self.phase.title}: {self.title}"
+
+    def natural_key(self):
+        """Fixtures refer to steps by flow slug and title (IDEA-012 §3.10)"""
+        return (self.phase.flow.slug, self.title)
+
+    natural_key.dependencies = ["pipeline.flow"]
 
     @property
     def flow(self):

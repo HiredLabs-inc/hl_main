@@ -9,7 +9,7 @@ from playwright.sync_api import expect, sync_playwright
 
 from pipeline import services
 from pipeline.models import Enrollment, Flow, Step
-from userprofile.models import BootCampSession
+from bootcamp.models import BootCampSession
 
 from .old_pipeline import seed_fresh_flows
 from .test_dashboard import person

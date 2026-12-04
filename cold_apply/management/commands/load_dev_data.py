@@ -15,7 +15,8 @@ from cold_apply.tests.factories import (
     UserFactory,
 )
 from resume.models import Degree, Organization, Position
-from userprofile.models import BootCampSession, Profile, ServicePackage
+from bootcamp.models import BootCampSession
+from userprofile.models import Profile, ServicePackage
 
 User = get_user_model()
 

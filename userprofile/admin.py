@@ -1,7 +1,7 @@
 from django.contrib import admin
 
 from .guards import can_review_veteran_status
-from .models import BootCampSession, Comment, Profile, ServicePackage, VeteranProfile
+from .models import Comment, Profile, ServicePackage, VeteranProfile
 
 USER_SEARCH_FIELDS = ("user__email", "user__first_name", "user__last_name")
 
@@ -72,12 +72,6 @@ class CommentAdmin(admin.ModelAdmin):
     )
 
 
-class BootCampSessionAdmin(admin.ModelAdmin):
-    list_display = ("start_date", "created_at")
-    ordering = ("-start_date",)
-
-
-admin.site.register(BootCampSession, BootCampSessionAdmin)
 admin.site.register(Comment, CommentAdmin)
 admin.site.register(Profile, ProfileAdmin)
 admin.site.register(ServicePackage, ServicePackageAdmin)
