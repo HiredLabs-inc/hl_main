@@ -24,6 +24,7 @@ Design and development ideas that came up during other work and are **not bugs**
 | IDEA-008 | In progress | hlagents   | Move agents to Google AI APIs where possible                                         |
 | IDEA-009 | Planned     | cold_apply | Parse an uploaded resume into experience, education, companies, titles and locations |
 | IDEA-010 | Planned     | whole_site | Add dark-mode option                                                                 |
+| IDEA-011 | In progress | accounts   | Signup: pick services (resume & job search, boot camp) and self-identify as veteran or formerly incarcerated |
 | IDEA-012 | Planned     | bootcamp   | Automate boot camp confirmation: in-site forms, confirmations, pre-course info, reminders and countdown emails |
 
 ---
@@ -76,6 +77,12 @@ Design and development ideas that came up during other work and are **not bugs**
 - **Plan:** `docs/designs/planned/dark-mode.md` (drafted 2026-10-29): stages D1 (tokens and switcher), D2 (staff), D3 (public, account, onboarding), D4 (legacy cold_apply and shared pieces), D5 (check and merge).
 - **What:** users and site visitors can select dark or light mode, and the site defaults to the system setting.
 - **Notes:** It's only white background now.
+
+## IDEA-012 — Boot camp confirmation automation
+- **Status:** Planned · **Area:** bootcamp (new app) · **Source:** Jeff's request (2026-12-03)
+- **Plan:** `docs/designs/planned/bootcamp-automation.md` (drafted 2026-12-03, not agreed): stages BA1 (foundations, steps migration), BA2 (forms), BA3 (schedule and emails), BA4 (staff pages), BA5 (infra and rollout).
+- **What:** replace the manual Google Docs, Sheets and Forms steps of Boot Camp on-boarding. The site hosts the commitment form and the pre- and post-course surveys, and sends enrollment confirmations (with a calendar invite), pre-course information as the start date approaches, form reminders, and countdown emails that keep applicants warm between signup and the course start. Waitlisted people get a welcome and occasional "still interested?" check-ins.
+- **Notes:** builds on `BootCampSession`/`BootCampSeat` (`userprofile/bootcamp.py`) and the `send_signup_reminders` Cloud Run Job pattern. Changes the 2026-10-20 rule that assigning a session moves people to Send Enrollment Confirmation. Shares a send-and-record helper with IDEA-006's check-in emails. Needs the current Google Forms and email texts to seed questions and templates.
 
 ## IDEA-012 — Boot camp confirmation automation
 - **Status:** Planned · **Area:** bootcamp (new app) · **Source:** Jeff's request (2026-12-03)
