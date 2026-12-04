@@ -1,5 +1,5 @@
 import importlib
-from datetime import UTC, date, datetime
+from datetime import date, datetime, timezone
 from unittest import mock
 
 from django.apps import apps as global_apps
@@ -14,7 +14,7 @@ confirmed_step = importlib.import_module("bootcamp.migrations.0003_confirmed_ste
 BEFORE_MOVE = [("userprofile", "0027_remove_profile_bootcamp")]
 BEFORE_STEPS = [("bootcamp", "0002_session_details_and_automation")]
 AFTER_STEPS = [("bootcamp", "0003_confirmed_step")]
-ENTERED = datetime(2026, 11, 1, 12, 0, tzinfo=UTC)
+ENTERED = datetime(2026, 11, 1, 12, 0, tzinfo=timezone.utc)  # noqa: UP017 (3.10 image)
 
 
 class MigrationTestCase(TransactionTestCase):
