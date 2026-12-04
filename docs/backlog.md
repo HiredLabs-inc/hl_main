@@ -25,6 +25,7 @@ Design and development ideas that came up during other work and are **not bugs**
 | IDEA-009 | Planned     | cold_apply | Parse an uploaded resume into experience, education, companies, titles and locations |
 | IDEA-010 | Planned     | whole_site | Add dark-mode option                                                                 |
 | IDEA-012 | Planned     | bootcamp   | Automate boot camp cohorts: partner outreach, in-site forms, confirmations, pre-course info, reminders and countdown emails |
+| IDEA-013 | Planned     | whole_site | Modular architecture: slim images, a separate browser service, enforced app layers, reusable packages (login flow first) |
 
 ---
 
@@ -82,6 +83,12 @@ Design and development ideas that came up during other work and are **not bugs**
 - **Plan:** `docs/designs/planned/bootcamp-automation.md` (draft 2, 2026-12-04: Jeff's answers folded in, §5.2 proposals and three open items left): stages BA1 (foundations, session models moved, editable copy, steps migration, fixtures), BA2 (forms), BA3 (applicant emails), BA4 (partner outreach), BA5 (staff pages), BA6 (infra and rollout). Current forms and email texts are in `docs/designs/reference/`.
 - **What:** replace the manual Google Docs, Sheets, Forms and Gmail steps of a boot camp cohort. The site emails community partners the announcement and two reminders with the flyer. The site hosts the commitment form and the pre- and post-course surveys, and sends enrollment confirmations (with a calendar invite), pre-course information as the start date approaches, form reminders, and countdown emails that keep applicants warm between signup and the course start. Waitlisted people get a welcome and a check-in every 60 days. The commitment is soft ("No" flags for staff, never blocks), email copy is editable in admin, and JSON fixtures load test applicants and partners into dev and stage.
 - **Notes:** moves `BootCampSession`/`BootCampSeat` and `userprofile/bootcamp.py` into a new `bootcamp` app, and follows the `send_signup_reminders` Cloud Run Job pattern. Partners are the Outreach leads on the Partner step. Changes the 2026-10-20 rule that assigning a session moves people to Send Enrollment Confirmation. Shares a send-and-record helper with IDEA-006's check-in emails. No self-service for applicants in this iteration (IDEA-004).
+
+## IDEA-013 — Modular architecture and reusable packages
+- **Status:** Planned · **Area:** whole_site (infra, all apps) · **Source:** Jeff's request (2026-12-04)
+- **Plan:** `docs/designs/planned/modular-architecture.md` (draft 1, 2026-12-04, not agreed): stages M0 (baseline), M1 (slim image), M2 (scientific stack), M3 (browser service), M4 (app boundaries), M5 (`hl-accounts` and `hl-tasks` packages), M6 (project template). Proposals in §5.2 and open items in §7.
+- **What:** make hl_main more modular to cut image size and memory and to make it easier to maintain and extend. Turn sections other projects could use, such as the login flow, into reusable packages and a project template.
+- **Notes:** the single image is 4.77 GB, and about 2.8 GB of it is Playwright browsers installed twice (Node and Python). Only Chromium is used, for resume PDFs and job scraping. The design keeps one Django codebase and one database (a modular monolith), and adds one new service, `hl-browser`, with no database. The apps import each other in cycles (`userprofile` ↔ `cold_apply`, `userprofile` ↔ `pipeline`, `pipeline` ↔ `hlagents`), and those have to break before the login flow can be extracted. M4 should follow IDEA-012's BA stages.
 
 ## Completed
 | ID | Status | Area | Summary |
