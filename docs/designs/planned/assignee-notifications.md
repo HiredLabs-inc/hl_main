@@ -87,4 +87,4 @@ Neither email writes an Activity row. They're internal nudges to staff, not cont
 - **Volunteers:** lead-flow volunteers get these emails too. Confirm that's wanted.
 
 ## Dependency on IDEA-011 (signup services and status)
-Triage (IDEA-011) now assigns a staff member. The assigned email should hook that path: `pipeline.services.complete_triage` with an assignee, and the assign action. Auto-enrollment after verification has no assignee, so it sends nothing (`docs/designs/planned/signup-services-and-status.md` §3.5).
+Triage (IDEA-011) now assigns a staff member. The assigned email should hook that path: `pipeline.services.complete_triage` with an assignee, and the assign action. Auto-enrollment after verification has no assignee, so it sends nothing (`docs/designs/completed/signup-services-and-status.md` §3.5).

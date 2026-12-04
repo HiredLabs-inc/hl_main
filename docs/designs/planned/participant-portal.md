@@ -135,4 +135,4 @@ Each stage ends with passing tests and can be merged into develop on its own. P1
 - **IDEA-005 V2 overlap:** when staff move to `cold_apply.view_all_participants`, `can_use_portal`'s staff branch should use the same permission. Whichever lands second makes the change.
 
 ## Dependency on IDEA-011 (signup services and status)
-The portal must not show formerly incarcerated status or the verification step (IDEA-011 §3.6). Service edits from the portal should use the same rules: ticking a service enrolls a verified person, unticking doesn't end an enrollment (`docs/designs/planned/signup-services-and-status.md` §3.5).
+The portal must not show formerly incarcerated status or the verification step (IDEA-011 §3.6). Service edits from the portal should use the same rules: ticking a service enrolls a verified person, unticking doesn't end an enrollment (`docs/designs/completed/signup-services-and-status.md` §3.5).

@@ -2,7 +2,7 @@
 
 Branches `feature/idea-008-tools` (effort T), then `feature/idea-008-search` (effort S), then `feature/idea-008-move` (effort M), each from `develop`.
 
-> **Status:** design agreed with Jeff on 2026-10-28 (§7). T, S and M are built, on `feature/idea-008-tools`, `feature/idea-008-search` and `feature/idea-008-move`, each branched from the one before (§9). Next: stage, then remove Tavily (§9 M checklist).
+> **Status:** design agreed with Jeff on 2026-10-28 (§7). T, S and M are merged into develop (522ab4e, a9ab22c, ea929c7) and released in 3.4.3 (§9). Left: remove Tavily (§3.5). `tavily-python` is still in `requirements.txt`, and `TAVILY_API_KEY` is still in `hl_main/settings/base.py` and `cloud.py`.
 
 ## 1. Context
 IDEA-008 in `docs/backlog.md`: run the agents (funding, outreach and future ones) on Google's APIs on Vertex AI instead of Ollama Cloud and Tavily.
