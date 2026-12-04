@@ -398,7 +398,8 @@ Each stage ends with passing tests. BA2–BA5 depend on BA1, and BA3 depends on 
 **Answer**  Keep the proposed s - 10
 - **The next cohort's start date.** If it comes before BA6 can ship, run that cohort by hand and turn automation on for the one after. Alternatively, build BA4 (partner outreach) right after BA1, so at least the partner emails are automated in time.
 **Answer** Start date = Jan 12, 2027, so plenty of time to implement this and fire off the first automated flow with partners.
-- **Fixture ids and number formatting** (found in BA1). `loaddata` moves each table's id sequence past the fixture's ids, so after loading it on stage every new row gets an id above 900000. `USE_THOUSAND_SEPARATOR = True` then renders those ids as "900,013" wherever a template prints a raw pk (option values, `hx-vals`, element ids, about 50 places), which breaks the dashboard's selects and htmx targets. Prod hits the same bug once any table passes id 1000. Fix before stage loads the fixture (BA6): turn the setting off, or add `|unlocalize` to those templates. The fixture tests reset the sequences afterwards, so the test suite isn't affected.
+- **Fixture ids and number formatting** (found in BA1). `loaddata` moves each table's id sequence past the fixture's ids, so after loading it on stage every new row gets an id above 900000. With `USE_THOUSAND_SEPARATOR = True` those ids rendered as "900,013" wherever a template prints a raw pk, which breaks the dashboard's selects and htmx targets (and prod would hit it past id 1000).
+**Answer** Turn off the separator (done in BA1).
 
 ## 8. Changes from draft 1
 - **Added:** partner outreach (§3.5), the session `flyer` and `partner_outreach_enabled`, test fixtures (§3.10), natural keys for `Flow` and `Step`, and staff-editable email copy (§3.3).

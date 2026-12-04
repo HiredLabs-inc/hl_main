@@ -156,8 +156,9 @@ USE_I18N = True
 
 USE_TZ = True
 
-# Format nubmers with thousands separators
-USE_THOUSAND_SEPARATOR = True
+# Off: raw ids in templates (option values, hx-vals, element ids) must not
+# render as "1,234" (IDEA-012 BA1).
+USE_THOUSAND_SEPARATOR = False
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/4.1/howto/static-files/
