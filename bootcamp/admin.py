@@ -1,10 +1,20 @@
 from django.contrib import admin
 from django.db.models import Count
-from django.utils.html import format_html
+from django.utils.html import format_html, format_html_join
 
 from . import touchpoints
+from .applicant_forms import answer_text
 from .forms import SessionForm
-from .models import BootCampAutomation, BootCampSession, EmailTemplate, Message
+from .models import (
+    FORM_PLACEHOLDERS,
+    BootCampAutomation,
+    BootCampSession,
+    EmailTemplate,
+    FormRequest,
+    FormTemplate,
+    Message,
+    Question,
+)
 from .rendering import render
 
 SAMPLE_UNSUBSCRIBE_URL = "https://hiredlabs.org/bootcamp/partners/unsubscribe/sample/"
@@ -149,3 +159,116 @@ class BootCampAutomationAdmin(admin.ModelAdmin):
     list_filter = ("paused",)
     raw_id_fields = ("enrollment",)
     readonly_fields = ("paused_by", "paused_at")
+
+
+class QuestionInline(admin.StackedInline):
+    model = Question
+    extra = 0
+    fields = (
+        ("order", "kind", "required"),
+        "text",
+        "help_text",
+        ("choices", "allow_other"),
+        ("scale_min", "scale_max", "scale_min_label", "scale_max_label"),
+        "expected",
+    )
+
+
+@admin.register(FormTemplate)
+class FormTemplateAdmin(admin.ModelAdmin):
+    """Staff edit the questions. Answers already given keep the question text
+    they were asked with (design §3.7)."""
+
+    list_display = ("title", "kind", "active", "question_count", "request_count")
+    list_filter = ("kind", "active")
+    inlines = [QuestionInline]
+    readonly_fields = ("allowed_placeholders",)
+    fields = ("kind", "title", "intro", "active", "allowed_placeholders")
+
+    def get_queryset(self, request):
+        return (
+            super()
+            .get_queryset(request)
+            .annotate(
+                question_total=Count("questions", distinct=True),
+                request_total=Count("requests", distinct=True),
+            )
+        )
+
+    @admin.display(description="Questions", ordering="question_total")
+    def question_count(self, obj):
+        return obj.question_total
+
+    @admin.display(description="Sent", ordering="request_total")
+    def request_count(self, obj):
+        return obj.request_total
+
+    @admin.display(description="Placeholders you can use")
+    def allowed_placeholders(self, obj):
+        return format_html(
+            "{}<br>In the title, intro and questions. Write {{{{ and }}}} for a "
+            "literal brace.",
+            ", ".join(f"{{{name}}}" for name in FORM_PLACEHOLDERS),
+        )
+
+    def has_delete_permission(self, request, obj=None):
+        # Sent forms keep their template; make it inactive instead
+        if obj is not None and obj.requests.exists():
+            return False
+        return super().has_delete_permission(request, obj)
+
+
+@admin.register(FormRequest)
+class FormRequestAdmin(admin.ModelAdmin):
+    """Read only: staff reopen and resend from the person panel"""
+
+    list_display = (
+        "enrollment",
+        "kind",
+        "session",
+        "sent_at",
+        "submitted_at",
+        "flagged",
+    )
+    list_filter = ("kind", "session", ("submitted_at", admin.EmptyFieldListFilter))
+    list_select_related = ("enrollment__person", "session", "response")
+    search_fields = ("enrollment__person__email", "enrollment__person__first_name")
+    fields = (
+        "enrollment",
+        "kind",
+        "session",
+        "template",
+        "created_at",
+        "sent_at",
+        "submitted_at",
+        "answers",
+    )
+    readonly_fields = fields
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    @admin.display(boolean=True, description="Check")
+    def flagged(self, obj):
+        response = getattr(obj, "response", None)
+        return response.flagged if response else None
+
+    @admin.display(description="Answers")
+    def answers(self, obj):
+        response = getattr(obj, "response", None)
+        if response is None:
+            return "Not submitted."
+        return format_html(
+            "<ol>{}</ol>",
+            format_html_join(
+                "",
+                "<li><strong>{}</strong><br>{}</li>",
+                (
+                    (item["question_text"], answer_text(item))
+                    for item in response.answers
+                ),
+            ),
+        )

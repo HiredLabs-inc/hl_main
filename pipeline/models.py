@@ -246,6 +246,7 @@ class Activity(models.Model):
         STATUS_CHANGE = "status_change", "Status change"
         DOCUMENT_OPENED = "document_opened", "Document opened"
         SESSION_CHANGE = "session_change", "Boot camp session"
+        FORM = "form", "Boot camp form"
         # Leads (hlagents)
         LEAD_FOUND = "lead_found", "Found by agent"
         LEAD_IMPORTED = "lead_imported", "Imported"

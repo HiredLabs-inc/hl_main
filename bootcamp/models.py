@@ -307,3 +307,206 @@ class BootCampAutomation(models.Model):
     def __str__(self) -> str:
         state = "paused" if self.paused else "on"
         return f"Emails {state} for {self.enrollment.label}"
+
+
+# Placeholders form titles, intros and questions may use (design §3.7)
+FORM_PLACEHOLDERS = ("first_name", "start_date", "end_date", "schedule", "start_time")
+
+
+class FormTemplateManager(models.Manager):
+    def get_by_natural_key(self, kind, title):
+        return self.get(kind=kind, title=title)
+
+
+class FormTemplate(models.Model):
+    """A form applicants fill in from an emailed link: the commitment form, or
+    the pre- or post-course survey (design §3.7). One template per kind is
+    active; new requests use it."""
+
+    class Kind(models.TextChoices):
+        COMMITMENT = "commitment", "Commitment form"
+        PRE_COURSE = "pre_course", "Pre-course survey"
+        POST_COURSE = "post_course", "Post-course survey"
+
+    kind = models.CharField(max_length=20, choices=Kind.choices)
+    title = models.CharField(max_length=200)
+    intro = models.TextField(
+        blank=True,
+        help_text="Shown above the questions. Plain text with light Markdown, "
+        "like the email copy.",
+    )
+    active = models.BooleanField(
+        default=True, help_text="New form links use the active form of each kind."
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = FormTemplateManager()
+
+    class Meta:
+        ordering = ["kind", "-active", "title"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["kind"],
+                condition=models.Q(active=True),
+                name="bootcamp_one_active_form",
+                violation_error_message="Another form of this kind is active. "
+                "Make it inactive first.",
+            ),
+            models.UniqueConstraint(
+                fields=["kind", "title"], name="bootcamp_form_title_unique"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return self.title
+
+    def natural_key(self):
+        return (self.kind, self.title)
+
+    def clean(self):
+        errors = {}
+        for field in ("title", "intro"):
+            problems = check(getattr(self, field), FORM_PLACEHOLDERS)
+            if problems:
+                errors[field] = problems
+        if errors:
+            raise ValidationError(errors)
+
+
+class Question(models.Model):
+    class Kind(models.TextChoices):
+        SHORT = "short", "Short text"
+        PARAGRAPH = "paragraph", "Paragraph"
+        CHOICE = "choice", "One choice"
+        CHOICES = "choices", "Several choices"
+        SCALE = "scale", "Scale"
+
+    CHOICE_KINDS = (Kind.CHOICE, Kind.CHOICES)
+    OTHER = "Other"
+
+    template = models.ForeignKey(
+        FormTemplate, on_delete=models.CASCADE, related_name="questions"
+    )
+    order = models.PositiveSmallIntegerField(default=0)
+    text = models.TextField()
+    help_text = models.CharField(max_length=300, blank=True)
+    required = models.BooleanField(default=True)
+    kind = models.CharField(max_length=20, choices=Kind.choices)
+    choices = models.TextField(
+        blank=True, help_text="One per line, for the choice kinds."
+    )
+    allow_other = models.BooleanField(
+        default=False, help_text='Adds "Other: ___" to a choice question.'
+    )
+    scale_min = models.PositiveSmallIntegerField(default=1)
+    scale_max = models.PositiveSmallIntegerField(default=10)
+    scale_min_label = models.CharField(max_length=50, blank=True)
+    scale_max_label = models.CharField(max_length=50, blank=True)
+    expected = models.CharField(
+        max_length=200,
+        blank=True,
+        help_text="Optional. Any other answer (Other included) flags the "
+        "response for staff to check; it never stops it being submitted.",
+    )
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self) -> str:
+        return self.text[:80]
+
+    @property
+    def choice_list(self) -> list:
+        return [line.strip() for line in self.choices.splitlines() if line.strip()]
+
+    def clean(self):
+        errors = {}
+        for field in ("text", "help_text"):
+            problems = check(getattr(self, field), FORM_PLACEHOLDERS)
+            if problems:
+                errors[field] = problems
+        choices = self.choice_list
+        if self.kind in self.CHOICE_KINDS and not choices:
+            errors["choices"] = "List the choices, one per line."
+        if self.kind == self.Kind.SCALE and self.scale_min >= self.scale_max:
+            errors["scale_max"] = "The top of the scale must be above the bottom."
+        if self.expected:
+            if self.kind == self.Kind.CHOICE:
+                allowed = choices
+            elif self.kind == self.Kind.SCALE:
+                allowed = [str(n) for n in range(self.scale_min, self.scale_max + 1)]
+            else:
+                allowed = None
+            if allowed is None:
+                errors["expected"] = (
+                    "Only one-choice and scale questions can have an expected answer."
+                )
+            elif self.expected not in allowed:
+                errors["expected"] = "The expected answer must be one of the choices."
+        if errors:
+            raise ValidationError(errors)
+
+    def flags(self, answer) -> bool:
+        """This answer isn't the expected one"""
+        return bool(self.expected) and str(answer) != self.expected
+
+
+class FormRequest(models.Model):
+    """A form sent to one Boot Camp enrollment for one session. Its link opens
+    the form without logging in (bootcamp.applicant_forms)."""
+
+    enrollment = models.ForeignKey(
+        "pipeline.Enrollment",
+        on_delete=models.CASCADE,
+        related_name="bootcamp_form_requests",
+    )
+    session = models.ForeignKey(
+        BootCampSession, on_delete=models.PROTECT, related_name="form_requests"
+    )
+    template = models.ForeignKey(
+        FormTemplate, on_delete=models.PROTECT, related_name="requests"
+    )
+    # The template's kind, kept here so each kind is requested once per session
+    kind = models.CharField(max_length=20, choices=FormTemplate.Kind.choices)
+    created_at = models.DateTimeField(default=timezone.now)
+    # When the link was last emailed
+    sent_at = models.DateTimeField(null=True, blank=True)
+    submitted_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["session__start_date", "kind"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["enrollment", "kind", "session"],
+                name="bootcamp_form_request_once",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.get_kind_display()} for {self.enrollment.label}"
+
+    def save(self, *args, **kwargs):
+        if self.template_id and not self.kind:
+            self.kind = self.template.kind
+        super().save(*args, **kwargs)
+
+    @property
+    def is_submitted(self) -> bool:
+        return self.submitted_at is not None
+
+
+class FormResponse(models.Model):
+    """The answers to a form request. answers is a list of {question_id,
+    question_text, answer, other_text}; each keeps the question as it was
+    asked, so editing a question later leaves old answers as they were."""
+
+    request = models.OneToOneField(
+        FormRequest, on_delete=models.CASCADE, related_name="response"
+    )
+    answers = models.JSONField(default=list)
+    # An answer wasn't its question's expected one: staff check the commitment
+    flagged = models.BooleanField(default=False)
+    submitted_at = models.DateTimeField(default=timezone.now)
+
+    def __str__(self) -> str:
+        return f"Answers to {self.request}"
