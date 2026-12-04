@@ -209,13 +209,41 @@ Steps where the site now does the work become pass-through, and the ones nobody 
 
 ## 7. Open items
 - **The current forms and emails.** Jeff to share the current commitment form, pre- and post-course surveys and the email texts staff send, so BA2 seeds the same questions and BA3's templates start from what works. (Claude can read them from Google Drive if given the links.)
+**Answer** Refer to /docs/designs/reference/boot-camp-forms.md  and /docs/designs/referenc/boot-camp-messages.md
 - **Offsets.** Are 28, 14, 10, 7, 3, 1 and 0 days right for six-week cohorts that may be announced only a few weeks ahead? Is a 60-day waitlist check-in too often, or not often enough?
+**Answer** Those timeframes are correct for both the countdown and the waitlist check-in.
 - **Commitment deadline.** When it passes, should the site release the seat automatically (move to Never Committed and offer the seat to the next waitlisted person), or only flag it, as proposed?
+**Answer** Move to never committed then stop - do not interact with waitlisted people. That will be done manually by staff.
 - **Capacity.** Should seats be capped, with the waitlist invite refusing past `capacity` and released seats offered to the next person automatically? This design only warns.
+**Answer** No capacity. New sessions can be started if enrolment is suddenly much more than it has been historically.
 - **Dropped students and the post-course survey.** Same survey, a shorter exit survey, or none?
+**Answer** Same survey - the existing post-course survey covers that scenario in the heading, and everyone gets one form.
 - **Editing email copy without a deploy.** Templates are files, as all site emails are today. If staff want to change wording between cohorts, a DB-stored subject and body per touchpoint, edited in admin and falling back to the file, is a contained add-on.
+**Answer** Yes, the content that may change in the templates should be available for edit by staff in the django admin panel without needing any development cycle.
 - **Staff alerts.** Should *Commitment overdue* and *Leaving* also email the assignee (fits IDEA-001's digest), or is the dashboard enough?
+**Answer** Dashboard is enough - leave this for IDEA-001's implementation.
 - **Reply-To.** One shared inbox (`info@hiredlabs.org`) or a boot camp-specific address?
+**Answer** `info@hiredlabs.org`
 - **Past cohorts.** Import existing Google Sheets responses for the record, or start fresh with the next cohort?
+**Answer** Start with the upcoming cohort. There are ~3 approved applicants in the pipeline on prod now that will need commitment forms soon, but they were referrals or random organic site traffic. The full cycle (see Additions below) is about to kick off, since we just set a date.
 - **Moving the session models** from `userprofile` into `bootcamp` once this lands, so all boot camp code is in one app.
+**Answer** Approved.
 - **Participant portal (IDEA-004).** When it exists, logged-in applicants should see their session, forms and the "can't make it" options there too; the token pages stay for email.
+**Answer** Out of scope - can be handled in IDEA-004. this iteration has no self-service for participants. Participants/applicants can interact with staff via email/phone for any form corrections or changes.
+
+**Additions** 
+A. INCLUDE PARTNER OUTREACH
+The outreach section of hl_main should also be included as a step in the boot camp automated message process. Here's the full boot camp cohort iteration:
+1. staff sets start date (manual - django admin, doesn't need automation, but can be moved out of django admin according to the proposal in the draft §3.7)
+2. staff compiles list of community partners and enures it's up to date (manual - keeping list up-to-date will remain manual, but the list can be kept in the outreach partners db instead of spreadsheets)
+3. staff sends email blast with standard message to all listed community partners announcing the start date. There is always a flyer with .pdf attachment - partners expect this. (manual - needs automation).
+4. Staff sends reminders to community partners (manual - needs automation)
+5. Applicants start signing up through the website, and the flow drafted above begins.
+
+B. SEED_DATA
+
+Add fixtures that can be loaded in dev and staging with test users, so that we have enough users to test these things manually in those environments without having to step through the full login flow each time. No need for helper scripts or anything fancy, just the .json fixtures to load.
+
+**Comments on Draft**
+
+3.3 Forms says, "Commitment checks: the commitment template's required "agree" questions are the commitment itself (attend both weekly classes for six weeks, and so on). If any is unchecked, the form doesn't submit." This is far too strict. People should be able to partially commit, or flat out say they can't commit to it. The "required" language on our website is just for motivation - we aren't really hardasses aobut it. Some participants have done entire courses, but had a conflict on one of the days, so only attended half of the live sessions. They let us know through the commitment form by marking "no" and leaving a comment to explain. The course is very flexible, and the commitment form is a very soft filter attempting to gain a minimum buy-in to help gauge who will actually show up on day one. So far, most people who fill out the form show up.
