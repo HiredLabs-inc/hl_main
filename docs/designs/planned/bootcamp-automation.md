@@ -393,8 +393,11 @@ Each stage ends with passing tests. BA2–BA5 depend on BA1, and BA3 depends on 
 
 ## 7. Open items
 - **Inclusive copy.** Drafted for review on 2026-12-04 in `docs/designs/reference/boot-camp-messages-inclusive.md`, with four questions at its end. Once approved, the seeds use it. It adds three placeholders to §3.3's list, `{start_time}`, `{next_session}` and `{discord_url}`, and the last needs a `BOOTCAMP_DISCORD_URL` setting.
+**Answer**  Drafts approved - questions answered in docs/designs/reference/boot-camp-messages-inclusive.md
 - **Pre-course survey timing.** The reference note says to send the survey on the Friday before class (S − 4). The offsets Jeff confirmed put it at S − 10. This draft keeps S − 10 (§5.2 item 7). Confirm, or move it to S − 4.
+**Answer**  Keep the proposed s - 10
 - **The next cohort's start date.** If it comes before BA6 can ship, run that cohort by hand and turn automation on for the one after. Alternatively, build BA4 (partner outreach) right after BA1, so at least the partner emails are automated in time.
+**Answer** Start date = Jan 12, 2027, so plenty of time to implement this and fire off the first automated flow with partners.
 
 ## 8. Changes from draft 1
 - **Added:** partner outreach (§3.5), the session `flyer` and `partner_outreach_enabled`, test fixtures (§3.10), natural keys for `Flow` and `Step`, and staff-editable email copy (§3.3).

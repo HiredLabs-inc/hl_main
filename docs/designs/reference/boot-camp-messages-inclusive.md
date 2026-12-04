@@ -220,6 +220,17 @@ If formerly incarcerated applicants need their own Intake emails, such as an inc
 
 ## Questions for Jeff
 1. **Partner subject lines.** The drafts drop "for Veterans" and lead with the start date. Many partners are veteran organizations. Do you want to name both groups in the subject ("for veterans and people who have been incarcerated"), or keep the subject neutral as drafted?
+
+**Answer**  Keep the neutral as drafted.
+
 2. **Priority for people who have been incarcerated.** The drafts mention priority only for enlisted veterans. Once the formerly incarcerated criteria are set, should these emails say anything about priority or a waitlist for that group?
+
+**Answer** Out of scope and irrelevant, since there are no criteria to reference. The content of these emails can be changed later regardless.
+
 3. **Separate partner lists.** Reentry organizations may join the partner list. Would you rather send them their own version of the announcement? That would need a tag or segment on Outreach leads, which IDEA-012 doesn't have yet.
+
+**Answer** Unnecessary. Community partners are monolith from Hired Labs' perspective - it doesn't matter which portion of the community served by Hired Labs partners interact with, and nothing about the services are sepcific to either population. Analysis can be done through participants' statuses alone. Tracking partner org focus is useless.
+
 4. **The Discord link.** The original is an invite link (`discord.gg/...`), and those can expire. Is there a permanent invite to put in a `BOOTCAMP_DISCORD_URL` setting?
+
+**Answer** The stable link = https://discord.gg/at8z4NE2ZR there is no `BOOTCAMP_DISCORD_URL`, but it can be added. 
