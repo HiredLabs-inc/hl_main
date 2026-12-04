@@ -1,5 +1,6 @@
 """Boot Camp enrollments and the sessions (cohorts) they're placed in. A Boot
-Camp enrollment without a session is on the waitlist."""
+Camp enrollment without a session is on the waitlist. Moved from
+userprofile/bootcamp.py (IDEA-012)."""
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -12,8 +13,10 @@ from .models import BootCampSeat, BootCampSession
 
 FLOW_SLUG = "boot-camp"
 WAITLIST = "Waitlist"
-# Where a session moves people, unless they're already at or past it (Jeff, 2026-10-20)
-CONFIRMATION_STEP = "Send Enrollment Confirmation"
+# Where a seat moves people (IDEA-012 §3.9): to get the commitment form, or
+# straight to Confirmed if they've already committed to that session
+COMMITMENT_STEP = "Send Commitment Form"
+CONFIRMED_STEP = "Confirmed"
 
 
 def is_boot_camp(enrollment: Enrollment) -> bool:
@@ -79,30 +82,45 @@ def status_rule(enrollment: Enrollment, refusals):
         )
 
 
-def _confirmation_step(enrollment):
-    """The step a new session moves this enrollment to, or None to leave it where
-    it is: when the flow has no confirmation step, or they're already at or after
-    it in its phase (calendar invite, active student...). People elsewhere, such
-    as the Wait List phase, move."""
-    target = Step.objects.filter(
-        phase__flow=enrollment.flow, title=CONFIRMATION_STEP
-    ).first()
+def has_committed(enrollment: Enrollment, session) -> bool:
+    """They submitted the commitment form for this session. The forms arrive in
+    BA2 (design §3.7); until then nobody has."""
+    return False
+
+
+def _seat_step(enrollment, session):
+    """The step a seat in session moves this enrollment to, or None to leave it
+    where it is: when the flow lacks the step, or they're already at or after
+    Confirmed in its phase, or on a final step such as Graduated. People on the
+    Wait List move."""
+    title = CONFIRMED_STEP if has_committed(enrollment, session) else COMMITMENT_STEP
+    steps = {
+        step.title: step
+        for step in Step.objects.filter(
+            phase__flow=enrollment.flow, title__in=(title, CONFIRMED_STEP)
+        )
+    }
+    target, confirmed = steps.get(title), steps.get(CONFIRMED_STEP)
     current = enrollment.current_step
-    if target is None or (
-        current.phase_id == target.phase_id
-        and (current.order, current.pk) >= (target.order, target.pk)
+    if target is None or current.completes_flow:
+        return None
+    if (
+        confirmed is not None
+        and current.phase_id == confirmed.phase_id
+        and (current.order, current.pk) >= (confirmed.order, confirmed.pk)
     ):
         return None
-    return target
+    return None if current.pk == target.pk else target
 
 
 @transaction.atomic
 def assign_session(enrollment: Enrollment, session, actor):
     """Give a Boot Camp enrollment a seat in session, or put it back on the
     waitlist when session is None. Recorded on the person's timeline. A seat
-    also moves an open enrollment on to Send Enrollment Confirmation (see
-    _confirmation_step); returns that step if they moved, otherwise None. Ended
-    enrollments can be given a session too, to record which cohort they were in."""
+    also moves an open enrollment to Send Commitment Form, or to Confirmed if
+    they've committed to that session (see _seat_step); returns that step if
+    they moved, otherwise None. Ended enrollments can be given a session too,
+    to record which cohort they were in."""
     enrollment = (
         Enrollment.objects.select_for_update(of=("self",))
         .select_related("flow")
@@ -134,7 +152,7 @@ def assign_session(enrollment: Enrollment, session, actor):
         actor=actor,
     )
     step = (
-        _confirmation_step(enrollment) if session and not enrollment.is_ended else None
+        _seat_step(enrollment, session) if session and not enrollment.is_ended else None
     )
     if step is not None:
         services.move_to_step(enrollment, step, actor)

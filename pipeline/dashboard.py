@@ -13,7 +13,8 @@ from django.db.models.functions import Coalesce
 from django.http import QueryDict
 from django.utils import timezone
 
-from userprofile import bootcamp
+from bootcamp import services as bootcamp
+from bootcamp.models import BootCampSession
 
 from .guards import can_work_lead_flows, lead_workers_q
 from .models import Activity, Enrollment, Flow, Phase, Step
@@ -73,7 +74,7 @@ class DashboardFilters(forms.Form):
                 ("waitlist", bootcamp.WAITLIST),
             ] + [
                 (str(session.pk), session.label)
-                for session in bootcamp.BootCampSession.objects.all()
+                for session in BootCampSession.objects.all()
             ]
         else:
             del self.fields["session"]

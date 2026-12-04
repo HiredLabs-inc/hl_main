@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     # hiredlabs apps
     "cold_apply.apps.ColdApplyConfig",
     "pipeline.apps.PipelineConfig",
+    "bootcamp.apps.BootcampConfig",
     "rates.apps.RatesConfig",
     "releases.apps.ReleasesConfig",
     "resume.apps.ResumeConfig",
@@ -219,6 +220,16 @@ TURNSTILE_SECRET_KEY = env(
 
 # Where comments from the contact form are emailed (userprofile.views.contact).
 COMMENT_NOTIFICATION_EMAILS = ["info@hiredlabs.org"]
+
+# Boot camp automation (docs/designs/planned/bootcamp-automation.md §3.6).
+# The kill switch stops every boot camp email, to applicants and partners.
+BOOTCAMP_AUTOMATION_ENABLED = env.bool("BOOTCAMP_AUTOMATION_ENABLED", default=False)
+BOOTCAMP_REPLY_TO = "info@hiredlabs.org"
+# Partners with this many bounces or more get no outreach (§3.5)
+BOOTCAMP_PARTNER_MAX_BOUNCES = 3
+# Partner emails sent per run of send_bootcamp_messages (§3.5)
+BOOTCAMP_PARTNER_BATCH = 50
+BOOTCAMP_DISCORD_URL = "https://discord.gg/at8z4NE2ZR"
 
 # Web search for hlagents (docs/designs/completed/hlagents.md §3.7). Provider keys are read from the
 # env var named by each ProviderConfig.secret_env.

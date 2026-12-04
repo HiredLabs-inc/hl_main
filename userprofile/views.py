@@ -13,6 +13,7 @@ from django.views.decorators.http import require_POST
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
+from bootcamp.models import BootCampSession
 from userprofile.guards import (
     is_volunteer,
     status_reviewer_required,
@@ -41,7 +42,7 @@ from .forms import (
     CommentForm,
 )
 from . import testimonials
-from .models import BootCampSession, OnboardingStep, Profile, VeteranProfile
+from .models import OnboardingStep, Profile, VeteranProfile
 
 from hl_main.gcs import SIGNED_URL_EXPIRATION, generate_signed_url
 from pipeline import services

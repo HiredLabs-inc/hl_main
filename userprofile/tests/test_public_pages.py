@@ -5,7 +5,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from userprofile.context_processors import DONATE_URL
-from userprofile.models import BootCampSession
+from bootcamp.models import BootCampSession
 
 PUBLIC_PAGES = [
     "home",

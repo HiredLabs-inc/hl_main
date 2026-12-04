@@ -1,0 +1,6 @@
+{% autoescape off %}{{ body }}
+
+Questions? Reply to this email.{% if partner %}
+
+Don't want these emails? Unsubscribe: {{ unsubscribe_url }}{% endif %}
+{% endautoescape %}
