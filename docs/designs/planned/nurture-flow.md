@@ -140,4 +140,4 @@ Then a one-time **re-permission pass** (stage NF4): a management command `send_n
 - **Prod numbers:** the 121 is from 2026-10-19. Recount before NF4.
 
 ## Dependency on IDEA-011 (signup services and status)
-Triage no longer picks flows by default (IDEA-011). People reach Nurture through the optional extra-flows choice on the triage form, or *Enroll in more flows* once out of Intake. Keep the extra-flows choice on triage, or Nurture won't be reachable for people still in Intake (`docs/designs/planned/signup-services-and-status.md` §3.5).
+Triage no longer picks flows by default (IDEA-011). People reach Nurture through the optional extra-flows choice on the triage form, or *Enroll in more flows* once out of Intake. Keep the extra-flows choice on triage, or Nurture won't be reachable for people still in Intake (`docs/designs/completed/signup-services-and-status.md` §3.5).

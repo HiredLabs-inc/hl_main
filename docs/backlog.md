@@ -42,7 +42,8 @@ Design and development ideas that came up during other work and are **not bugs**
 - **Notes:** job imports and manual entry create duplicates over time. Merging means re-pointing foreign keys (jobs, experiences, overviews) before deleting.
 
 ## IDEA-004 — Self-service participant portal
-- **Status:** Idea · **Area:** cold_apply · **Source:** `docs/designs/completed/cold-apply-staff-redesign.md` §7, BUG-030 (2026-10-19)
+- **Status:** Planned · **Area:** cold_apply · **Source:** `docs/designs/completed/cold-apply-staff-redesign.md` §7, BUG-030 (2026-10-19)
+- **Plan:** `docs/designs/planned/participant-portal.md` (drafted 2026-10-29, not agreed): the open items in its §7 need answers before P1.
 - **What:** a portal where participants use some of the tools themselves (add experience, education and bullets, view jobs), with an access level separate from staff.
 - **Notes:** the portal and access level don't exist yet. Participants can already create companies, titles, concentrations and locations from their forms, and edit or delete the ones they added while nobody else uses them (BUG-030, `cold_apply/reference.py`).
 
@@ -60,10 +61,10 @@ Design and development ideas that came up during other work and are **not bugs**
 - **Notes:** prod has 121 participants on Nurture → *Monthly Newsletter*, which is a placeholder; there is no newsletter. The staff redesign migrates them to a generic *Nurture* step in a Nurture flow until this is defined.
 
 ## IDEA-008 — All agents through GCP AI APIs
-- **Status:** In progress: T, S and M built on `feature/idea-008-tools`, `-search` and `-move` (2026-10-28); next stage, then remove Tavily · **Area:** hlagents · **Source:** None
+- **Status:** In progress: T, S and M merged into develop (522ab4e, a9ab22c, ea929c7) on 2026-10-28 and released in 3.4.3; left: remove Tavily (`tavily-python`, `TAVILY_API_KEY`, the secret), per the design's §3.5 · **Area:** hlagents · **Source:** None
 - **Plan:** `docs/designs/in-progress/gcp-agents.md` (agreed 2026-10-28, §7): effort T (Gemini tool calls), S (Google search grounding and direct page fetch in place of Tavily), M (compare, move the seeded agents, remove Tavily).
 - **What:** run all agents (funding, outreach, and unbuilt, future agents) through GCP AI APIs instead of Tavily and Ollama
-- **Notes:** needs hlagents H1. IDEA-007 added a text-only `GeminiProvider` (`hlagents/providers/gemini.py`, `docs/designs/completed/hlagents.md` §9). This idea would add tool calls to it (translating to and from the canonical message shape) and replace Tavily with Google search grounding.
+- **Notes:** the seeded agents run on Gemini on Vertex, with `web_search` on `gemini-3.5-flash-lite` (migration `hlagents/0013_agents_on_gemini`). Nothing calls Tavily any more. IDEA-007 added a text-only `GeminiProvider` (`hlagents/providers/gemini.py`, `docs/designs/completed/hlagents.md` §9). This idea added tool calls to it and replaced Tavily with Google search grounding (`docs/designs/completed/hlagents.md` §10).
 
 ## IDEA-009 — Resume parser
 - **Status:** Planned · **Area:** cold_apply · **Source:** BUG-030 discussion (2026-10-23)
@@ -77,11 +78,11 @@ Design and development ideas that came up during other work and are **not bugs**
 - **What:** users and site visitors can select dark or light mode, and the site defaults to the system setting.
 - **Notes:** It's only white background now.
 
-## IDEA-011 — Signup services and self-identified status
-- **Status:** In progress · **Area:** accounts · **Source:** Jeff's request (2026-11-19); opening services to formerly incarcerated people
-- **Plan:** `docs/designs/planned/signup-services-and-status.md` (drafted 2026-11-19, not agreed): stages S1 (data and routing), S2 (signup form), S3 (Intake routing and verification), S4 (triage and person page), S5 (check and merge).
-- **What:** at signup, applicants opt in to each service they want (separate checkboxes for Resume & job search and Coding boot camp, none pre-ticked) and pick a status (Veteran, Formerly incarcerated, or Both). The document section appears only for veteran status. Veterans keep the DD214 upload and veteran review unchanged. Formerly incarcerated applicants have no upload and get a manual verification button with no document to review. Triage starts with the chosen services ticked.
-- **Notes:** signup never sets `is_veteran` today, so every signup goes through veteran review. `Profile.bootcamp` is replaced by a services choice. Needs a new `review_formerly_incarcerated_status` permission and a `Step.applies_to` field in pipeline. Sensitive data: a boolean only, shown on the person page, never in the people table.
+## IDEA-012 — Boot camp confirmation automation
+- **Status:** Planned · **Area:** bootcamp (new app) · **Source:** Jeff's request (2026-12-03)
+- **Plan:** `docs/designs/planned/bootcamp-automation.md` (drafted 2026-12-03, not agreed): stages BA1 (foundations, steps migration), BA2 (forms), BA3 (schedule and emails), BA4 (staff pages), BA5 (infra and rollout).
+- **What:** replace the manual Google Docs, Sheets and Forms steps of Boot Camp on-boarding. The site hosts the commitment form and the pre- and post-course surveys, and sends enrollment confirmations (with a calendar invite), pre-course information as the start date approaches, form reminders, and countdown emails that keep applicants warm between signup and the course start. Waitlisted people get a welcome and occasional "still interested?" check-ins.
+- **Notes:** builds on `BootCampSession`/`BootCampSeat` (`userprofile/bootcamp.py`) and the `send_signup_reminders` Cloud Run Job pattern. Changes the 2026-10-20 rule that assigning a session moves people to Send Enrollment Confirmation. Shares a send-and-record helper with IDEA-006's check-in emails. Needs the current Google Forms and email texts to seed questions and templates.
 
 ## IDEA-012 — Boot camp confirmation automation
 - **Status:** Planned · **Area:** bootcamp (new app) · **Source:** Jeff's request (2026-12-03)
@@ -94,6 +95,7 @@ Design and development ideas that came up during other work and are **not bugs**
 |---|---|---|---|
 | IDEA-002 | Done | pipeline | Kanban view of a flow on the staff dashboard |
 | IDEA-007 | Done | cold_apply | Resume generation and keyword extraction through the hlagents provider layer |
+| IDEA-011 | Done | accounts | Signup: pick services (resume & job search, boot camp) and self-identify as veteran or formerly incarcerated |
 
 ## IDEA-002 — Kanban view of a flow
 - **Status:** Done (`feature/kanban-board`, B1–B4, merged into develop in 800e7cb on 2026-10-20) · **Area:** pipeline · **Source:** `docs/designs/completed/cold-apply-staff-redesign.md` §4.4 and §5.2 (2026-10-19)
@@ -107,4 +109,12 @@ Design and development ideas that came up during other work and are **not bugs**
 - **What:** run resume generation (`cold_apply/text_generation.py`) and job keyword extraction (today an in-house algorithm) through the hlagents provider layer, so their model and provider can be switched in settings like the agents'.
 - **Notes:** needs hlagents H1 (providers) merged first. Resume generation now calls Gemini on Vertex directly (`settings.GEMINI_MODEL`, BUG-038), so this is about switching provider in settings, not a fix. Do these as two separate efforts, not part of the hlagents build.
 - **Commit** 29cdaf2
-- **Release** not released yet
+- **Release** 3.4.2
+
+## IDEA-011 — Signup services and self-identified status
+- **Status:** Done (`feature/idea-011-signup-services`, S1–S4, merged into develop in 7de3ce6, PR #54, on 2026-11-30) · **Area:** accounts · **Source:** Jeff's request (2026-11-19); opening services to formerly incarcerated people
+- **Plan:** `docs/designs/completed/signup-services-and-status.md` (agreed 2026-11-30; §8 records what was built).
+- **What:** at signup, applicants opt in to each service they want (separate checkboxes for Resume & job search and Coding boot camp, none pre-ticked) and pick a status (Veteran, Formerly incarcerated, or Both). The document section appears only for veteran status. Veterans keep the DD214 upload and veteran review unchanged. Formerly incarcerated applicants have no upload, and staff verify them with a button on the person page. Services auto-enroll after the last verification, and triage assigns a staff member.
+- **Notes:** `Profile.bootcamp` was replaced by `wants_boot_camp`, and `is_veteran` is now set from the status at signup. Adds the `review_formerly_incarcerated_status` permission and `Step.applies_to`. Formerly incarcerated status is a boolean, shown on the person page and never in the people table. Public copy followed in PRs #56 and #57. The Services page's formerly incarcerated criteria are still a placeholder.
+- **Commit** 7de3ce6
+- **Release** 4.0.0
