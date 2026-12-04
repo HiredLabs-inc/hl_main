@@ -8,7 +8,7 @@ Design and development ideas that came up during other work and are **not bugs**
 - **Drop:** set **Status** to `Dropped` and give a one-line reason.
 - **Status values:** `Idea` · `Planned` · `In progress` · `Done` · `Dropped`
 - **Source:** where the idea came from (design doc section, conversation, bug).
-- **Design docs** live in `docs/designs/planned/`, `in-progress/` or `completed/`, matching the item's Status. When the Status changes, `git mv` the doc to match and update links to it.
+- **Design docs** live in `docs/designs/planned/`, `in-progress/` or `completed/`, matching the item's Status. When the Status changes, `git mv` the doc to match and update links to it. Source material a design draws on (current forms, email texts) goes in `docs/designs/reference/`.
 - Move completed items to the "Completed" section at the bottom while retaining numerical order.
     - Mark the completed items with the commit and release number
 
@@ -24,8 +24,7 @@ Design and development ideas that came up during other work and are **not bugs**
 | IDEA-008 | In progress | hlagents   | Move agents to Google AI APIs where possible                                         |
 | IDEA-009 | Planned     | cold_apply | Parse an uploaded resume into experience, education, companies, titles and locations |
 | IDEA-010 | Planned     | whole_site | Add dark-mode option                                                                 |
-| IDEA-011 | In progress | accounts   | Signup: pick services (resume & job search, boot camp) and self-identify as veteran or formerly incarcerated |
-| IDEA-012 | Planned     | bootcamp   | Automate boot camp confirmation: in-site forms, confirmations, pre-course info, reminders and countdown emails |
+| IDEA-012 | Planned     | bootcamp   | Automate boot camp cohorts: partner outreach, in-site forms, confirmations, pre-course info, reminders and countdown emails |
 
 ---
 
@@ -80,15 +79,9 @@ Design and development ideas that came up during other work and are **not bugs**
 
 ## IDEA-012 — Boot camp confirmation automation
 - **Status:** Planned · **Area:** bootcamp (new app) · **Source:** Jeff's request (2026-12-03)
-- **Plan:** `docs/designs/planned/bootcamp-automation.md` (drafted 2026-12-03, not agreed): stages BA1 (foundations, steps migration), BA2 (forms), BA3 (schedule and emails), BA4 (staff pages), BA5 (infra and rollout).
-- **What:** replace the manual Google Docs, Sheets and Forms steps of Boot Camp on-boarding. The site hosts the commitment form and the pre- and post-course surveys, and sends enrollment confirmations (with a calendar invite), pre-course information as the start date approaches, form reminders, and countdown emails that keep applicants warm between signup and the course start. Waitlisted people get a welcome and occasional "still interested?" check-ins.
-- **Notes:** builds on `BootCampSession`/`BootCampSeat` (`userprofile/bootcamp.py`) and the `send_signup_reminders` Cloud Run Job pattern. Changes the 2026-10-20 rule that assigning a session moves people to Send Enrollment Confirmation. Shares a send-and-record helper with IDEA-006's check-in emails. Needs the current Google Forms and email texts to seed questions and templates.
-
-## IDEA-012 — Boot camp confirmation automation
-- **Status:** Planned · **Area:** bootcamp (new app) · **Source:** Jeff's request (2026-12-03)
-- **Plan:** `docs/designs/planned/bootcamp-automation.md` (drafted 2026-12-03, not agreed): stages BA1 (foundations, steps migration), BA2 (forms), BA3 (schedule and emails), BA4 (staff pages), BA5 (infra and rollout).
-- **What:** replace the manual Google Docs, Sheets and Forms steps of Boot Camp on-boarding. The site hosts the commitment form and the pre- and post-course surveys, and sends enrollment confirmations (with a calendar invite), pre-course information as the start date approaches, form reminders, and countdown emails that keep applicants warm between signup and the course start. Waitlisted people get a welcome and occasional "still interested?" check-ins.
-- **Notes:** builds on `BootCampSession`/`BootCampSeat` (`userprofile/bootcamp.py`) and the `send_signup_reminders` Cloud Run Job pattern. Changes the 2026-10-20 rule that assigning a session moves people to Send Enrollment Confirmation. Shares a send-and-record helper with IDEA-006's check-in emails. Needs the current Google Forms and email texts to seed questions and templates.
+- **Plan:** `docs/designs/planned/bootcamp-automation.md` (draft 2, 2026-12-04: Jeff's answers folded in, §5.2 proposals and three open items left): stages BA1 (foundations, session models moved, editable copy, steps migration, fixtures), BA2 (forms), BA3 (applicant emails), BA4 (partner outreach), BA5 (staff pages), BA6 (infra and rollout). Current forms and email texts are in `docs/designs/reference/`.
+- **What:** replace the manual Google Docs, Sheets, Forms and Gmail steps of a boot camp cohort. The site emails community partners the announcement and two reminders with the flyer. The site hosts the commitment form and the pre- and post-course surveys, and sends enrollment confirmations (with a calendar invite), pre-course information as the start date approaches, form reminders, and countdown emails that keep applicants warm between signup and the course start. Waitlisted people get a welcome and a check-in every 60 days. The commitment is soft ("No" flags for staff, never blocks), email copy is editable in admin, and JSON fixtures load test applicants and partners into dev and stage.
+- **Notes:** moves `BootCampSession`/`BootCampSeat` and `userprofile/bootcamp.py` into a new `bootcamp` app, and follows the `send_signup_reminders` Cloud Run Job pattern. Partners are the Outreach leads on the Partner step. Changes the 2026-10-20 rule that assigning a session moves people to Send Enrollment Confirmation. Shares a send-and-record helper with IDEA-006's check-in emails. No self-service for applicants in this iteration (IDEA-004).
 
 ## Completed
 | ID | Status | Area | Summary |

@@ -1,249 +1,414 @@
-# Boot Camp Confirmation Automation (IDEA-012)
+# Boot Camp Automation (IDEA-012)
 
 Branch `feature/idea-012-bootcamp-automation` (from `develop`), not started.
 
-> **Status:** drafted 2026-12-03. Proposals in §5 are recommendations and still need Jeff's agreement. Open items in §7.
+> **Status:** draft 2, 2026-12-04. It folds in Jeff's answers to draft 1's open items, his comment on the commitment form, and two additions: partner outreach and test fixtures (all in 7baf73b). §5.1 records what Jeff decided. §5.2 lists proposals that still need his agreement, and §7 has the few open items left. §8 lists what changed from draft 1.
 
 ## 1. Context
-IDEA-012: "fully automate the coding boot camp confirmation process." Today staff run most of Boot Camp on-boarding by hand, outside the site. They send the commitment form, the pre- and post-course surveys and every email to applicants from Google Docs, Sheets and Forms. Responses live in Sheets, not on the person's record. Nothing keeps applicants warm between signup and the start date, unless someone remembers to write.
+IDEA-012: "fully automate the coding boot camp confirmation process." Today staff run each cohort by hand, outside the site. They write to community partners, send the commitment form, the pre- and post-course surveys and every applicant email from Google Docs, Sheets, Forms and Gmail. Responses live in Sheets, not on the person's record, so a form submitted from a different email address has to be matched up by hand.
 
-What's there today:
-- **Flow `boot-camp`** (`pipeline/migrations/0002_seed_flows.py`, final step from `0004_enrollment_endings.py`). Prod steps (`docs/designs/completed/cold-apply-staff-redesign.md`, 2026-10-19):
+**A cohort today**, from Jeff (2026-12-04):
+1. Staff set a start date. They create a `BootCampSession` in Django admin.
+2. Staff check the community partners list. The list is kept up to date by hand, in a spreadsheet.
+3. Staff email all partners to announce the start date, always with a PDF flyer attached.
+4. Staff send partners two reminders, two weeks and one week before the start.
+5. Applicants sign up on the site, and the applicant process in this design begins.
+
+The current form questions and email texts are in `docs/designs/reference/boot-camp-forms.md` and `docs/designs/reference/boot-camp-messages.md`. This design seeds its forms and emails from them.
+
+**What's in the code today:**
+- **Flow `boot-camp`** (`pipeline/migrations/0002_seed_flows.py`; its final step comes from `0004_enrollment_endings.py`). Its phases and steps:
   - *Boot Camp On-boarding:* Send Commitment Form · Send Waitlist 1 Message · Send Waitlist 2 Message · Fill out Commitment Form (Participant) · Send Enrollment Confirmation · Send Calendar Invite · Send pre-course survey · Send Instructor Intro · Active Student
   - *Boot Camp Wait List:* Priority Enrollment - Next Cycle · Never Committed · Make Way for Enlisted
   - *Graduation:* Graduated (`completes_flow`)
-- **New enrollments start on the flow's first step**, Send Commitment Form (`services.enroll`). With IDEA-011, people who tick "Coding boot camp" are enrolled automatically once verified, so they land there right after signup, often before any session exists.
-- **Sessions** (`userprofile.BootCampSession`) have only a `start_date`. `BootCampSeat` puts an enrollment in at most one session, and no seat means waitlist. Sessions are created in Django admin. `bootcamp.assign_session` records a `session_change` Activity and moves the enrollment to Send Enrollment Confirmation unless it's already at or past that step (Jeff, 2026-10-20).
-- `bootcamp.status_rule`: once a session has started, the enrollment can be dropped or completed, not withdrawn. Before that it can only be withdrawn.
-- **Email:** the only participant emails the site sends are signup ones. They go through allauth's `get_adapter().send_mail` with plain-text templates extending `templates/account/email/base_message.txt`. Links are built with `userprofile.signup.absolute_url`, which falls back to `PUBLIC_BASE_URL`. Prod sends through Google Workspace SMTP as `The HiredLabs Team <info@hiredlabs.org>`.
-- **Scheduled work:** `send_signup_reminders` runs daily as the `hl-<env>-signup-reminders` Cloud Run Job, started by Cloud Scheduler (`infra/terraform/modules/hl-env/main.tf`, the `jobs` map). Deploys update the job image (`infra/cloudbuild/deploy.yaml`).
-- Staff record contact by hand as `email` Activity rows. `Profile.dnc` marks do-not-contact, and nothing in `pipeline` checks it yet.
-- Related plans: IDEA-001 (`assignee-notifications.md`) and IDEA-006 (`nurture-flow.md`) both add emails and scheduled jobs in the same shape. The public pages promise "Attend both weekly classes for six weeks" (`templates/how_it_works.html`).
+- **New enrollments start on Send Commitment Form** (`services.enroll`). Since IDEA-011, people who tick "Coding boot camp" are enrolled automatically once they're verified. About 3 approved applicants are on prod now, waiting for commitment forms.
+- **Sessions:** `userprofile.BootCampSession` has only a `start_date`. A `BootCampSeat` puts an enrollment in at most one session, and an enrollment with no seat is on the waitlist. `userprofile/bootcamp.py` has `assign_session`, which records a `session_change` Activity and moves the enrollment to Send Enrollment Confirmation (Jeff, 2026-10-20). It also has `status_rule`: before the start an enrollment can only be withdrawn, and after it, only dropped or completed.
+- **Community partners** are Outreach `hlagents.Lead` rows. Staff import them with the partners CSV at `/agents/leads/import/` (`hlagents.services.import_partners`), which puts each one on the Outreach flow's **Partner** step. Each lead has `contact_email`, `org_name`, `bounces` (from the CSV's Status column) and `opted_out_at`. `hlagents.services.set_opted_out` marks or clears an opt-out. Nothing emails leads yet.
+- **Email:** the site only sends signup emails today. They go through allauth's `get_adapter().send_mail` as plain text, using templates that extend `templates/account/email/base_message.txt`. `userprofile.signup.absolute_url` builds links. Prod sends through Google Workspace SMTP as `The HiredLabs Team <info@hiredlabs.org>`.
+- **Scheduled work:** `send_signup_reminders` runs daily as the `hl-<env>-signup-reminders` Cloud Run Job. Cloud Scheduler starts it (`infra/terraform/modules/hl-env/main.tf`, the `jobs` map), and deploys update its image (`infra/cloudbuild/deploy.yaml`).
+- **Uploads** go to `MEDIA_ROOT` locally and to the GCS bucket in the cloud (`STORAGES` in `cloud.py`).
+- **Test data:** `load_dev_data` deletes every user, then builds data with factory-boy. That can't run on stage, and there are no user fixtures.
+- **Contact and related plans:** staff record contact by hand as `email` Activity rows. `Profile.dnc` marks do-not-contact. IDEA-001 (`assignee-notifications.md`) and IDEA-006 (`nurture-flow.md`) plan emails and scheduled jobs of the same shape.
 
 ## 2. Goals
-From signup to the last survey, the site sends everything an applicant receives, on schedule, and records it on their timeline. Staff handle exceptions; they don't send routine messages.
+From the start date to the last survey, the site sends every routine email for a cohort, to partners and to applicants, on schedule, and records it. Staff set the date, keep the partner list, decide who gets a seat, and handle exceptions.
 
-1. **Forms in the site.** The commitment form and the pre- and post-course surveys are hosted by the site. Applicants open them from an emailed link without logging in. Answers are saved against the enrollment and session, shown on the person page, and exported as CSV per session. This replaces the Google Forms and Sheets.
-2. **Enrollment confirmation.** When an applicant commits to a session, they get a confirmation with the dates, class times, how to join, and a calendar invite (`.ics`).
-3. **Pre-course information** goes out as the start date approaches: what to set up, what to expect, the pre-course survey and the instructor intro.
-4. **Reminders.** Unanswered forms are chased on a fixed cadence, and each form has a deadline after which staff are told.
-5. **Countdown emails** keep committed applicants warm: weeks to go, days to go, tomorrow and today, each with the join details.
-6. **Waitlist keep-warm.** People without a session hear that they're on the list and get an occasional "still interested?" check with one-click answers, so the list stays real.
-7. **Self-service changes.** Every email has a link for "I can't make this session" (back to the waitlist) or "Withdraw me", so staff don't have to process replies by hand.
-8. **Steps move themselves** when the site does the work: sending the commitment form, receiving it, confirming, and the start date arriving.
-9. **Staff stay in control.** Automation is off for a session until staff turn it on. Staff can pause it for one person, see what has been sent and what's next, send a message now, and preview every email for a session.
-10. **Safe by construction.** No message is sent twice. Nobody gets a pile of emails at once. DNC people, and paused, rejected or no-show enrollments, get nothing.
+1. **Partner outreach.** Staff turn it on for a session and upload the flyer. The site sends the announcement and both reminders to every reachable community partner, with the flyer attached.
+2. **Forms in the site.** The commitment form and the pre- and post-course surveys are hosted by the site. Applicants open them from an emailed link without logging in. Answers are saved against the enrollment and session, shown on the person page, and exported as CSV per session.
+3. **A soft commitment.** Applicants can answer "No" or "Other" and explain, and the form still submits. Those answers flag the person for staff and never block them.
+4. **Applicant emails:** commitment requests and reminders, the enrollment confirmation with a calendar invite, pre-course information, the pre-course survey, the countdown, the instructor intro, the post-course survey, and the waitlist and drop-out messages.
+5. **Steps move themselves** when the site does the work: sending the commitment form, receiving it, the commitment deadline, and the start date.
+6. **Copy is editable without a deploy.** Staff edit email subjects and bodies, and form questions, in Django admin.
+7. **Staff stay in control.** Applicant emails and partner outreach are off for a session until staff turn them on. Staff can also pause emails for one person, see what has been sent and what's next, send a message now, and preview every email.
+8. **Safe by construction.** No message is sent twice, and nobody gets a pile of emails at once. DNC people, paused enrollments, opted-out partners and partners with too many bounces get nothing.
+9. **Test data.** JSON fixtures load enough test applicants, partners and a session into dev or stage to walk the whole process by hand.
 
-**Not goals:** a general-purpose email marketing or newsletter tool. Emails editable by staff in the browser (templates are files, as today; see §7). Attendance tracking and deciding who graduates (staff still move people to Graduated). Reading replies into the site. Text messages. Importing past Google Forms responses (see §7). Changes to the Resume & Job Search, Nurture or lead flows.
+**Not goals:**
+- **Self-service for applicants.** Emails have no "can't make it" or "withdraw me" links. Applicants reply to `info@hiredlabs.org`, and staff make the change (Jeff, 2026-12-04). The participant portal (IDEA-004) may add this later.
+- **Seat limits and automatic waitlist offers** (no capacity, Jeff).
+- **Emails to staff.** The dashboard is the signal, and IDEA-001 can add email.
+- **Importing past cohorts.** This starts with the upcoming cohort.
+- **Intake emails** from the reference messages: Incomplete Application, Rejection, and Waitlist 1 and 2 for officers. They belong to veteran review, not the boot camp flow.
+- **Testimonial requests and post-event outreach.** They're also in the reference messages, but aren't part of a cohort's routine.
+- **Attendance tracking and deciding who graduates.** Staff still move people to Graduated.
+- **Reading replies into the site, and text messages.**
+- **Keeping the partner list current.** Staff still do that: they import the CSV, or edit leads in `/agents/`.
 
 ## 3. Design
 
-### 3.1 Where the code lives
-A new app, **`bootcamp`**, holds the forms, the message schedule, the emails and the staff session page. `userprofile/bootcamp.py` has grown past session seating, and this would double it. `BootCampSession` and `BootCampSeat` stay in `userprofile` for now, and the new app imports them, so this design needs no model move. Moving them is a later cleanup (§7). `pipeline` still knows nothing about boot camps: the app plugs in through hooks, as `status_rule` already does.
+### 3.1 The `bootcamp` app
+A new app, **`bootcamp`**, holds sessions and seats, the forms, the email copy, the schedule and the staff session pages.
 
-### 3.2 Sessions get the details emails need
-New fields on `BootCampSession`, all optional so existing rows still save:
+`BootCampSession` and `BootCampSeat` move in from `userprofile`, and so does `userprofile/bootcamp.py` (Jeff approved the move). The move is state-only: `SeparateDatabaseAndState`, with `db_table` kept as `userprofile_bootcampsession` and `userprofile_bootcampseat`, so no data moves. Imports in `userprofile`, `pipeline` views and `load_dev_data` are updated to match.
+
+`pipeline` still knows nothing about boot camps. The app plugs in through hooks, as `status_rule` already does.
+
+### 3.2 Sessions
+New fields on `BootCampSession`. All are optional, so existing rows still save.
 
 | Field | Type | Use |
 |---|---|---|
-| `end_date` | Date | Post-course survey timing. Defaults to `start_date` + 6 weeks − 1 day in the form. |
-| `class_days` | Char, e.g. `TU,TH` | Calendar recurrence and email copy |
-| `class_start_time`, `class_end_time` | Time (Pacific) | Calendar invite and emails |
-| `meeting_url` | URL | Join link in confirmations and countdowns |
-| `location_note` | Text | "Online", or a room, shown as written |
-| `instructor` | FK User, null | Instructor intro email (name, short bio from `instructor_bio`) |
-| `instructor_bio` | Text | Instructor intro email |
-| `capacity` | Int, null | Shown on the session page. Not enforced (§7). |
-| `automation_enabled` | Bool, default False | Master switch for this session's emails (§3.6) |
+| `end_date` | Date | Post-course survey timing. The form fills in `start_date` + 37 days (the sixth week's Thursday) |
+| `class_days` | Char, default `TU,TH` | Calendar recurrence and copy |
+| `class_start_time`, `class_end_time` | Time (Pacific), defaults 18:00 and 19:30 | Calendar invite and copy |
+| `meeting_url` | URL | The Zoom link in confirmations, the countdown and the intro |
+| `location_note` | Text | Optional in-person venue, shown as written |
+| `instructor` | FK User, null | The instructor intro's name and signature |
+| `flyer` | File (PDF, at most 5 MB) | Attached to every partner email |
+| `applicant_emails_enabled` | Bool, default False | Turns on this session's applicant emails (§3.6) |
+| `partner_outreach_enabled` | Bool, default False | Turns on this session's partner emails (§3.5) |
 
-- A session can't turn on automation until `end_date`, `class_days`, both times and `meeting_url` are set. The session form says what's missing.
-- `label` stays the same. A new `schedule_text` property gives "Tuesdays and Thursdays, 6–8 pm Pacific".
+- **Applicant emails** can't be turned on until `end_date`, both times and `meeting_url` are set. **Partner outreach** can't be turned on until the session has a `flyer`. The form says what's missing.
+- A new `schedule_text` property gives "Tuesdays and Thursdays, 6:00–7:30 pm Pacific".
 
-### 3.3 Forms
-Staff edit the forms' questions in Django admin, as with sessions today, without a deploy.
+### 3.3 Email copy, editable in admin
+Every email's wording is a row staff can edit. The layout around it stays in code.
 
-- **`FormTemplate`:** `kind` (`commitment`, `pre_course`, `post_course`), `title`, `intro` (text shown above the questions), `active`. One active template per kind.
-- **`Question`:** `template`, `order`, `text`, `help_text`, `kind` (short text, long text, one choice, several choices, 1–5 scale, yes/no, agree checkbox), `choices` (one per line), `required`.
-- **`FormRequest`:** one per enrollment, kind and session. Fields: `enrollment`, `session` (null for waitlist check-ins), `template`, `sent_at`, `reminder_count`, `last_reminded_at`, `due_at`, `submitted_at`. Unique on (enrollment, template kind, session).
-- **`FormResponse`:** `request` (one-to-one), `answers` (JSON list of `{question_id, question_text, answer}`), `submitted_at`. Each answer keeps a copy of the question text as asked, so editing a question later doesn't change old answers.
-- **Commitment checks:** the commitment template's required "agree" questions are the commitment itself (attend both weekly classes for six weeks, and so on). If any is unchecked, the form doesn't submit.
+- **`EmailTemplate`:** `key` (unique, one per touchpoint in §3.4 and §3.5), `subject`, `body`, `updated_by`, `updated_at`.
+  - A data migration seeds one row per key from `boot-camp-messages.md`. Dates, times, names and links are replaced with placeholders.
+  - Touchpoints with no reference text are seeded with short copy written for this design: the countdowns, pre-course information and the waitlist check-in.
+  - Staff can't delete rows in admin, so every touchpoint always has copy.
+- **Placeholders** are written `{name}`, and `{{` and `}}` give literal braces. Each key has its own allowed list, for example `{first_name}`, `{start_date}`, `{end_date}`, `{schedule}`, `{meeting_url}`, `{form_link}`, `{instructor_name}`, `{next_start_date}` and `{signup_url}`.
+  - Saving in admin rejects an unknown placeholder and names it.
+  - The change page lists the allowed placeholders and shows a preview with sample values.
+- **Format:**
+  - The body is plain text with light Markdown: `**bold**`, `[text](url)`, `- ` lists, and blank lines between paragraphs.
+  - It's sent as plain text, plus an HTML version rendered with the `markdown` package (new dependency, pinned at BA1). Placeholder values are HTML-escaped before rendering.
+  - The reference texts already use this style.
+- **The layout stays in files:** `bootcamp/email/base.txt` and `.html`. They hold the greeting fallback, the line "Questions? Reply to this email", and, for partners only, the opt-out line.
+- **Changes are logged:** every save is recorded in the admin log (`LogEntry`), with the old subject and body in the change message. Staff can then see who changed the copy and roll it back by hand.
 
-**Links and access.**
-- Each emailed link carries `django.core.signing.dumps({"r": request.pk}, salt="bootcamp.form")`, checked with a `max_age` of 60 days. The page is `/bootcamp/form/<token>/`.
-- No login is needed: applicants rarely remember a password they set weeks ago, and the token only opens that one form. A logged-in applicant opening the link is fine too.
-- A form can be submitted once. Opening it again shows "Thanks, we have your answers" and the date. Staff can **Reopen** a request from the person page, which clears `submitted_at` and keeps the old response on the timeline.
-- Pages use the public site's layout (`templates/new_home_base.html`), work on a phone, and have no Turnstile: the token already proves who it is.
+**Form questions** are edited in admin too (§3.7). Question text and form intros take the same placeholders, for example `{start_date}`, `{end_date}` and `{schedule}` in the commitment form's first question.
 
-**Seeding.** A data migration creates the three templates with the questions from the current Google Forms, once Jeff shares them (§7).
+### 3.4 Applicant touchpoints
+Each message is a **touchpoint**, with a key, a trigger and an `EmailTemplate`. The schedule is a list in `bootcamp/schedule.py`, so it's reviewed in code rather than configured in a table.
 
-### 3.4 What gets sent, and when
-Each message is a **touchpoint** with a key, a trigger and a template. The schedule is a list in `bootcamp/schedule.py`, so it's reviewed in code, not configured in a table. Times are relative to the session start date *S* and end date *E*. The waitlist touchpoints don't need a session.
+In the table, *S* is the session start date and *E* the end date. The day offsets for the countdown and the waitlist check-in are as Jeff confirmed. "Confirmed" is the new step in §3.9.
 
-| Key | Who | Trigger | Content | Then |
+| Key | Who | When | Copy (reference) | Then |
 |---|---|---|---|---|
-| `waitlist_welcome` | On Send Commitment Form or a Wait List step, no seat | Once, on arrival | You're on the list; we'll email when dates are set; links to withdraw | — |
-| `waitlist_checkin` | Waitlisted, no seat | Every 60 days after the last boot camp email | "Still interested?" with **Yes, keep me on the list** / **No, take me off** links | No → withdrawn, reason "Left waitlist by email link". No answer to two in a row → staff see *Waitlist check-in unanswered* (§3.7) |
-| `commitment_request` | Has a seat, on Send Commitment Form | On arrival | Session dates and times, what commitment means, form link, deadline | Move to Fill out Commitment Form |
-| `commitment_reminder` | Commitment not submitted | 3 and 7 days after the request | Short nudge, form link, deadline | — |
-| *(deadline)* | Commitment not submitted | `due_at` = the later of request + 10 days and S − 10 days, capped at S − 3 days | No email | Staff see *Commitment overdue* |
-| `confirmation` | Commitment submitted, has a seat | On submit | You're in: dates, schedule, join link, what's next. `.ics` attached | Move to Confirmed |
-| `waitlist_committed` | Commitment submitted, no seat (seat removed meanwhile) | On submit | Thanks; you'll have priority for the next session | Move to Priority Enrollment - Next Cycle |
-| `countdown_4w` | Confirmed | S − 28 | Four weeks to go; what the course covers | — |
-| `pre_course_info` | Confirmed | S − 14 (catch-up) | What to set up (free browser tools, accounts), what to expect | — |
-| `pre_course_survey` | Confirmed | S − 10 (catch-up) | Survey link | Reminders at S − 6 and S − 3 if not submitted |
-| `instructor_intro` | Confirmed | S − 7 (catch-up) | Meet your instructor (name, bio, from the session) | — |
-| `countdown_3d` | Confirmed | S − 3 | Checklist: device, browser, join link, calendar | — |
-| `countdown_1d` | Confirmed | S − 1 | Tomorrow at {time}: join link | — |
-| `countdown_day` | Confirmed | S, at 9 am | Today at {time}: join link | Move to Active Student |
-| `post_course_survey` | Reached Active Student in this session; active, completed or dropped | E + 1 | Survey link, thanks | Reminders at E + 4 and E + 8 |
+| `waitlist_welcome` | Boot Camp enrollment with no seat | Once, on arrival | Waitlist 3: Late Enrollment (approved; priority for the next cohort) | — |
+| `waitlist_checkin` | Still waitlisted, no seat | Every 60 days after the last boot camp email | New: you're still on the list; reply if you're no longer interested | — |
+| `commitment_request` | Seat, on Send Commitment Form | On getting the seat | Commitment form, first attempt, plus the form link | Move to Fill out Commitment Form |
+| `commitment_reminder` | Commitment not submitted | Request + 3 days, if that's before S − 1 | Commitment form, second attempt | — |
+| `commitment_final` | Commitment not submitted | S − 1 | Commitment form, final attempt ("starts tomorrow… last chance") | — |
+| *(deadline)* | Commitment not submitted | S, on the first run | No email | Move to Never Committed and remove the seat. Nothing else (Jeff) |
+| `confirmation` | Commitment submitted, has a seat | On submit | Enrollment Confirmation, with the `.ics` attached | Move to Confirmed |
+| `countdown_4w` | Confirmed | S − 28 | New: four weeks to go | — |
+| `pre_course_info` | Confirmed | S − 14 (catch-up) | New, from the instructor intro: what to set up (PythonAnywhere), what to expect | — |
+| `pre_course_survey` | Confirmed | S − 10 (catch-up) | Pre-Course Survey ("Coding Boot Camp starts next week"), plus the form link | — |
+| `countdown_1w` | Confirmed | S − 7 | New: one week to go, with the join link | — |
+| `countdown_3d` | Confirmed | S − 3 | New: a checklist (device, browser, quiet place, join link) | — |
+| `instructor_intro` | Confirmed | S − 1 | Instructor Introduction ("see you tomorrow"), signed with `{instructor_name}`, with the join link | — |
+| `countdown_day` | Confirmed | S, at 9 am | New: today at 6:00 pm, with the join link | Move to Active Student |
+| `post_course_survey` | Confirmed in this session, any status except withdrawn | E + 1 | Post-course survey heading, plus the form link | Reminders at E + 4 and E + 8 |
+| `dropout_checkin` | Status set to dropped | The next morning | Drop-out Email (recordings, next session, Discord) | — |
+| `session_update` | Confirmed, and staff ticked "email confirmed people" | When the session details are saved | New: what changed, with a new `.ics` | — |
 
-**Rules that apply to every touchpoint:**
-- **Sent once.** A `Message` row (§3.5) with a unique key per (enrollment, touchpoint, session) makes every send idempotent. Changing someone's session makes the session-based touchpoints due again for the new session. A person moved from the March session to May gets a new commitment request and confirmation for May.
-- **Catch-up vs. skip.** A countdown whose date has passed by the time someone is confirmed is skipped: a "four weeks to go" email is wrong at two weeks. Touchpoints marked *catch-up* (pre-course info, survey, instructor intro) are still sent if missed, until *S*.
-- **One a day.** At most one scheduled email per person per day. Extra due ones roll to the next run, oldest first. Event replies (`confirmation`, `waitlist_committed`) and `countdown_1d` and `countdown_day` are exempt, because they're expected or time-critical. So someone confirmed five days before *S* gets the confirmation today, pre-course info tomorrow, then the survey and the intro on later days, before the countdowns.
-- **Quiet hours.** Scheduled sends happen between 8 am and 7 pm Pacific (§3.6).
-- **Who never gets email:** `Profile.dnc`; users without an email; enrollment status paused, rejected or no-show; enrollments with automation paused (§3.7); sessions with `automation_enabled` off. Ended enrollments get nothing except the post-course survey (completed or dropped).
-- **Footer links.** Every boot camp email ends with "Can't make it?" → `/bootcamp/change/<token>/`. That page offers **Move me to a later session**: removes the seat with `assign_session(..., None)` and moves the enrollment to Priority Enrollment - Next Cycle. It also offers **Withdraw me**: before the session starts, sets status withdrawn with reason "Withdrew by email link". After the start, it's "Tell us you're leaving", which records a note and alerts staff (§3.7), because dropping a student is a staff decision under `status_rule`. Each action writes the usual Activity with `actor=None`.
+**Conditional lines.** While the pre-course survey isn't submitted, `countdown_3d` and `instructor_intro` add a line with the survey link, as the reference intro does. So the survey gets no reminder emails of its own.
 
-### 3.5 Sending and recording
-- **`bootcamp/mail.py`:** `send(enrollment, touchpoint, session, context)`. It:
-  1. checks the rules above;
-  2. claims the `Message` row (`get_or_create` inside a transaction; an existing row means it was already sent, so stop);
-  3. renders `bootcamp/email/<key>_subject.txt` and `_message.txt` (extending `account/email/base_message.txt`) and sends with `Reply-To: settings.BOOTCAMP_REPLY_TO` (default `info@hiredlabs.org`);
-  4. records an `email` Activity on the enrollment: `text` is "Automatic: {subject}", `actor=None`.
-- A send failure deletes the claimed row, so the next run retries. The error is logged, and the failure count shows in the job's output.
-- **`Message`:** `enrollment`, `session` (null for waitlist), `touchpoint`, `sent_at`, `subject`, `sent_by` (null for automatic; the staff member for **Send now**). Unique on (enrollment, touchpoint, session). The waitlist check-in adds a counter to its key (`waitlist_checkin:3`), so it can repeat.
-- **Calendar invite:** `bootcamp/calendar.py` builds a `VEVENT` with `RRULE:FREQ=WEEKLY;BYDAY=TU,TH;UNTIL=<E>`, the `meeting_url` as location and URL, and a stable `UID` per session. It's attached to `confirmation` as `boot-camp.ics`, and the email also has an "Add to Google Calendar" link. Small enough to write by hand; no new dependency.
-- **Shared helper.** The "check DNC, send a templated email, record an Activity" part is the same as IDEA-006's check-in email (§3.5 there). Put it in `pipeline/mail.py` as `send_to_person(person, enrollment, template_prefix, context, actor, reply_to)`, so whichever ships first adds it and the other reuses it. Boot-camp rules and `Message` stay in `bootcamp`.
+**Rules for every applicant touchpoint:**
+- **Sent once.** A `Message` row (§3.6) with a unique key per enrollment, touchpoint and session makes every send idempotent.
+  - When someone's session changes, the session-based touchpoints become due again for the new session.
+  - The waitlist check-in adds a counter to its key, so it can repeat.
+- **Catch-up or skip.** A countdown whose date has already passed when someone is confirmed is skipped, because "four weeks to go" is wrong at two weeks. Touchpoints marked *catch-up* are still sent until *S* if they were missed.
+- **One a day.** Each person gets at most one scheduled email a day. Extra due ones roll to the next day, oldest first.
+  - Exempt, because they're expected or time-critical: event replies (`confirmation`, `session_update`), `commitment_final`, `instructor_intro` and `countdown_day`.
+- **Quiet hours.** Scheduled sends happen only between 8 am and 7 pm Pacific.
+- **Who gets nothing:**
+  - people with `Profile.dnc` set, and users with no email address
+  - enrollments with status paused, rejected or no-show
+  - enrollments whose emails are paused (§3.8)
+  - sessions with `applicant_emails_enabled` off
+  - ended enrollments, except for `post_course_survey` and `dropout_checkin`
+- **The waitlist touchpoints** need only the global switch (§3.6), because they have no session.
 
-### 3.6 Running the schedule
-- **`bootcamp.runner.run(now=None, enrollment=None)`** loads open Boot Camp enrollments, plus ended ones that may be due a post-course survey. It loads their seats, sessions, requests and messages in a fixed number of queries, works out the due touchpoints for each, and applies the rules in §3.4. It is idempotent: running it twice in a row sends nothing new.
-- **Command `send_bootcamp_messages`**, shaped like `send_signup_reminders`: `--dry-run` lists who would get what and which steps would move; `--session <id>` limits it. Failures are collected and raise `CommandError` at the end, so the Cloud Run execution shows as failed.
-- **Job:** add `bootcamp-messages = ["python", "manage.py", "send_bootcamp_messages"]` to the Terraform `jobs` map, with its own scheduler and a `bootcamp_messages_schedule` variable (null = off). Proposed `0 8-19 * * *` Pacific, hourly in quiet hours. Add the image update to `deploy.yaml` beside `signup-reminders`. Stage's database is stopped at night, so stage runs are fine.
-- **Events don't wait for the hour.** After a session is assigned, a form is submitted, a footer link is used, or staff move a Boot Camp enrollment's step, `run(enrollment=...)` is called through `transaction.on_commit`. Applicants get the confirmation within seconds of committing.
-  - For step moves, `pipeline.services` gets a small `AFTER_CHANGE_HOOKS` list, like `STATUS_RULES`, that `move_to_step`, `enroll`, `set_status` and `reopen` call on commit. `bootcamp` registers its hook in `AppConfig.ready`, so `pipeline` still doesn't import it.
-  - Event-time sends still obey DNC, pause and `automation_enabled`, but not quiet hours.
-- **Kill switch:** setting `BOOTCAMP_AUTOMATION_ENABLED` (default False in `base.py`, True in `cloud.py`; read from env so it can be turned off without a deploy) stops all sending, both scheduled and event.
+**Why seats aren't automatic.** There's no capacity limit, but enlisted veterans get priority, and officers wait. The site doesn't decide who is enlisted, so staff still give seats. On the session page that's one action for many people at once (§3.8).
 
-### 3.7 Staff side
-- **Session page** (`/staff/bootcamp/sessions/`, `/staff/bootcamp/sessions/<id>/`, needs a new `bootcamp.manage_sessions` permission given to staff). It replaces creating sessions in admin.
-  - Session details form (§3.2), with **Automation on/off** and the list of missing fields.
-  - **Roster:** one row per seat, with the step, commitment (sent, reminded, submitted, overdue), pre-course survey, post-course survey, and the next scheduled message and its date.
-  - **Invite from the waitlist:** tick waitlisted people (ordered by step: Priority Enrollment - Next Cycle first, then date joined) and give them seats in one action. That sends commitment requests (§3.4). A capacity warning shows if seats would exceed `capacity`.
-  - **Preview emails:** each touchpoint rendered with this session's details and a sample name, so copy and links can be checked before turning automation on.
-  - **Exports:** CSV of each form's responses for this session (one column per question), and of the roster.
-  - **If session details change** after people are confirmed (times, link, dates), saving offers **Email confirmed people about the change**. That sends `session_update` with a new `.ics` (same `UID`, higher `SEQUENCE`, so calendars update the existing event). It doesn't happen unless ticked.
-- **Person panel and person page,** Boot Camp enrollments only:
-  - *Boot camp emails*: sent messages (date, subject, automatic or by whom), then the next due ones and their dates.
-  - *Forms*: each request and its status. **View answers** opens the response. **Reopen** and **Resend link** are available.
-  - **Pause automatic emails** / **Resume**, with an optional reason. Stored as `BootCampAutomation(enrollment one-to-one, paused, reason, paused_by, paused_at)`, and both actions are recorded on the timeline.
-  - **Send now** for any due or skipped touchpoint, through the same `send`, so it's still only sent once (unless staff choose **Send again**, which adds a counter to the key).
-- **Dashboard,** Boot Camp tab:
-  - New chips: *Commitment overdue*, *Survey outstanding* (pre-course, after S − 3), *Leaving* (used the footer link after the start), *Waitlist check-in unanswered* and *Automation paused*.
-  - A **Needs attention** filter (`?attention=1`) shows rows with any of them.
-  - The chips are computed from `FormRequest`, `Message` and `BootCampAutomation` in one extra query for the page, like the session column.
-- **Emails to staff:** none in this design. If IDEA-001 ships, a *Commitment overdue* chip could feed the assignee's stuck digest; until then the dashboard is the signal (§7).
+### 3.5 Partner outreach
+| Key | When | Copy (reference) |
+|---|---|---|
+| `partner_announcement` | When staff turn on `partner_outreach_enabled` for the session | Outreach Email #1 |
+| `partner_reminder_2w` | S − 14 | Outreach Email #2 |
+| `partner_reminder_1w` | S − 7 | Outreach Email #3 |
 
-### 3.8 Steps
-Steps where the site now does the work become pass-through, and the ones nobody acts on go. Data migration (stage BA1):
+- **Recipients:** Outreach leads on the Partner step that are approved, have a `contact_email`, aren't opted out, and have fewer than `BOOTCAMP_PARTNER_MAX_BOUNCES` bounces (default 3).
+  - Staff keep the list in `/agents/`: they re-import the CSV or edit a lead. Partners added after the announcement get the next reminder, not the announcement.
+- **One email per partner**, never a shared To or Bcc line, so addresses aren't exposed. The flyer is attached as `{start date} Hired Labs coding boot camp.pdf`.
+- **Opt-out:** each email ends with "Don't want these emails? [Unsubscribe]". The link goes to `/bootcamp/partners/unsubscribe/<token>/`, which shows a confirm button.
+  - Confirming calls `hlagents.services.set_opted_out(lead, True, actor=None)`, which also records it on the lead's timeline.
+  - Opted-out partners get nothing more from any session.
+- **Skips:** a reminder isn't sent if this partner got any boot camp partner email in the last 4 days. So a late announcement isn't followed at once by a reminder. A reminder whose date passed before outreach was turned on is skipped.
+- **Recorded:** each send is a `Message` row and an `email` Activity on the lead's Outreach enrollment ("Automatic: {subject}"), so it shows on the lead page.
+- **Volume:** partner emails go out in batches of `BOOTCAMP_PARTNER_BATCH` per run (default 50, so up to 600 a day on the hourly schedule). That keeps the job well inside Google Workspace's daily sending limit. They don't count toward an applicant's one-a-day rule.
+- **The session page** shows the partner count, and for each touchpoint how many were sent, are still to go, or were skipped and why. It also has a preview with the flyer.
+
+### 3.6 Sending, recording and running
+- **`bootcamp/mail.py`:** `send(enrollment, touchpoint, session, context)` works the same for people and for leads:
+  1. It checks the rules above.
+  2. It claims the `Message` row with `get_or_create` inside a transaction. An existing row means the message was already sent, so it stops.
+  3. It renders the `EmailTemplate` into the layout and sends it with `Reply-To: info@hiredlabs.org` (setting `BOOTCAMP_REPLY_TO`), attaching the `.ics` or the flyer.
+  4. It records an `email` Activity with `actor=None` (the person's or the lead's).
+- **Failures:** a failed send deletes the claimed row, so the next run retries it. The error is logged and counted in the job output.
+- **`Message`** fields: `enrollment`, `session` (null for waitlist touchpoints), `touchpoint`, `sent_at`, `subject`, and `sent_by` (null when automatic; the staff member for **Send now**). It's unique on (enrollment, touchpoint, session).
+- **Calendar invite:** `bootcamp/calendar.py` builds a `VEVENT` with:
+  - `RRULE:FREQ=WEEKLY;BYDAY=TU,TH;UNTIL=<E>` (from `class_days`)
+  - `meeting_url` as both location and URL
+  - a stable `UID` per session, and a `SEQUENCE` that goes up with each `session_update`
+  It's attached to `confirmation` as `boot-camp.ics`, and the email also has an "Add to Google Calendar" link. It's written by hand, with no new dependency.
+- **Shared helper:** `pipeline/mail.py` gets `send_to_person(...)`, which checks DNC, sends a templated email and records an Activity. IDEA-006 can reuse it, and whichever of the two ships first adds it.
+- **Runner:** `bootcamp.runner.run(now=None, enrollment=None, session=None)` loads:
+  - open Boot Camp enrollments
+  - ended ones that may still be due a post-course survey or the drop-out email
+  - partners, for each session with outreach on
+  It loads their seats, sessions, form requests and messages in a fixed number of queries, then applies §3.4 and §3.5. It's idempotent: two runs in a row send nothing new.
+- **Command `send_bootcamp_messages`,** shaped like `send_signup_reminders`:
+  - `--dry-run` lists who would get what and which steps would move.
+  - `--session <id>` limits it to one session.
+  - Failures are collected and raise `CommandError` at the end.
+- **Job:** add `bootcamp-messages` to the Terraform `jobs` map, with its own scheduler and a `bootcamp_messages_schedule` variable (null means off). The schedule is `0 8-19 * * *` Pacific, hourly in quiet hours. The image update goes in `deploy.yaml`.
+- **Events don't wait for the hour.** These call `run(enrollment=...)` through `transaction.on_commit`:
+  - a seat is assigned, or a form is submitted
+  - a status is set to dropped
+  - staff move a Boot Camp enrollment's step
+  For step and status changes, `pipeline.services` gets an `AFTER_CHANGE_HOOKS` list, like `STATUS_RULES`, that `move_to_step`, `enroll`, `set_status` and `reopen` call on commit. `bootcamp` registers its hook in `AppConfig.ready`.
+  Turning on partner outreach starts `run(session=...)` the same way. Event sends ignore quiet hours but obey everything else.
+- **Kill switch:** the `BOOTCAMP_AUTOMATION_ENABLED` setting stops all sending, to applicants and to partners. It's read from env, with default False in `base.py` and True in `cloud.py`.
+
+### 3.7 Forms
+- **`FormTemplate`:** `kind` (`commitment`, `pre_course`, `post_course`), `title`, `intro`, `active`. There's one active template per kind.
+- **`Question`** fields:
+  - `template`, `order`, `text`, `help_text`, `required`
+  - `kind`: short text, paragraph, one choice, several choices, or scale
+  - `choices`: one per line, used by the choice kinds
+  - `allow_other`: adds "Other: ___" to a choice question
+  - `scale_min`, `scale_max`, `scale_min_label`, `scale_max_label`
+  - `expected`: optional. Any other answer flags the response.
+- **`FormRequest`:** one per enrollment, kind and session. Fields: `enrollment`, `session`, `template`, `sent_at`, `submitted_at`. Unique on (enrollment, template kind, session).
+- **`FormResponse`:** `request` (one-to-one), `answers`, `flagged` (bool), `submitted_at`.
+  - `answers` is a JSON list of `{question_id, question_text, answer, other_text}`. Each answer keeps the question text as asked, so editing a question later doesn't change old answers.
+  - `flagged` is set when any answer isn't its question's `expected` value.
+- **A soft commitment** (Jeff's comment on draft 1):
+  - Required questions must be answered, but "No" and "Other" are valid answers.
+  - Every submitted commitment confirms the person (§3.4).
+  - A flagged response shows **Check commitment** on the roster, the person page and the dashboard, with the answers a click away. Staff decide whether to follow up, move them to a later session, or leave them.
+- **Seeded templates** come from `boot-camp-forms.md`:
+  - **Commitment:** Q1 attend all sessions (Yes/No, with Other; `expected` Yes; its text uses `{start_date}`, `{end_date}` and `{schedule}`), Q2 virtual classes (Yes/No, with Other; `expected` Yes), Q3 in person (Yes/No/Maybe), Q4 why (paragraph). All are required.
+  - **Pre-course:** six paragraph questions, all optional.
+  - **Post-course:** recommend (scale 1–10, "Not likely" to "Very likely"), then six paragraph questions, all required, and Q8 "anything else", optional. Everyone who was confirmed gets the same survey, including people who dropped or never attended. Its heading already covers that.
+- **Links and access:**
+  - Each emailed link carries `signing.dumps({"r": request.pk}, salt="bootcamp.form")`, accepted for 60 days, at `/bootcamp/form/<token>/`.
+  - No login is needed. The token opens only that form.
+  - Because the link identifies the enrollment, the "Email confirmation" and "Name confirmation" follow-ups in the reference messages aren't needed any more.
+- **Submitting:**
+  - A form can be submitted once. Opening it again shows "Thanks, we have your answers".
+  - Staff can **Reopen** a request from the person page, which keeps the old response on the timeline.
+  - The pages use `templates/new_home_base.html`, work on a phone, and have no Turnstile.
+
+### 3.8 Staff side
+- **Session pages** are at `/staff/bootcamp/sessions/` and `/staff/bootcamp/sessions/<id>/`, under a new `bootcamp.manage_sessions` permission given to staff (a Staff group comes with IDEA-005 V2). They replace creating sessions in admin.
+  - **Details form** (§3.2), with the flyer upload, the two on/off switches, and what's missing for each.
+  - **Roster:** a row per seat, showing:
+    - step
+    - commitment (sent, reminded, submitted, flagged)
+    - pre-course survey and post-course survey
+    - next scheduled message and its date
+  - **Give seats:** tick waitlisted people and seat them in one action. Priority Enrollment - Next Cycle comes first, then the rest by date joined. Their commitment requests follow.
+  - **Partners:** the count, and per touchpoint how many were sent, are still to go, or were skipped (§3.5).
+  - **Preview:** each touchpoint rendered with this session's details and a sample name, plus links to edit its copy in admin.
+  - **Exports:** CSV of each form's responses (one column per question) and of the roster.
+  - **Changed details:** if session details change after people are confirmed, saving offers **Email confirmed people about the change** (`session_update`). Nothing is sent unless it's ticked.
+- **Person panel and person page** (Boot Camp enrollments only):
+  - *Boot camp emails:* what has been sent (date, subject, automatic or by whom), then what's due next.
+  - *Forms:* each request and its status, with **View answers**, **Reopen** and **Resend link**.
+  - **Pause emails** / **Resume**, with an optional reason. These are stored as `BootCampAutomation` (enrollment one-to-one, `paused`, `reason`, `paused_by`, `paused_at`) and recorded on the timeline.
+  - **Send now** for any due or skipped touchpoint. **Send again** adds a counter to the key.
+- **Dashboard, Boot Camp tab:**
+  - New chips: *Check commitment*, *Survey outstanding* (pre-course, after S − 3) and *Emails paused*.
+  - A **Needs attention** filter (`?attention=1`).
+  - The chips are computed in one extra query for the page.
+
+### 3.9 Steps
+Steps where the site now does the work become pass-through, and steps nobody acts on are removed. A data migration does this in BA1:
 
 | Today | After | How it moves |
 |---|---|---|
-| Send Commitment Form | Send Commitment Form | Site sends the form once there's a seat, then moves on. Without a seat it's the waitlist welcome, and they stay. |
-| Send Waitlist 1 Message, Send Waitlist 2 Message | removed | Replaced by `waitlist_welcome` and `waitlist_checkin`. People on them move to Priority Enrollment - Next Cycle. |
-| Fill out Commitment Form (Participant) | same | Submitting moves them on |
-| Send Enrollment Confirmation, Send Calendar Invite, Send pre-course survey, Send Instructor Intro | **Confirmed** (Participant: "waiting for the start date") | Confirmation, invite, survey and intro are touchpoints shown on the panel, not steps |
-| Active Student | same | Site moves them on the start date |
-| Wait List steps, Graduated | same | Staff, as today |
+| Send Commitment Form | same | The site sends the form once there's a seat, then moves the person on. With no seat it's the waitlist welcome, and they stay. |
+| Send Waitlist 1 Message, Send Waitlist 2 Message | removed | Those are officer Intake emails (out of scope). People on them move to Priority Enrollment - Next Cycle. |
+| Fill out Commitment Form (Participant) | same | Submitting moves them on. The deadline moves them to Never Committed. |
+| Send Enrollment Confirmation, Send Calendar Invite, Send pre-course survey, Send Instructor Intro | **Confirmed** (Participant: "waiting for the start date") | These emails are touchpoints on the panel, not steps. |
+| Active Student | same | The site moves people here on the start date. |
+| Wait List steps, Graduated | same | Staff move people, as today. Never Committed is also set by the deadline. |
 
-- **Assigning a session changes target.** It moves someone to **Send Commitment Form** if they have no submitted commitment for that session, and to **Confirmed** if they do. It doesn't move anyone at or after Confirmed. This replaces the 2026-10-20 rule (*Send Enrollment Confirmation*), which skipped the commitment entirely. `CONFIRMATION_STEP` in `userprofile/bootcamp.py` changes to match.
-- **Migration and existing people:**
-  - People on the four removed confirmation steps move to Confirmed, with a `step_change` Activity ("Boot camp automation (IDEA-012)") and `step_entered_at` kept.
-  - For each of them, `Message` rows are back-filled for the touchpoints that their old step shows were already done by hand: someone on Send Instructor Intro had the confirmation, invite and survey. Each back-filled row has `subject` "Sent before automation", so the runner doesn't send them again.
+- **Assigning a seat** moves someone to Send Commitment Form if they haven't committed to that session, and to Confirmed if they have. Nobody at or after Confirmed is moved. This replaces the 2026-10-20 rule (`CONFIRMATION_STEP`).
+- **Existing people:**
+  - People on the four removed confirmation steps move to Confirmed, with a `step_change` Activity ("Boot camp automation (IDEA-012)"), and `step_entered_at` is kept.
+  - For each of them, `Message` rows are back-filled for whatever their old step shows was already sent by hand, with `subject` "Sent before automation".
   - The migration stops with an error if any enrollment is still on a removed step.
-- Nothing is sent until staff turn on `automation_enabled` for a session (waitlist touchpoints need the global switch only; see §5 item 9).
+- **No past cohorts are imported.** The approved applicants already on prod start with the next session. Staff give them seats, and the commitment requests follow.
 
-### 3.9 Alternatives considered
+### 3.10 Test fixtures
+Jeff asked for plain JSON fixtures, with no scripts, so dev and stage have enough data to walk through the process by hand without signing up each time.
+
+- **`bootcamp/fixtures/bootcamp_test_data.json`** (`python manage.py loaddata bootcamp_test_data`) contains:
+  - **Applicants:** 12 users with verified `EmailAddress` rows and `Profile`s. They cover veteran, formerly incarcerated and both statuses, all verified, all with `wants_boot_camp`, and some also with `wants_resume_job_search`.
+  - **Their Boot Camp enrollments,** spread across the steps: waitlisted, seated on Send Commitment Form, Fill out Commitment Form, Confirmed, and one each on Active Student and Never Committed.
+  - **One test session** about five weeks out, with the class details filled in and both switches off.
+  - **Partners:** 5 Outreach leads on Partner, one opted out and one with 3 bounces, so the recipient rules can be seen working.
+- **Portable references:** `Flow` and `Step` get natural keys (flow slug, and flow slug plus step title). The fixture refers to steps by name, not by id, which differs between databases. User and other rows use ids from 900001 up, so they don't collide with stage data.
+- **Email addresses** are plus addresses on the shared inbox (`info+bc-test-01@hiredlabs.org`), so stage emails land somewhere staff can read them and nothing bounces. Locally, the console backend prints them.
+- **Password:** all test users share the password `bootcamp-test`, stored hashed in the fixture. They're applicants with no staff rights.
+- **Never load this in prod.** The doc and the fixture's README line say so. Loading it twice is safe, because the ids are fixed.
+- Each stage that adds models extends the fixture (form requests and one submitted response, for example) and checks it still loads on a fresh migrate.
+
+### 3.11 Alternatives considered
 | Option | Pros | Cons | Why not |
 |---|---|---|---|
-| Keep Google Forms; the site emails the links and staff paste results | Least code; forms stay familiar | Responses stay in Sheets; no automatic step moves; can't tell who submitted without matching emails by hand | Doesn't remove the manual work this is for |
-| Google Forms + Forms API to pull responses | Familiar editor; data reaches the site | Needs a service account with Drive access, polling, and matching respondents to enrollments (prefilled hidden fields are fragile); Forms API quotas | More moving parts than a few in-site forms |
-| Apps Script automation on the existing Sheets | No site changes | Logic lives outside the repo, untested, tied to one person's Google account; still doesn't reach the pipeline | Splits the source of truth |
-| A marketing tool (Mailchimp, Customer.io) for drips | Rich editor, analytics | Paid tier for automations; enrollment state must be synced both ways; another place for applicant data | The site already has the state and a mailer |
-| Hard-coded Django forms per form | Simplest code | Every wording change needs a deploy | Staff change survey questions between cohorts |
+| Keep Google Forms; the site emails the links | Least code | Responses stay in Sheets; steps can't move themselves; email mismatches need matching by hand | Doesn't remove the manual work |
+| Google Forms plus the Forms API | Familiar editor | Service account, polling, matching respondents; quotas | More moving parts than three in-site forms |
+| A marketing tool (Mailchimp) for partners and drips | Rich editor, unsubscribe handled | Paid automations; the partner list and enrollment state synced both ways | The site already has the partners, the state and a mailer |
+| Email copy in template files | Simplest | Every wording change needs a deploy | Jeff wants staff to edit copy (§5.1) |
+| Seat everyone automatically when a session is created | No staff step | Enlisted priority and the officer waitlist are staff judgments | Kept as a one-action staff step (§3.4) |
 
 ## 4. Stages (one branch, `feature/idea-012-bootcamp-automation`)
-- **BA1: Foundations.** The `bootcamp` app, session fields and form, `Message`, `BootCampAutomation`, `pipeline/mail.py` (unless IDEA-006 added it), `AFTER_CHANGE_HOOKS`, the step migration and back-fill (§3.8), the new session-assignment target, tests.
-- **BA2: Forms.** `FormTemplate`, `Question`, `FormRequest`, `FormResponse`, admin, token pages, Reopen and Resend, seeded templates (needs §7 forms), person-panel *Forms* section, tests.
-- **BA3: Schedule and emails.** `schedule.py`, the runner and its rules, the email templates, the calendar invite, footer links and `/bootcamp/change/`, the command, event hooks, tests.
-- **BA4: Staff pages.** Session list and page, roster, invite from waitlist, previews, exports, session-update email, dashboard chips and filter, person-panel *Boot camp emails* and pause, tests.
-- **BA5: Infra and rollout.** Terraform job and scheduler, `deploy.yaml`, settings. Then on stage: one session with automation on, staff as test applicants, and every touchpoint walked through by moving dates. In prod: `--dry-run`, then turn on for the next session only.
+- **BA1, foundations:**
+  - the `bootcamp` app, with the session models moved in (§3.1) and the new session fields and form
+  - `EmailTemplate` and its admin, with placeholder checks and preview
+  - `Message`, `BootCampAutomation`, `pipeline/mail.py` and `AFTER_CHANGE_HOOKS`
+  - natural keys for `Flow` and `Step`, and the step migration and back-fill (§3.9)
+  - the new seat target, the first version of the fixture, and tests
+- **BA2, forms:** the four form models and their admin, the token pages, Reopen and Resend, the seeded templates, flagged commitments, the person-panel *Forms* section, the fixture extended, and tests.
+- **BA3, applicant emails:**
+  - `schedule.py`, the runner and its rules
+  - the seeded applicant copy and the calendar invite
+  - the deadline move, the command and the event hooks
+  - tests
+- **BA4, partner outreach:** recipients, the flyer attachment, the partner touchpoints and batching, the unsubscribe page, the seeded partner copy, and tests.
+- **BA5, staff pages:** session list and page, roster, giving seats, partner status, previews, exports, the session-update email, dashboard chips and filter, the person-panel *Boot camp emails* section and pause, and tests.
+- **BA6, infra and rollout:**
+  1. Terraform job and scheduler, `deploy.yaml`, settings.
+  2. On stage: load the fixture, turn on one session, and walk every touchpoint by moving dates, including partner emails to the test partners.
+  3. In prod: `--dry-run`, then turn on the next session only.
 
-## 5. Proposed decisions (need agreement)
-1. The forms move into the site with questions edited in admin (§3.3), rather than keeping Google Forms (§3.9).
-2. Form links work without logging in, via signed per-request tokens (60 days), and each form is submitted once unless staff reopen it.
-3. The commitment form is sent only once someone has a seat in a session, because it's a commitment to specific dates. Waitlisted people get the waitlist welcome instead.
-4. Assigning a session moves people to Send Commitment Form (or to Confirmed if they've already committed to that session), replacing the 2026-10-20 rule.
-5. The touchpoint schedule and offsets in §3.4, with the catch-up/skip rule and at most one scheduled email per person per day.
-6. The steps in §3.8: four confirmation steps collapse into Confirmed, the two waitlist message steps go, and the site moves people to Active Student on the start date.
-7. Automatic emails are recorded as `email` Activities with no actor, because they're contact with the person, unlike IDEA-001's staff nudges.
-8. The footer link lets applicants move themselves to the waitlist or withdraw before the start. After the start it only alerts staff.
-9. Automation is off per session until staff turn it on, and a global env switch can stop everything.
-10. The schedule runs hourly from 8 am to 7 pm Pacific as its own Cloud Run Job, and events send immediately.
-11. A new `bootcamp` app holds this. Sessions stay in `userprofile` for now.
+Each stage ends with passing tests. BA2–BA5 depend on BA1, and BA3 depends on BA2. BA4 needs only BA1 and the session fields, so it can be built straight after BA1 if partner outreach is needed first (§7).
+
+## 5. Decisions
+
+### 5.1 Decided by Jeff (2026-12-04)
+1. **Copy comes from the reference docs.** Forms and emails are seeded from `docs/designs/reference/boot-camp-forms.md` and `boot-camp-messages.md`.
+2. **Offsets:** 28, 14, 10, 7, 3, 1 and 0 days for the countdown, and a check-in every 60 days for the waitlist.
+3. **Commitment deadline:** move to Never Committed, then stop. The site doesn't offer the seat to anyone; staff handle the waitlist.
+4. **No capacity limit.** Staff start another session if demand jumps.
+5. **One post-course survey for everyone,** including people who dropped or didn't attend.
+6. **Copy is editable in Django admin,** with no deploy needed.
+7. **No emails to staff.** The dashboard is enough, and IDEA-001 can add email.
+8. **Reply-To is `info@hiredlabs.org`.**
+9. **Start with the upcoming cohort.** No past responses are imported.
+10. **The session models move into `bootcamp`.**
+11. **No self-service for applicants** in this iteration. Changes go through staff by email or phone.
+12. **Partner outreach is included** (announcement and reminders, with the flyer). Keeping the partner list current stays manual, in the outreach leads.
+13. **Test fixtures** are plain JSON, with no helper scripts.
+14. **The commitment is soft.** Applicants can answer "No" or "Other" and explain, and the form still submits.
+
+### 5.2 Proposed (need agreement)
+1. The forms are hosted in the site, with questions edited in admin, rather than kept in Google Forms (§3.11).
+2. Form links work without logging in, through signed tokens accepted for 60 days. Each form is submitted once unless staff reopen it.
+3. The commitment form is sent only once someone has a seat, and seats are given by staff in one action (§3.4).
+4. Giving a seat moves someone to Send Commitment Form, or to Confirmed if they've already committed. This replaces the 2026-10-20 rule.
+5. **Commitment cadence:** the request on getting a seat, the second attempt 3 days later, the final attempt at S − 1, and the deadline at S. This follows the reference's three attempts, where the last says "starts tomorrow".
+6. **Every submitted commitment confirms the person.** "No" and "Other" flag the response for staff (§3.7).
+7. **The survey and intro come from the reference copy:** the pre-course survey email at S − 10, and the instructor intro at S − 1 ("see you tomorrow"). S − 7 is a one-week countdown. While the survey is outstanding, later emails carry a line with its link instead of separate reminders.
+8. **The drop-out email is sent automatically** the morning after someone is dropped. Staff can pause emails first if it shouldn't go.
+9. **Partner rules:** one email per partner, no more than 2 bounces, an unsubscribe link that marks the lead opted out, and batches of 50 per run.
+10. **The steps in §3.9:** four confirmation steps become Confirmed, the two waitlist message steps go, and the site moves people to Active Student on the start date.
+11. **Automatic emails are recorded** as `email` Activities with no actor.
+12. **Switches:** applicant emails and partner outreach each have their own switch per session, and a global env switch stops everything.
+13. **Schedule:** the job runs hourly from 8 am to 7 pm Pacific, as its own Cloud Run Job. Events send at once.
+14. **Fixtures:** plus addresses on `info@`, a shared test password, and ids from 900001 up (§3.10).
 
 ## 6. Verification
-- `python manage.py test bootcamp pipeline userprofile` passes, with new tests:
-  - **Schedule:** for a session starting in 40, 20, 9 and 2 days, someone confirmed today gets exactly the expected touchpoints on each following day (freeze time with a `now` argument). Skipped countdowns are never sent. Catch-up ones are sent before *S* and not after. No more than one scheduled email a day except the exempt ones.
-  - **Idempotency:** two runs in a row send nothing new. A failed send leaves no `Message` row and is retried. Concurrent runs don't double-send (two runners racing on the unique constraint).
-  - **Exclusions:** DNC, no email, paused, rejected, no-show, automation paused, session automation off and global switch off each send nothing. Ended enrollments get only the post-course survey.
-  - **Session change:** moving from session A to B makes B's commitment request due and sends nothing more for A. Moving to the waitlist stops the countdown.
-  - **Forms:** a valid token opens the right form, while a bad, expired or other-request token is refused. Required and agree questions are enforced. A second submission is refused. Reopen allows one more. Answers keep the question text after the question is edited. Submitting moves the step and sends the confirmation on commit.
-  - **Footer links:** "later session" removes the seat and moves to Priority Enrollment - Next Cycle. "Withdraw" before *S* withdraws. After *S* it only records a note and shows *Leaving*.
-  - **Calendar:** the `.ics` parses (`icalendar` in tests only), has the right recurrence, times, `UID` and `SEQUENCE`.
-  - **Migration:** people on removed steps end on Confirmed with `step_entered_at` kept, back-filled `Message` rows match their old step, and a leftover enrollment stops it (`pipeline/tests/test_seed_flows.py` style).
-  - **Command:** `--dry-run` sends and changes nothing. An SMTP failure for one person doesn't stop others and ends in `CommandError`.
-- **Locally** with `load_dev_data` and the console backend: create a session, invite a waitlisted person, open the form link from the console output, submit, see the confirmation and `.ics`, then run `send_bootcamp_messages --dry-run` with the session's start date moved closer.
-- **Stage (BA5):** staff as test applicants on a test session, walking every touchpoint by editing dates. Check the emails in Gmail and on a phone, and the calendar invite in Google Calendar and Outlook.
-- **Before prod:** Jeff reads every email in the session preview, and a dry run against prod data for the next session is checked.
+`python manage.py test bootcamp pipeline userprofile hlagents` passes, with new tests:
+- **Schedule:**
+  - For sessions starting in 40, 20, 9 and 2 days, someone confirmed today gets exactly the expected touchpoints on each day after (time is frozen through the `now` argument).
+  - Skipped countdowns are never sent, and catch-up ones only before *S*.
+  - Nobody gets more than one scheduled email a day, apart from the exempt ones.
+  - The survey line appears only while the survey is outstanding.
+- **Commitment:**
+  - The second attempt is sent only if it falls before S − 1. The final attempt is sent at S − 1.
+  - At *S*, an unsubmitted commitment moves to Never Committed with the seat removed, and nothing is sent.
+  - A response with a "No" or "Other" answer submits, confirms and is flagged.
+- **Idempotency:** two runs in a row send nothing new. A failed send leaves no `Message` row and is retried. Two runners racing don't double-send.
+- **Exclusions:** each of these sends nothing:
+  - DNC, no email address, or paused, rejected or no-show status
+  - emails paused for the person
+  - the session's switch off, or the global switch off
+  Ended enrollments get only the post-course survey and the drop-out email.
+- **Partners:**
+  - Opted-out leads, leads with 3 or more bounces, leads not on Partner and leads with no email get nothing.
+  - The flyer is attached.
+  - A reminder within 4 days of the last partner email is skipped.
+  - Batches stop at the limit and carry on in the next run.
+  - Unsubscribe marks the lead and records it, and a bad token is refused.
+- **Copy:**
+  - An unknown placeholder is rejected in admin.
+  - Placeholder values are escaped in the HTML version.
+  - Editing a template changes the next email and leaves a log entry.
+- **Forms:**
+  - A good token opens the right form, while a bad, expired or other-request token is refused.
+  - Required questions are enforced.
+  - A second submission is refused, and Reopen allows one more.
+  - Answers keep the question text after the question is edited.
+- **Calendar:** the `.ics` parses (`icalendar`, used in tests only) and has the right recurrence, times, `UID` and `SEQUENCE`.
+- **Migrations:**
+  - The model move leaves the tables and data in place.
+  - People on removed steps end on Confirmed with `step_entered_at` kept, and the back-filled rows match their old step.
+  - An enrollment left on a removed step stops the migration.
+- **Fixture:** loads on a fresh migrate, loads twice without error, and gives the step spread in §3.10.
+- **Command:** `--dry-run` sends and changes nothing. An SMTP failure for one recipient doesn't stop the others, and the run ends in `CommandError`.
+
+**Checks beyond the tests:**
+- **Locally,** with `loaddata bootcamp_test_data` and the console backend: turn on the test session, seat a waitlisted person, open the form link from the console, submit with a "No", and see the flag and the confirmation with its `.ics`. Then run `send_bootcamp_messages --dry-run` with the start date moved closer.
+- **On stage (BA6):** the same, plus partner outreach to the test partners. Read the emails in Gmail and on a phone, and check the invite in Google Calendar and Outlook.
+- **Before prod:** Jeff reads every email in the session preview and edits the copy in admin. Then a dry run against prod data for the next session is checked.
 
 ## 7. Open items
-- **The current forms and emails.** Jeff to share the current commitment form, pre- and post-course surveys and the email texts staff send, so BA2 seeds the same questions and BA3's templates start from what works. (Claude can read them from Google Drive if given the links.)
-**Answer** Refer to /docs/designs/reference/boot-camp-forms.md  and /docs/designs/referenc/boot-camp-messages.md
-- **Offsets.** Are 28, 14, 10, 7, 3, 1 and 0 days right for six-week cohorts that may be announced only a few weeks ahead? Is a 60-day waitlist check-in too often, or not often enough?
-**Answer** Those timeframes are correct for both the countdown and the waitlist check-in.
-- **Commitment deadline.** When it passes, should the site release the seat automatically (move to Never Committed and offer the seat to the next waitlisted person), or only flag it, as proposed?
-**Answer** Move to never committed then stop - do not interact with waitlisted people. That will be done manually by staff.
-- **Capacity.** Should seats be capped, with the waitlist invite refusing past `capacity` and released seats offered to the next person automatically? This design only warns.
-**Answer** No capacity. New sessions can be started if enrolment is suddenly much more than it has been historically.
-- **Dropped students and the post-course survey.** Same survey, a shorter exit survey, or none?
-**Answer** Same survey - the existing post-course survey covers that scenario in the heading, and everyone gets one form.
-- **Editing email copy without a deploy.** Templates are files, as all site emails are today. If staff want to change wording between cohorts, a DB-stored subject and body per touchpoint, edited in admin and falling back to the file, is a contained add-on.
-**Answer** Yes, the content that may change in the templates should be available for edit by staff in the django admin panel without needing any development cycle.
-- **Staff alerts.** Should *Commitment overdue* and *Leaving* also email the assignee (fits IDEA-001's digest), or is the dashboard enough?
-**Answer** Dashboard is enough - leave this for IDEA-001's implementation.
-- **Reply-To.** One shared inbox (`info@hiredlabs.org`) or a boot camp-specific address?
-**Answer** `info@hiredlabs.org`
-- **Past cohorts.** Import existing Google Sheets responses for the record, or start fresh with the next cohort?
-**Answer** Start with the upcoming cohort. There are ~3 approved applicants in the pipeline on prod now that will need commitment forms soon, but they were referrals or random organic site traffic. The full cycle (see Additions below) is about to kick off, since we just set a date.
-- **Moving the session models** from `userprofile` into `bootcamp` once this lands, so all boot camp code is in one app.
-**Answer** Approved.
-- **Participant portal (IDEA-004).** When it exists, logged-in applicants should see their session, forms and the "can't make it" options there too; the token pages stay for email.
-**Answer** Out of scope - can be handled in IDEA-004. this iteration has no self-service for participants. Participants/applicants can interact with staff via email/phone for any form corrections or changes.
+- **Inclusive copy.** The reference partner emails say "for US Military Veterans only", and several applicant emails speak only to veterans. Since 4.0.0, the boot camp is open to formerly incarcerated people too. The seeds keep the reference wording, because the copy is editable. Should the seeds be reworded now? If so, should Jeff supply the wording, or Claude draft it for review?
+- **Pre-course survey timing.** The reference note says to send the survey on the Friday before class (S − 4). The offsets Jeff confirmed put it at S − 10. This draft keeps S − 10 (§5.2 item 7). Confirm, or move it to S − 4.
+- **The next cohort's start date.** If it comes before BA6 can ship, run that cohort by hand and turn automation on for the one after. Alternatively, build BA4 (partner outreach) right after BA1, so at least the partner emails are automated in time.
 
-**Additions** 
-A. INCLUDE PARTNER OUTREACH
-The outreach section of hl_main should also be included as a step in the boot camp automated message process. Here's the full boot camp cohort iteration:
-1. staff sets start date (manual - django admin, doesn't need automation, but can be moved out of django admin according to the proposal in the draft §3.7)
-2. staff compiles list of community partners and enures it's up to date (manual - keeping list up-to-date will remain manual, but the list can be kept in the outreach partners db instead of spreadsheets)
-3. staff sends email blast with standard message to all listed community partners announcing the start date. There is always a flyer with .pdf attachment - partners expect this. (manual - needs automation).
-4. Staff sends reminders to community partners (manual - needs automation)
-5. Applicants start signing up through the website, and the flow drafted above begins.
-
-B. SEED_DATA
-
-Add fixtures that can be loaded in dev and staging with test users, so that we have enough users to test these things manually in those environments without having to step through the full login flow each time. No need for helper scripts or anything fancy, just the .json fixtures to load.
-
-**Comments on Draft**
-
-3.3 Forms says, "Commitment checks: the commitment template's required "agree" questions are the commitment itself (attend both weekly classes for six weeks, and so on). If any is unchecked, the form doesn't submit." This is far too strict. People should be able to partially commit, or flat out say they can't commit to it. The "required" language on our website is just for motivation - we aren't really hardasses aobut it. Some participants have done entire courses, but had a conflict on one of the days, so only attended half of the live sessions. They let us know through the commitment form by marking "no" and leaving a comment to explain. The course is very flexible, and the commitment form is a very soft filter attempting to gain a minimum buy-in to help gauge who will actually show up on day one. So far, most people who fill out the form show up.
+## 8. Changes from draft 1
+- **Added:** partner outreach (§3.5), the session `flyer` and `partner_outreach_enabled`, test fixtures (§3.10), natural keys for `Flow` and `Step`, and staff-editable email copy (§3.3).
+- **Removed:**
+  - self-service footer links, and the "still interested?" one-click answers with their *Leaving* and *Check-in unanswered* chips
+  - `capacity` and its warning
+  - the *Commitment overdue* chip, because the deadline now moves people itself
+- **Changed:**
+  - The commitment is soft and flags rather than blocks.
+  - The commitment cadence follows the reference's three attempts.
+  - The instructor intro moved from S − 7 to S − 1, to match its copy.
+  - Survey reminders became a line in later emails.
+  - The deadline moves people to Never Committed.
+  - The two waitlist message steps are treated as officer Intake emails.
+  - The session models move into `bootcamp` now instead of later.
+  - The drop-out email was added.
+  - The automation switch was split into applicant and partner switches.
