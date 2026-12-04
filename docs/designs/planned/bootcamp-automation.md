@@ -85,7 +85,7 @@ New fields on `BootCampSession`. All are optional, so existing rows still save.
 Every email's wording is a row staff can edit. The layout around it stays in code.
 
 - **`EmailTemplate`:** `key` (unique, one per touchpoint in §3.4 and §3.5), `subject`, `body`, `updated_by`, `updated_at`.
-  - A data migration seeds one row per key from `boot-camp-messages.md`. Dates, times, names and links are replaced with placeholders.
+  - A data migration seeds one row per key from `boot-camp-messages.md`, or from its inclusive rewrite `docs/designs/reference/boot-camp-messages-inclusive.md` once Jeff approves it. Dates, times, names and links are replaced with placeholders.
   - Touchpoints with no reference text are seeded with short copy written for this design: the countdowns, pre-course information and the waitlist check-in.
   - Staff can't delete rows in admin, so every touchpoint always has copy.
 - **Placeholders** are written `{name}`, and `{{` and `}}` give literal braces. Each key has its own allowed list, for example `{first_name}`, `{start_date}`, `{end_date}`, `{schedule}`, `{meeting_url}`, `{form_link}`, `{instructor_name}`, `{next_start_date}` and `{signup_url}`.
@@ -392,7 +392,7 @@ Each stage ends with passing tests. BA2–BA5 depend on BA1, and BA3 depends on 
 - **Before prod:** Jeff reads every email in the session preview and edits the copy in admin. Then a dry run against prod data for the next session is checked.
 
 ## 7. Open items
-- **Inclusive copy.** The reference partner emails say "for US Military Veterans only", and several applicant emails speak only to veterans. Since 4.0.0, the boot camp is open to formerly incarcerated people too. The seeds keep the reference wording, because the copy is editable. Should the seeds be reworded now? If so, should Jeff supply the wording, or Claude draft it for review?
+- **Inclusive copy.** Drafted for review on 2026-12-04 in `docs/designs/reference/boot-camp-messages-inclusive.md`, with four questions at its end. Once approved, the seeds use it. It adds three placeholders to §3.3's list, `{start_time}`, `{next_session}` and `{discord_url}`, and the last needs a `BOOTCAMP_DISCORD_URL` setting.
 - **Pre-course survey timing.** The reference note says to send the survey on the Friday before class (S − 4). The offsets Jeff confirmed put it at S − 10. This draft keeps S − 10 (§5.2 item 7). Confirm, or move it to S − 4.
 - **The next cohort's start date.** If it comes before BA6 can ship, run that cohort by hand and turn automation on for the one after. Alternatively, build BA4 (partner outreach) right after BA1, so at least the partner emails are automated in time.
 
