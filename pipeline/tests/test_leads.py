@@ -1,5 +1,4 @@
-"""Lead flows: Funding and Outreach hold hlagents leads, not people
-(docs/designs/completed/hlagents.md §3.6)."""
+"""Lead flows: Funding and Outreach hold hlagents leads, not people."""
 
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError

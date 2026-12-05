@@ -48,7 +48,7 @@ def preview(template: EmailTemplate):
 @admin.register(EmailTemplate)
 class EmailTemplateAdmin(admin.ModelAdmin):
     """Staff edit the wording; every save is in the admin log with the old
-    subject and body, so a change can be undone by hand (design §3.3)"""
+    subject and body, so a change can be undone by hand"""
 
     list_display = ("label", "subject", "updated_by", "updated_at")
     search_fields = ("key", "subject", "body")

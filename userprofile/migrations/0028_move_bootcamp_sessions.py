@@ -1,4 +1,4 @@
-"""IDEA-012 §3.1: BootCampSession and BootCampSeat move to the bootcamp app.
+"""IDEA-012: BootCampSession and BootCampSeat move to the bootcamp app.
 State only: the tables stay where they are (bootcamp/0001 takes them over)."""
 
 from django.db import migrations

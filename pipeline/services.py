@@ -62,7 +62,7 @@ def _assignee_refusal(flow):
 
 # Functions (enrollment, change) run after a change to an enrollment commits:
 # change is "enrolled", "step", "status" or "reopened". bootcamp registers one
-# to send its emails straight away (IDEA-012 §3.6). A hook that fails is logged
+# to send its emails straight away (IDEA-012). A hook that fails is logged
 # and doesn't affect the change or the other hooks.
 AFTER_CHANGE_HOOKS = []
 
@@ -335,7 +335,7 @@ def record_document_opened(person, actor, document):
 
 @transaction.atomic
 def complete_triage(intake: Enrollment, flows, actor, assignee=None):
-    """Triage (IDEA-011 §3.5): assign a staff member to the person, enroll them in
+    """Triage (IDEA-011): assign a staff member to the person, enroll them in
     any other flows chosen, then complete their Intake enrollment. The assignee
     goes on the new enrollments and on any open enrollment with no one assigned,
     such as the services they were auto-enrolled in. The person must end up in at

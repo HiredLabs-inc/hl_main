@@ -1,5 +1,5 @@
 """Emails the site sends to people on its own, recorded on their timeline.
-Shared by the boot camp automation (IDEA-012 §3.6) and the nurture flow
+Shared by the boot camp automation (IDEA-012) and the nurture flow
 (IDEA-006)."""
 
 from django.conf import settings

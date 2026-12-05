@@ -1,5 +1,5 @@
 """Where new signups enter the pipeline: the Intake flow. Each verification step
-applies only to people with that status (Step.applies_to, IDEA-011 §3.3). A
+applies only to people with that status (Step.applies_to, IDEA-011). A
 person enters at the first step that applies to them and moves step by step,
 skipping the steps that don't apply, until Triage."""
 

@@ -16,7 +16,7 @@ from pipeline.tests.test_dashboard import person
 
 
 class MessageOnceTest(TestCase):
-    """A Message row claims a touchpoint, so each is sent once (design §3.6)"""
+    """A Message row claims a touchpoint, so each is sent once"""
 
     @classmethod
     def setUpTestData(cls):
@@ -50,7 +50,7 @@ class MessageOnceTest(TestCase):
 
 
 class FixtureTest(TestCase):
-    """bootcamp_test_data loads on a fresh database, twice (design §3.10)"""
+    """bootcamp_test_data loads on a fresh database, twice"""
 
     @classmethod
     def tearDownClass(cls):

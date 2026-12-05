@@ -9,7 +9,7 @@ from userprofile.models import Profile
 
 from .old_pipeline import create_old_tables, seed
 
-# Prod phases and steps from the Step 0 query (design doc §8), as (phase, order,
+# Prod phases and steps from the Step 0 query, as (phase, order,
 # active, [(step, order, owner)]). Several orders are tied, as in prod (BUG-031).
 PROD = [
     (

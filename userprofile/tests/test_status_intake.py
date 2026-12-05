@@ -1,5 +1,5 @@
 """IDEA-011 S3: status verification in Intake, auto-enrollment in services, and
-adding a service after signup (design §3.3, §3.4, §3.5)."""
+adding a service after signup."""
 
 from django.contrib.auth.models import Permission
 from django.test import TestCase

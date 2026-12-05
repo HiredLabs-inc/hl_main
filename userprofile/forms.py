@@ -80,7 +80,7 @@ class ButtonRadioSelectWidget(forms.RadioSelect):
 
 class ProfileForm(forms.ModelForm):
     """Signup (onboarding) and profile update. Signup asks for status and
-    services; the update page doesn't change status (IDEA-011 §7: staff only)."""
+    services; the update page doesn't change status (IDEA-011: staff only)."""
 
     use_required_attribute = False
 
@@ -91,7 +91,7 @@ class ProfileForm(forms.ModelForm):
     ]
     VETERAN_STATUSES = {"veteran", "both"}
     FORMERLY_INCARCERATED_STATUSES = {"formerly_incarcerated", "both"}
-    # Shown and required only for veteran status (design §3.2)
+    # Shown and required only for veteran status
     VETERAN_FIELDS = [
         "service_branch",
         "military_specialiaty",
