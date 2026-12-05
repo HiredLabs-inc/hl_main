@@ -241,7 +241,7 @@ HLAGENTS_PROVIDER_SECRETS = ["OLLAMA_API_KEY"]
 # task, and the worker only starts queued runs, so a retry can't run one twice.
 HLAGENTS_RUN_TIME_LIMIT = 480
 # Seconds one model call in a run may take, or less if the run has less time left
-# (docs/designs/completed/gcp-agents.md §3.7).
+# (docs/designs/in-progress/gcp-agents.md §3.7).
 HLAGENTS_CALL_TIME_LIMIT = 120
 # A run still Running this many seconds after its last save was killed with the
 # worker's request (its Cloud Run timeout, infra/terraform/modules/hl-env/main.tf),

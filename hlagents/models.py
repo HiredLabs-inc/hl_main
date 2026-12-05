@@ -132,7 +132,7 @@ class AgentRun(TrackedModel):
     tool_calls = models.PositiveIntegerField(default=0)
     cost = models.DecimalField(max_digits=10, decimal_places=4, default=0)
     # Set by the Stop button while the run works; the loop checks it before each
-    # step and tool call (docs/designs/completed/gcp-agents.md §3.7)
+    # step and tool call (docs/designs/in-progress/gcp-agents.md §3.7)
     stop_requested = models.BooleanField(default=False)
     task = models.ForeignKey(
         "background_tasks.Task",
