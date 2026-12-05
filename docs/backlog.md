@@ -21,7 +21,6 @@ Design and development ideas that came up during other work and are **not bugs**
 | IDEA-004 | Planned     | cold_apply | Self-service participant portal with its own access level                            |
 | IDEA-005 | In progress | accounts   | Volunteer logins                                                                     |
 | IDEA-006 | Planned     | pipeline   | Define the Nurture flow (today it's a placeholder)                                   |
-| IDEA-008 | In progress | hlagents   | Move agents to Google AI APIs where possible                                         |
 | IDEA-009 | Planned     | cold_apply | Parse an uploaded resume into experience, education, companies, titles and locations |
 | IDEA-010 | Planned     | whole_site | Add dark-mode option                                                                 |
 | IDEA-012 | Planned     | bootcamp   | Automate boot camp cohorts: partner outreach, in-site forms, confirmations, pre-course info, reminders and countdown emails |
@@ -60,12 +59,6 @@ Design and development ideas that came up during other work and are **not bugs**
 - **What:** decide what Nurture means for people who have finished or paused other flows (boot camp alumni, past job-search participants), and give it real steps.
 - **Notes:** prod has 121 participants on Nurture → *Monthly Newsletter*, which is a placeholder; there is no newsletter. The staff redesign migrates them to a generic *Nurture* step in a Nurture flow until this is defined.
 
-## IDEA-008 — All agents through GCP AI APIs
-- **Status:** In progress: T, S and M merged into develop (522ab4e, a9ab22c, ea929c7) on 2026-10-28 and released in 3.4.3; left: remove Tavily (`tavily-python`, `TAVILY_API_KEY`, the secret), per the design's §3.5 · **Area:** hlagents · **Source:** None
-- **Plan:** `docs/designs/in-progress/gcp-agents.md` (agreed 2026-10-28, §7): effort T (Gemini tool calls), S (Google search grounding and direct page fetch in place of Tavily), M (compare, move the seeded agents, remove Tavily).
-- **What:** run all agents (funding, outreach, and unbuilt, future agents) through GCP AI APIs instead of Tavily and Ollama
-- **Notes:** the seeded agents run on Gemini on Vertex, with `web_search` on `gemini-3.5-flash-lite` (migration `hlagents/0013_agents_on_gemini`). Nothing calls Tavily any more. IDEA-007 added a text-only `GeminiProvider` (`hlagents/providers/gemini.py`, `docs/designs/completed/hlagents.md` §9). This idea added tool calls to it and replaced Tavily with Google search grounding (`docs/designs/completed/hlagents.md` §10).
-
 ## IDEA-009 — Resume parser
 - **Status:** Planned · **Area:** cold_apply · **Source:** BUG-030 discussion (2026-10-23)
 - **Plan:** `docs/designs/planned/resume-parser.md` (drafted 2026-10-29, not agreed): stages P1 (extraction and task), P2 (draft and start page), P3 (review and save), P4 (check on stage and merge).
@@ -95,6 +88,7 @@ Design and development ideas that came up during other work and are **not bugs**
 |---|---|---|---|
 | IDEA-002 | Done | pipeline | Kanban view of a flow on the staff dashboard |
 | IDEA-007 | Done | cold_apply | Resume generation and keyword extraction through the hlagents provider layer |
+| IDEA-008 | Done | hlagents | Move agents to Google AI APIs where possible |
 | IDEA-011 | Done | accounts | Signup: pick services (resume & job search, boot camp) and self-identify as veteran or formerly incarcerated |
 
 ## IDEA-002 — Kanban view of a flow
@@ -110,6 +104,14 @@ Design and development ideas that came up during other work and are **not bugs**
 - **Notes:** needs hlagents H1 (providers) merged first. Resume generation now calls Gemini on Vertex directly (`settings.GEMINI_MODEL`, BUG-038), so this is about switching provider in settings, not a fix. Do these as two separate efforts, not part of the hlagents build.
 - **Commit** 29cdaf2
 - **Release** 3.4.2
+
+## IDEA-008 — All agents through GCP AI APIs
+- **Status:** Done (T, S and M merged into develop in 522ab4e, a9ab22c and ea929c7 on 2026-10-28; Tavily removed on `feature/idea-008-remove-tavily` on 2026-12-05) · **Area:** hlagents · **Source:** None
+- **Plan:** `docs/designs/completed/gcp-agents.md` (agreed 2026-10-28, §7; §9 records what was built): effort T (Gemini tool calls), S (Google search grounding and direct page fetch in place of Tavily), M (compare, move the seeded agents, remove Tavily).
+- **What:** run all agents (funding, outreach, and unbuilt, future agents) through GCP AI APIs instead of Tavily and Ollama
+- **Notes:** the seeded agents run on Gemini on Vertex, with `web_search` on `gemini-3.5-flash-lite` (migration `hlagents/0013_agents_on_gemini`). Tavily is gone: `tavily-python` and `TAVILY_API_KEY` were removed. The `TAVILY_API_KEY` line in the stage and prod `.env` secrets is unused and can be dropped in a new secret version. IDEA-007 added a text-only `GeminiProvider` (`hlagents/providers/gemini.py`, `docs/designs/completed/hlagents.md` §9). This idea added tool calls to it and replaced Tavily with Google search grounding (`docs/designs/completed/hlagents.md` §10).
+- **Commit** ea929c7 (M); Tavily removal pending merge
+- **Release** 3.4.3 (T, S, M); Tavily removal in the next release
 
 ## IDEA-011 — Signup services and self-identified status
 - **Status:** Done (`feature/idea-011-signup-services`, S1–S4, merged into develop in 7de3ce6, PR #54, on 2026-11-30) · **Area:** accounts · **Source:** Jeff's request (2026-11-19); opening services to formerly incarcerated people

@@ -244,7 +244,7 @@ def follow_up(run: AgentRun, text: str) -> AgentRun:
 
 def stop_run(run: AgentRun) -> AgentRun:
     """Stop a queued run now. A running one is asked to stop, and does before its
-    next step or tool call (docs/designs/in-progress/gcp-agents.md §3.7)."""
+    next step or tool call (docs/designs/completed/gcp-agents.md §3.7)."""
     with transaction.atomic():
         run = AgentRun.objects.select_for_update().get(pk=run.pk)
         if run.status == AgentRun.Status.QUEUED:

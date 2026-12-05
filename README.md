@@ -19,7 +19,6 @@ Optional: for the AI agents at /agents/, create `.env.local` in the repo root. I
 ```bash
 # .env.local
 OLLAMA_API_KEY=...
-TAVILY_API_KEY=...
 ```
 
 Create /hl_main/creds subdirectory
