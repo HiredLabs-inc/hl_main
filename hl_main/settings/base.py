@@ -232,7 +232,7 @@ BOOTCAMP_PARTNER_MAX_BOUNCES = 3
 BOOTCAMP_PARTNER_BATCH = 50
 BOOTCAMP_DISCORD_URL = "https://discord.gg/at8z4NE2ZR"
 
-# Web search for hlagents. Provider keys are read from the
+# Web search for hlagents (docs/designs/completed/hlagents.md §3.7). Provider keys are read from the
 # env var named by each ProviderConfig.secret_env.
 TAVILY_API_KEY = env("TAVILY_API_KEY", default="")
 # The env vars a ProviderConfig may name as its key. The key is sent to the
