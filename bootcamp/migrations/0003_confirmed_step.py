@@ -1,4 +1,4 @@
-"""IDEA-012 §3.9: the Boot Camp steps the site now does the work of.
+"""IDEA-012: the Boot Camp steps the site now does the work of.
 
 - The four confirmation steps (Send Enrollment Confirmation, Send Calendar
   Invite, Send pre-course survey, Send Instructor Intro) become one step,

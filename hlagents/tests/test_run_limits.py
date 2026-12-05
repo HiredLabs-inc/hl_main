@@ -1,4 +1,4 @@
-"""Run time limits, Stop and stuck runs (docs/designs/in-progress/gcp-agents.md §3.7)."""
+"""Run time limits, Stop and stuck runs."""
 
 import json
 import time

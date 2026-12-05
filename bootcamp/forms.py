@@ -9,7 +9,7 @@ DEFAULT_LENGTH = timedelta(days=37)
 
 
 class SessionForm(forms.ModelForm):
-    """A session's details and switches (design §3.2). A blank end date is
+    """A session's details and switches. A blank end date is
     filled in as start date + 37 days."""
 
     class Meta:

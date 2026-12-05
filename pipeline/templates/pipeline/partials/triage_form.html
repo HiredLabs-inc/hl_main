@@ -1,4 +1,4 @@
-{% comment %}Triage on an Intake enrollment: assign a staff member, optionally enroll in other flows (IDEA-011 §3.5){% endcomment %}
+{% comment %}Triage on an Intake enrollment: assign a staff member, optionally enroll in other flows (IDEA-011){% endcomment %}
 <form hx-post="{% url 'pipeline:triage' enrollment.pk %}" hx-target="#enrollment-{{ enrollment.pk }}" hx-swap="outerHTML" class="space-y-2">
     <div>
         <label for="triage-assignee-{{ enrollment.pk }}" class="text-xs font-semibold uppercase tracking-wide text-hl-muted">Assign to</label>

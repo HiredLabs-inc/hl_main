@@ -90,7 +90,7 @@ class AssignSessionTest(BootCampTestCase):
 
 class SeatStepTest(BootCampTestCase):
     """A seat moves people to Send Commitment Form, or to Confirmed if they've
-    committed to that session, unless they're at or past Confirmed (IDEA-012 §3.9)"""
+    committed to that session, unless they're at or past Confirmed (IDEA-012)"""
 
     def setUp(self):
         super().setUp()

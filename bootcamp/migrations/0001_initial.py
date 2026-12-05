@@ -1,4 +1,4 @@
-"""IDEA-012 §3.1: BootCampSession and BootCampSeat, moved from userprofile.
+"""IDEA-012: BootCampSession and BootCampSeat, moved from userprofile.
 State only: the tables keep their userprofile_ names, so no data moves. Their
 content types move too, so admin history and permissions follow them."""
 

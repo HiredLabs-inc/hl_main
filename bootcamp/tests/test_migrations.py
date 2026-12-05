@@ -29,7 +29,7 @@ class MigrationTestCase(TransactionTestCase):
 
 
 class ModelMoveTest(MigrationTestCase):
-    """IDEA-012 §3.1: the move to bootcamp is state only"""
+    """IDEA-012: the move to bootcamp is state only"""
 
     def test_tables_and_data_stay(self):
         old = self.migrate(BEFORE_MOVE)
@@ -65,7 +65,7 @@ class ModelMoveTest(MigrationTestCase):
 
 
 class ConfirmedStepTest(MigrationTestCase):
-    """IDEA-012 §3.9. Reversing 0003 puts back prod's steps, so these tests
+    """IDEA-012 Reversing 0003 puts back prod's steps, so these tests
     start from prod's shape."""
 
     def setUp(self):

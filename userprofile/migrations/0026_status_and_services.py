@@ -1,7 +1,7 @@
 """IDEA-011: self-identified status and opted-in services on Profile.
 
 Adds the new fields and the review_formerly_incarcerated_status permission, and
-gives it to the Veteran reviewers group (same program admins, design §7). The
+gives it to the Veteran reviewers group (same program admins). The
 bootcamp answer is copied and the old column removed in 0027.
 """
 

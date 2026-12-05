@@ -1,5 +1,5 @@
 """IDEA-011 S4: staff badges, the person page services and status, and the people
-table (design §3.5, §3.6)."""
+table."""
 
 from django.test import TestCase
 from django.urls import reverse
