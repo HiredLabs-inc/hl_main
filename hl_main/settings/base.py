@@ -232,9 +232,8 @@ BOOTCAMP_PARTNER_MAX_BOUNCES = 3
 BOOTCAMP_PARTNER_BATCH = 50
 BOOTCAMP_DISCORD_URL = "https://discord.gg/at8z4NE2ZR"
 
-# Web search for hlagents (docs/designs/completed/hlagents.md §3.7). Provider keys are read from the
-# env var named by each ProviderConfig.secret_env.
-TAVILY_API_KEY = env("TAVILY_API_KEY", default="")
+# hlagents provider keys are read from the env var named by each
+# ProviderConfig.secret_env.
 # The env vars a ProviderConfig may name as its key. The key is sent to the
 # provider's base_url, so the settings page can't point at other secrets.
 HLAGENTS_PROVIDER_SECRETS = ["OLLAMA_API_KEY"]
