@@ -1,5 +1,5 @@
 """The Volunteers group, which marks volunteers and holds no permissions, and
-VolunteerInvite (docs/designs/in-progress/volunteer-logins.md §3.1, §3.4)."""
+VolunteerInvite."""
 
 from django.conf import settings
 from django.db import migrations, models

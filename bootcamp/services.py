@@ -13,7 +13,7 @@ from .models import BootCampSeat, BootCampSession, FormRequest, FormTemplate
 
 FLOW_SLUG = "boot-camp"
 WAITLIST = "Waitlist"
-# Where a seat moves people (IDEA-012 §3.9): to get the commitment form, or
+# Where a seat moves people (IDEA-012): to get the commitment form, or
 # straight to Confirmed if they've already committed to that session
 COMMITMENT_STEP = "Send Commitment Form"
 CONFIRMED_STEP = "Confirmed"
@@ -83,7 +83,7 @@ def status_rule(enrollment: Enrollment, refusals):
 
 
 def has_committed(enrollment: Enrollment, session) -> bool:
-    """They submitted the commitment form for this session (design §3.7)"""
+    """They submitted the commitment form for this session"""
     return FormRequest.objects.filter(
         enrollment=enrollment,
         session=session,

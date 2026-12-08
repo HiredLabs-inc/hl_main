@@ -1,4 +1,4 @@
-"""Turning staff-edited copy into an email (design §3.3).
+"""Turning staff-edited copy into an email.
 
 Copy is plain text with light Markdown. Placeholders are written {name}, and
 {{ and }} give literal braces. Only plain names are placeholders, filled from a

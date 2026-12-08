@@ -2,7 +2,7 @@
 
 Branches `feature/idea-008-tools` (effort T), then `feature/idea-008-search` (effort S), then `feature/idea-008-move` (effort M), each from `develop`.
 
-> **Status:** design agreed with Jeff on 2026-10-28 (§7). T, S and M are merged into develop (522ab4e, a9ab22c, ea929c7) and released in 3.4.3 (§9). Left: remove Tavily (§3.5). `tavily-python` is still in `requirements.txt`, and `TAVILY_API_KEY` is still in `hl_main/settings/base.py` and `cloud.py`.
+> **Status:** design agreed with Jeff on 2026-10-28 (§7). T, S and M are merged into develop (522ab4e, a9ab22c, ea929c7) and released in 3.4.3. Tavily was removed on `feature/idea-008-remove-tavily` (2026-12-05, §9). Done.
 
 ## 1. Context
 IDEA-008 in `docs/backlog.md`: run the agents (funding, outreach and future ones) on Google's APIs on Vertex AI instead of Ollama Cloud and Tavily.
@@ -254,3 +254,12 @@ Branched from `feature/idea-008-tools`, not `develop`, because it needs T's prov
 3. Check that Grounding with Google Search is available to the service account on stage. The first search fails with a permission error if it isn't.
 4. Run each agent once and review its leads on the run page. Check that each search shows Google's suggestions (S noted 6 frames for 7 searches once), and press Stop on one run.
 5. Then remove Tavily (§3.5): `tavily-python`, `TAVILY_API_KEY` in `hl_main/settings/base.py` and `cloud.py`, and the secret wherever it's set. Nothing calls it now.
+
+### Removing Tavily (2026-12-05, `feature/idea-008-remove-tavily`, from `develop`)
+Done as §3.5:
+- `tavily-python` is gone from `requirements.txt`, and `TAVILY_API_KEY` from `hl_main/settings/base.py` and `cloud.py`.
+- The README's `.env.local` example and the `docker-compose.yml` comments no longer mention `TAVILY_API_KEY`.
+- **Terraform** never set the key: it lives inside each environment's `.env` secret (the one `GCP_SECRETS_NAME` names), which Terraform creates but doesn't fill. Nothing in `infra/` changed.
+- **Not done here:** deleting the `TAVILY_API_KEY` line from the `.env` secret in `hl-main-stage` and `hl-main-prod`, and from local `.env.local` files. Django no longer reads it, so a leftover line is harmless. Add a new secret version without it when convenient, and cancel the Tavily account.
+- Comments in migrations `0002_seed_agents` and `0007_lead_quality` still mention Tavily's prices. They record why those seeds were chosen, and 0013 replaced the prices.
+- **Tests:** the image was rebuilt without `tavily-python`, and the full suite (767) passes.

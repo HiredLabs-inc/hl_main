@@ -1,6 +1,5 @@
 """Boot camp sessions (cohorts), seats in them, and the automation that runs a
-cohort: email copy, messages sent and per-person pauses
-(docs/designs/planned/bootcamp-automation.md).
+cohort: email copy, messages sent and per-person pauses.
 
 BootCampSession and BootCampSeat moved here from userprofile; their tables keep
 their old names, so no data moved."""
@@ -66,7 +65,7 @@ class BootCampSession(models.Model):
         related_name="bootcamp_sessions",
         blank=True,
     )
-    # Class details (design §3.2). Optional, so sessions made before them still
+    # Class details. Optional, so sessions made before them still
     # save; applicant emails need them.
     end_date = models.DateField(null=True, blank=True)
     class_days = models.CharField(max_length=30, default="TU,TH")
@@ -196,7 +195,7 @@ class BootCampSeat(models.Model):
 
 
 class EmailTemplate(models.Model):
-    """The wording of one touchpoint's email, edited in admin (design §3.3). The
+    """The wording of one touchpoint's email, edited in admin. The
     layout around it is bootcamp/templates/bootcamp/email/base.*."""
 
     key = models.CharField(max_length=50, unique=True, choices=touchpoints.CHOICES)
@@ -239,7 +238,7 @@ class EmailTemplate(models.Model):
 class Message(models.Model):
     """One boot camp email sent to an enrollment (a person, or a partner lead).
     Claimed before sending, so each touchpoint goes once per enrollment and
-    session (design §3.6). key_suffix numbers repeats: the waitlist check-in,
+    session. key_suffix numbers repeats: the waitlist check-in,
     and Send again."""
 
     enrollment = models.ForeignKey(
@@ -287,7 +286,7 @@ class Message(models.Model):
 
 
 class BootCampAutomation(models.Model):
-    """Staff paused boot camp emails for one enrollment (design §3.8)"""
+    """Staff paused boot camp emails for one enrollment"""
 
     enrollment = models.OneToOneField(
         "pipeline.Enrollment",

@@ -245,14 +245,14 @@ resource "google_sql_database" "app" {
 
 # Nightly stop for databases that should only run while someone is testing.
 resource "google_service_account" "sql_scheduler" {
-  count        = var.sql_nightly_stop ? 1 : 0
+  count        = (var.sql_nightly_stop || var.sql_weekly_start_for_update || var.sql_weekly_stop_after_update) ? 1 : 0
   project      = var.project_id
   account_id   = "${local.name}-sql-scheduler"
   display_name = "Stops ${local.sql_instance} nightly"
 }
 
 resource "google_project_iam_member" "sql_scheduler" {
-  count   = var.sql_nightly_stop ? 1 : 0
+  count   = (var.sql_nightly_stop || var.sql_weekly_start_for_update || var.sql_weekly_stop_after_update) ? 1 : 0
   project = var.project_id
   role    = "roles/cloudsql.editor"
   member  = google_service_account.sql_scheduler[0].member
@@ -263,7 +263,51 @@ resource "google_cloud_scheduler_job" "sql_nightly_stop" {
   project   = var.project_id
   region    = var.region
   name      = "${local.sql_instance}-nightly-stop"
-  schedule  = "0 2 * * *"
+  schedule  = "59 23 * * *"
+  time_zone = "America/Los_Angeles"
+
+  http_target {
+    http_method = "PATCH"
+    uri         = "https://sqladmin.googleapis.com/v1/projects/${var.project_id}/instances/${local.sql_instance}"
+    body        = base64encode(jsonencode({ settings = { activationPolicy = "NEVER" } }))
+    headers     = { "Content-Type" = "application/json" }
+    oauth_token {
+      service_account_email = google_service_account.sql_scheduler[0].email
+      scope                 = "https://www.googleapis.com/auth/cloud-platform"
+    }
+  }
+
+  depends_on = [google_project_service.apis]
+}
+
+resource "google_cloud_scheduler_job" "sql_weekly_start_for_update" {
+  count     = var.sql_weekly_start_for_update ? 1 : 0
+  project   = var.project_id
+  region    = var.region
+  name      = "${local.sql_instance}-weekly-start"
+  schedule  = "45 1 * * 0"
+  time_zone = "America/Los_Angeles"
+
+  http_target {
+    http_method = "PATCH"
+    uri         = "https://sqladmin.googleapis.com/v1/projects/${var.project_id}/instances/${local.sql_instance}"
+    body        = base64encode(jsonencode({ settings = { activationPolicy = "ALWAYS" } }))
+    headers     = { "Content-Type" = "application/json" }
+    oauth_token {
+      service_account_email = google_service_account.sql_scheduler[0].email
+      scope                 = "https://www.googleapis.com/auth/cloud-platform"
+    }
+  }
+
+  depends_on = [google_project_service.apis]
+}
+
+resource "google_cloud_scheduler_job" "sql_weekly_stop_after_update" {
+  count     = var.sql_weekly_stop_after_update ? 1 : 0
+  project   = var.project_id
+  region    = var.region
+  name      = "${local.sql_instance}-weekly-stop"
+  schedule  = "5 3 * * 0"
   time_zone = "America/Los_Angeles"
 
   http_target {

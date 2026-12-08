@@ -254,7 +254,7 @@ class ActivityConstraintTest(LeadTestCase):
 
 
 class LeadFlowTest(LeadTestCase):
-    """Approved leads join the flow for their kind (docs/designs/completed/hlagents.md §3.6)"""
+    """Approved leads join the flow for their kind"""
 
     def test_approving_enrolls_at_the_first_step(self):
         lead = self.funding_lead()
@@ -331,7 +331,7 @@ class LeadFlowTest(LeadTestCase):
 
 
 class StageTest(LeadTestCase):
-    """Leads move through their flow from /agents/ (docs/designs/completed/hlagents.md §8 H6)"""
+    """Leads move through their flow from /agents/"""
 
     def setUp(self):
         self.lead = self.funding_lead()
