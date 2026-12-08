@@ -1,0 +1,5 @@
+{% extends 'bootcamp/form_base.html' %}
+{% block content %}
+<h1 class="!mb-4 text-2xl">Thanks, we have your answers</h1>
+<p class="text-hl-ink">We received your {{ form_request.get_kind_display|lower }}{% if form_request.submitted_at %} on {{ form_request.submitted_at|date:"F j, Y" }}{% endif %}. If you need to change an answer, reply to any of our emails or write to <a href="mailto:info@hiredlabs.org">info@hiredlabs.org</a>.</p>
+{% endblock content %}

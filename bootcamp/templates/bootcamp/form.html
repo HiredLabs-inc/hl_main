@@ -1,0 +1,62 @@
+{% extends 'bootcamp/form_base.html' %}
+{% comment %}A boot camp form (bootcamp.views.form_view). Needs title, intro (HTML from the template's Markdown) and form (bootcamp.forms.ResponseForm).{% endcomment %}
+{% block content %}
+<h1 class="!mb-4 text-2xl sm:text-3xl">{{ title }}</h1>
+{% if intro %}<div class="space-y-3 text-hl-ink">{{ intro }}</div>{% endif %}
+
+<form method="post" class="mt-8 space-y-8" novalidate>
+  {% csrf_token %}
+  {% if form.errors %}
+    <div role="alert" class="rounded border-s-4 border-red-500 bg-red-50 p-4 text-sm text-red-800">
+      Some answers need another look. They're marked below.
+    </div>
+  {% endif %}
+  {% for row in form.rows %}
+    {% with field=row.field question=row.question %}
+    <div class="space-y-2">
+      {% if row.grouped %}
+        <fieldset {% if field.help_text %}aria-describedby="{{ field.auto_id }}_help"{% endif %}>
+          <legend class="font-medium text-hl-ink">{{ forloop.counter }}. {{ field.label }}{% if question.required %} <span class="text-red-700" aria-hidden="true">*</span><span class="sr-only">(required)</span>{% endif %}</legend>
+          {% if field.help_text %}<p id="{{ field.auto_id }}_help" class="mt-1 text-sm text-hl-muted">{{ field.help_text }}</p>{% endif %}
+          {% if question.kind == "scale" %}
+            <div class="mt-3 flex flex-wrap gap-2">
+              {% for choice in field %}
+                <label class="cursor-pointer">
+                  {{ choice.tag }}<span class="flex h-11 w-11 items-center justify-center rounded-md border border-hl-line text-hl-ink peer-checked:border-hl-blue peer-checked:bg-hl-blue peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-hl-blue peer-focus-visible:ring-offset-2">{{ choice.choice_label }}</span>
+                </label>
+              {% endfor %}
+            </div>
+            {% if question.scale_min_label or question.scale_max_label %}
+              <p class="mt-1 flex justify-between text-xs text-hl-muted sm:max-w-[34rem]"><span>{{ question.scale_min }} = {{ question.scale_min_label }}</span><span>{{ question.scale_max }} = {{ question.scale_max_label }}</span></p>
+            {% endif %}
+          {% else %}
+            <div class="mt-3 space-y-2">
+              {% for choice in field %}
+                <label class="flex items-center gap-3 text-hl-ink">{{ choice.tag }} <span>{{ choice.choice_label }}</span></label>
+              {% endfor %}
+            </div>
+            {% if row.other %}
+              <label for="{{ row.other.auto_id }}" class="sr-only">Other, please say more</label>
+              <input type="text" name="{{ row.other.html_name }}" id="{{ row.other.auto_id }}" value="{{ row.other.value|default:'' }}" maxlength="500"
+                     placeholder="If Other, tell us more" class="mt-2 w-full rounded-md border border-gray-300 py-2 text-hl-ink">
+              {% if row.other.errors %}<p class="text-sm text-red-700">{{ row.other.errors|join:" " }}</p>{% endif %}
+            {% endif %}
+          {% endif %}
+        </fieldset>
+      {% else %}
+        <label for="{{ field.auto_id }}" class="block font-medium text-hl-ink">{{ forloop.counter }}. {{ field.label }}{% if question.required %} <span class="text-red-700" aria-hidden="true">*</span><span class="sr-only">(required)</span>{% endif %}</label>
+        {% if field.help_text %}<p class="text-sm text-hl-muted">{{ field.help_text }}</p>{% endif %}
+        {% if question.kind == "paragraph" %}
+          <textarea name="{{ field.html_name }}" id="{{ field.auto_id }}" rows="4" maxlength="5000" class="w-full rounded-md border border-gray-300 text-hl-ink">{{ field.value|default:'' }}</textarea>
+        {% else %}
+          <input type="text" name="{{ field.html_name }}" id="{{ field.auto_id }}" value="{{ field.value|default:'' }}" maxlength="500" class="w-full rounded-md border border-gray-300 py-2 text-hl-ink">
+        {% endif %}
+      {% endif %}
+      {% if field.errors %}<p class="text-sm text-red-700">{{ field.errors|join:" " }}</p>{% endif %}
+    </div>
+    {% endwith %}
+  {% endfor %}
+  <p class="text-sm text-hl-muted"><span class="text-red-700" aria-hidden="true">*</span> Required. You can send this form once. Questions? Email <a href="mailto:info@hiredlabs.org">info@hiredlabs.org</a>.</p>
+  <button type="submit" class="auth-primary-button">Submit</button>
+</form>
+{% endblock content %}

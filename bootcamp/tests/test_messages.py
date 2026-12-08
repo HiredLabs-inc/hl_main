@@ -8,7 +8,8 @@ from django.core.management.color import no_style
 from django.db import IntegrityError, connection, transaction
 from django.test import TestCase
 
-from bootcamp.models import BootCampSeat, BootCampSession, Message
+from bootcamp import services as bootcamp
+from bootcamp.models import BootCampSeat, BootCampSession, FormRequest, Message
 from hlagents.models import Lead
 from pipeline import services
 from pipeline.models import Enrollment, Flow
@@ -66,6 +67,8 @@ class FixtureTest(TestCase):
                 "pipeline.Enrollment",
                 "bootcamp.BootCampSession",
                 "bootcamp.BootCampSeat",
+                "bootcamp.FormRequest",
+                "bootcamp.FormResponse",
                 "hlagents.Lead",
             )
         ]
@@ -103,6 +106,32 @@ class FixtureTest(TestCase):
         self.assertTrue(all(e.person.profile.wants_boot_camp for e in applicants))
         self.assertTrue(
             all(e.person.emailaddress_set.get().verified for e in applicants)
+        )
+
+    def test_form_requests_and_responses(self):
+        self.load()
+        self.load()
+        requests = FormRequest.objects.filter(pk__gte=900001)
+        self.assertEqual(
+            Counter(
+                (r.enrollment.current_step.title, r.kind, r.is_submitted)
+                for r in requests
+            ),
+            {
+                ("Fill out Commitment Form", "commitment", False): 2,
+                ("Confirmed", "commitment", True): 2,
+                ("Confirmed", "pre_course", False): 1,
+            },
+        )
+        self.assertEqual(
+            sorted(
+                r.response.flagged for r in requests.filter(submitted_at__isnull=False)
+            ),
+            [False, True],
+        )
+        confirmed = requests.filter(kind="commitment", submitted_at__isnull=False)
+        self.assertTrue(
+            all(bootcamp.has_committed(r.enrollment, r.session) for r in confirmed)
         )
 
     def test_partners_cover_the_recipient_rules(self):

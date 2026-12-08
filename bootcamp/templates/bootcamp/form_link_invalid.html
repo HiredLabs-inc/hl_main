@@ -1,0 +1,5 @@
+{% extends 'bootcamp/form_base.html' %}
+{% block content %}
+<h1 class="!mb-4 text-2xl">{% if expired %}This link has expired{% else %}This link doesn't work{% endif %}</h1>
+<p class="text-hl-ink">{% if expired %}Form links work for 60 days.{% else %}The link may be incomplete. Try copying the whole link from the email.{% endif %} Reply to the email it came in, or write to <a href="mailto:info@hiredlabs.org">info@hiredlabs.org</a>, and we'll send you a new one.</p>
+{% endblock content %}

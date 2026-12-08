@@ -1,0 +1,5 @@
+{% extends 'bootcamp/form_base.html' %}
+{% block content %}
+<h1 class="!mb-4 text-2xl">This form is for another session</h1>
+<p class="text-hl-ink">This link was for the boot camp starting {{ form_request.session.start_date|date:"F j, Y" }}, and your place has changed since. We'll send you the right form. Questions? Write to <a href="mailto:info@hiredlabs.org">info@hiredlabs.org</a>.</p>
+{% endblock content %}

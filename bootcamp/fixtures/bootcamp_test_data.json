@@ -1016,5 +1016,155 @@
       "created_at": "2026-12-01T17:00:00Z",
       "updated_at": "2026-12-01T17:00:00Z"
     }
+  },
+  {
+    "model": "bootcamp.formrequest",
+    "pk": 900001,
+    "fields": {
+      "enrollment": 900007,
+      "session": 900001,
+      "template": [
+        "commitment",
+        "Coding boot camp commitment form"
+      ],
+      "kind": "commitment",
+      "created_at": "2026-12-01T17:00:00Z",
+      "sent_at": "2026-12-01T17:00:00Z",
+      "submitted_at": null
+    }
+  },
+  {
+    "model": "bootcamp.formrequest",
+    "pk": 900002,
+    "fields": {
+      "enrollment": 900008,
+      "session": 900001,
+      "template": [
+        "commitment",
+        "Coding boot camp commitment form"
+      ],
+      "kind": "commitment",
+      "created_at": "2026-12-01T17:00:00Z",
+      "sent_at": "2026-12-01T17:00:00Z",
+      "submitted_at": null
+    }
+  },
+  {
+    "model": "bootcamp.formrequest",
+    "pk": 900003,
+    "fields": {
+      "enrollment": 900009,
+      "session": 900001,
+      "template": [
+        "commitment",
+        "Coding boot camp commitment form"
+      ],
+      "kind": "commitment",
+      "created_at": "2026-12-01T17:00:00Z",
+      "sent_at": "2026-12-01T17:00:00Z",
+      "submitted_at": "2026-12-02T18:30:00Z"
+    }
+  },
+  {
+    "model": "bootcamp.formrequest",
+    "pk": 900004,
+    "fields": {
+      "enrollment": 900010,
+      "session": 900001,
+      "template": [
+        "commitment",
+        "Coding boot camp commitment form"
+      ],
+      "kind": "commitment",
+      "created_at": "2026-12-01T17:00:00Z",
+      "sent_at": "2026-12-01T17:00:00Z",
+      "submitted_at": "2026-12-02T18:30:00Z"
+    }
+  },
+  {
+    "model": "bootcamp.formrequest",
+    "pk": 900005,
+    "fields": {
+      "enrollment": 900009,
+      "session": 900001,
+      "template": [
+        "pre_course",
+        "Pre-course survey"
+      ],
+      "kind": "pre_course",
+      "created_at": "2026-12-01T17:00:00Z",
+      "sent_at": null,
+      "submitted_at": null
+    }
+  },
+  {
+    "model": "bootcamp.formresponse",
+    "pk": 900001,
+    "fields": {
+      "request": 900003,
+      "flagged": false,
+      "submitted_at": "2026-12-02T18:30:00Z",
+      "answers": [
+        {
+          "question_id": null,
+          "question_text": "Classes will start on Tuesday, January 19, 2027 and will be held on Tuesdays and Thursdays, 6:00–7:30 pm Pacific until Thursday, February 25, 2027 (6 weeks). Can you commit to attending all sessions?",
+          "answer": "Yes",
+          "other_text": ""
+        },
+        {
+          "question_id": null,
+          "question_text": "Classes will be conducted via Zoom. Are you able to commit to participating in virtual classes?",
+          "answer": "Yes",
+          "other_text": ""
+        },
+        {
+          "question_id": null,
+          "question_text": "All classes will be done via Zoom, but may be held in different locations around the Bay Area. Would you be interested in attending in person?",
+          "answer": "Maybe",
+          "other_text": ""
+        },
+        {
+          "question_id": null,
+          "question_text": "Why are you interested in coding boot camp?",
+          "answer": "I want to move into a software job after leaving the service.",
+          "other_text": ""
+        }
+      ]
+    }
+  },
+  {
+    "model": "bootcamp.formresponse",
+    "pk": 900002,
+    "fields": {
+      "request": 900004,
+      "flagged": true,
+      "submitted_at": "2026-12-02T18:30:00Z",
+      "answers": [
+        {
+          "question_id": null,
+          "question_text": "Classes will start on Tuesday, January 19, 2027 and will be held on Tuesdays and Thursdays, 6:00–7:30 pm Pacific until Thursday, February 25, 2027 (6 weeks). Can you commit to attending all sessions?",
+          "answer": "Other",
+          "other_text": "I have a work trip the second week and will miss two classes."
+        },
+        {
+          "question_id": null,
+          "question_text": "Classes will be conducted via Zoom. Are you able to commit to participating in virtual classes?",
+          "answer": "Yes",
+          "other_text": ""
+        },
+        {
+          "question_id": null,
+          "question_text": "All classes will be done via Zoom, but may be held in different locations around the Bay Area. Would you be interested in attending in person?",
+          "answer": "No",
+          "other_text": ""
+        },
+        {
+          "question_id": null,
+          "question_text": "Why are you interested in coding boot camp?",
+          "answer": "To learn Python for data work.",
+          "other_text": ""
+        }
+      ]
+    }
   }
 ]

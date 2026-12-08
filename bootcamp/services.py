@@ -9,7 +9,7 @@ from django.utils import timezone
 from pipeline import services
 from pipeline.models import Activity, Enrollment, Step
 
-from .models import BootCampSeat, BootCampSession
+from .models import BootCampSeat, BootCampSession, FormRequest, FormTemplate
 
 FLOW_SLUG = "boot-camp"
 WAITLIST = "Waitlist"
@@ -83,9 +83,13 @@ def status_rule(enrollment: Enrollment, refusals):
 
 
 def has_committed(enrollment: Enrollment, session) -> bool:
-    """They submitted the commitment form for this session. The forms arrive in
-    BA2; until then nobody has."""
-    return False
+    """They submitted the commitment form for this session"""
+    return FormRequest.objects.filter(
+        enrollment=enrollment,
+        session=session,
+        kind=FormTemplate.Kind.COMMITMENT,
+        submitted_at__isnull=False,
+    ).exists()
 
 
 def _seat_step(enrollment, session):
