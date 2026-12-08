@@ -60,15 +60,27 @@ TOUCHPOINTS = [
         APPLICANT,
         SESSION + ("form_link",),
     ),
-    Touchpoint("confirmation", "Enrollment confirmation", APPLICANT, SESSION),
+    Touchpoint(
+        "confirmation",
+        "Enrollment confirmation",
+        APPLICANT,
+        SESSION + ("calendar_link",),
+    ),
     Touchpoint("countdown_4w", "Four weeks to go", APPLICANT, SESSION),
     Touchpoint("pre_course_info", "Pre-course information", APPLICANT, SESSION),
     Touchpoint(
         "pre_course_survey", "Pre-course survey", APPLICANT, SESSION + ("form_link",)
     ),
     Touchpoint("countdown_1w", "One week to go", APPLICANT, SESSION),
-    Touchpoint("countdown_3d", "Three days to go", APPLICANT, SESSION),
-    Touchpoint("instructor_intro", "Instructor introduction", APPLICANT, SESSION),
+    Touchpoint(
+        "countdown_3d", "Three days to go", APPLICANT, SESSION + ("survey_line",)
+    ),
+    Touchpoint(
+        "instructor_intro",
+        "Instructor introduction",
+        APPLICANT,
+        SESSION + ("survey_line",),
+    ),
     Touchpoint("countdown_day", "Class starts today", APPLICANT, SESSION),
     Touchpoint(
         "post_course_survey", "Post-course survey", APPLICANT, SESSION + ("form_link",)
@@ -80,7 +92,10 @@ TOUCHPOINTS = [
         SESSION + ("next_session", "discord_url"),
     ),
     Touchpoint(
-        "session_update", "Session details changed", APPLICANT, SESSION + ("changes",)
+        "session_update",
+        "Session details changed",
+        APPLICANT,
+        SESSION + ("changes", "calendar_link"),
     ),
     Touchpoint(
         "partner_announcement",
@@ -120,4 +135,8 @@ SAMPLE_VALUES = {
     "discord_url": "https://discord.gg/at8z4NE2ZR",
     "signup_url": "https://hiredlabs.org/signup/",
     "changes": "- Classes now start at 6:30 pm Pacific.",
+    "survey_line": "If you haven't yet, please fill out the [pre-course survey]"
+    "(https://hiredlabs.org/bootcamp/form/sample/) so we can learn about your "
+    "goals for the course.",
+    "calendar_link": "https://calendar.google.com/calendar/render?action=TEMPLATE",
 }

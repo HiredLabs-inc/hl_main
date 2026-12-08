@@ -42,8 +42,7 @@ LINK_TOUCHPOINT = {
     Kind.PRE_COURSE: "pre_course_survey",
     Kind.POST_COURSE: "post_course_survey",
 }
-# Where emailing the commitment form moves someone on Send Commitment Form
-AWAITING_STEP = "Fill out Commitment Form"
+AWAITING_STEP = services.AWAITING_STEP
 
 
 class AlreadySubmitted(Exception):
@@ -247,6 +246,9 @@ def submit(form_request: FormRequest, answers: list, flagged: bool) -> FormRespo
     )
     if form_request.kind == Kind.COMMITMENT:
         _confirm(enrollment, form_request.session)
+    from . import runner
+
+    runner.on_commit(enrollment)
     return response
 
 
@@ -319,11 +321,13 @@ def send_link(form_request: FormRequest, actor, request=None):
     form_request.sent_at = timezone.now()
     form_request.save(update_fields=["sent_at"])
     if form_request.kind == Kind.COMMITMENT:
-        _mark_sent(enrollment, actor)
+        mark_sent(enrollment, actor)
     return activity
 
 
-def _mark_sent(enrollment, actor):
+def mark_sent(enrollment, actor):
+    """Move them from Send Commitment Form to Fill out Commitment Form, now
+    the form has been emailed"""
     enrollment.refresh_from_db()
     if enrollment.is_ended or enrollment.current_step.title != services.COMMITMENT_STEP:
         return

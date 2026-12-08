@@ -16,6 +16,8 @@ WAITLIST = "Waitlist"
 # Where a seat moves people (IDEA-012): to get the commitment form, or
 # straight to Confirmed if they've already committed to that session
 COMMITMENT_STEP = "Send Commitment Form"
+# Where emailing the commitment form moves them, to wait for their answers
+AWAITING_STEP = "Fill out Commitment Form"
 CONFIRMED_STEP = "Confirmed"
 
 
@@ -160,4 +162,7 @@ def assign_session(enrollment: Enrollment, session, actor):
     )
     if step is not None:
         services.move_to_step(enrollment, step, actor)
+    from . import runner
+
+    runner.on_commit(enrollment)
     return step

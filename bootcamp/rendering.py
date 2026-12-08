@@ -90,7 +90,8 @@ def render(subject: str, body: str, values: dict, partner: bool = False, **layou
     if "first_name" in values and not values["first_name"]:
         values["first_name"] = GREETING_FALLBACK
     context = {"partner": partner, **layout}
-    text_body = fill(body, values).strip()
+    # An empty placeholder on a line of its own leaves extra blank lines
+    text_body = re.sub(r"\n{3,}", "\n\n", fill(body, values).strip())
     html_body = markdown.markdown(fill(body, values, escape=True).strip())
     return RenderedEmail(
         subject=" ".join(fill(subject, values).split()),

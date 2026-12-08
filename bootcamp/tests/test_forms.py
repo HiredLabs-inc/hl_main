@@ -329,10 +329,12 @@ class StaffActionsTest(FormTestCase):
     def setUp(self):
         super().setUp()
         self.client.force_login(self.staff)
-        EmailTemplate.objects.create(
+        EmailTemplate.objects.update_or_create(
             key="commitment_request",
-            subject="Confirm your seat: boot camp starts {start_date}",
-            body="Hi {first_name},\n\n[Fill out the form]({form_link})",
+            defaults={
+                "subject": "Confirm your seat: boot camp starts {start_date}",
+                "body": "Hi {first_name},\n\n[Fill out the form]({form_link})",
+            },
         )
 
     def post(self, name, pk, **data):
