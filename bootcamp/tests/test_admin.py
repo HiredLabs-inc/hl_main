@@ -13,10 +13,12 @@ class EmailTemplateAdminTest(TestCase):
         cls.admin = User.objects.create_superuser(
             "admin@example.com", "admin@example.com"
         )
-        cls.template = EmailTemplate.objects.create(
+        cls.template, _ = EmailTemplate.objects.update_or_create(
             key="countdown_1w",
-            subject="One week to go, {first_name}",
-            body="Class starts {start_date}. Join at [Zoom]({meeting_url}).",
+            defaults={
+                "subject": "One week to go, {first_name}",
+                "body": "Class starts {start_date}. Join at [Zoom]({meeting_url}).",
+            },
         )
 
     def setUp(self):
@@ -72,7 +74,8 @@ class EmailTemplateAdminTest(TestCase):
             key for key, _ in response.context["adminform"].form.fields["key"].choices
         ]
         self.assertNotIn("countdown_1w", keys)
-        self.assertIn("confirmation", keys)
+        self.assertNotIn("confirmation", keys)
+        self.assertIn("partner_announcement", keys)
 
     def test_model_clean_checks_subject_too(self):
         template = EmailTemplate(key="countdown_1w", subject="{nope}", body="ok")
