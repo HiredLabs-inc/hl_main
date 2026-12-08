@@ -308,7 +308,7 @@ class BootCampAutomation(models.Model):
         return f"Emails {state} for {self.enrollment.label}"
 
 
-# Placeholders form titles, intros and questions may use (design §3.7)
+# Placeholders form titles, intros and questions may use
 FORM_PLACEHOLDERS = ("first_name", "start_date", "end_date", "schedule", "start_time")
 
 
@@ -319,7 +319,7 @@ class FormTemplateManager(models.Manager):
 
 class FormTemplate(models.Model):
     """A form applicants fill in from an emailed link: the commitment form, or
-    the pre- or post-course survey (design §3.7). One template per kind is
+    the pre- or post-course survey. One template per kind is
     active; new requests use it."""
 
     class Kind(models.TextChoices):

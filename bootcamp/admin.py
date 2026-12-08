@@ -177,7 +177,7 @@ class QuestionInline(admin.StackedInline):
 @admin.register(FormTemplate)
 class FormTemplateAdmin(admin.ModelAdmin):
     """Staff edit the questions. Answers already given keep the question text
-    they were asked with (design §3.7)."""
+    they were asked with."""
 
     list_display = ("title", "kind", "active", "question_count", "request_count")
     list_filter = ("kind", "active")

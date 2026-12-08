@@ -1,6 +1,5 @@
 """The form pages applicants open from an emailed link, and the staff actions
-behind the Forms section of the person panel and person page (design §3.7,
-§3.8)."""
+behind the Forms section of the person panel and person page."""
 
 import contextlib
 import json

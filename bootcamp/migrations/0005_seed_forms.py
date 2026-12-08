@@ -1,6 +1,5 @@
-"""The commitment form and the pre- and post-course surveys, from
-docs/designs/reference/boot-camp-forms.md (design §3.7). Staff edit them in
-admin afterwards."""
+"""Seed the commitment form and the pre- and post-course surveys. Staff edit
+them in admin afterwards."""
 
 from django.db import migrations
 

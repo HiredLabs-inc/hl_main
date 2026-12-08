@@ -1,5 +1,5 @@
 """Forms Boot Camp applicants fill in from an emailed link, without logging in:
-the commitment form and the pre- and post-course surveys (design §3.7).
+the commitment form and the pre- and post-course surveys.
 
 A FormRequest is one form for one enrollment and session. Its link carries a
 signed token naming the request, accepted for 60 days. A form is submitted
@@ -178,7 +178,7 @@ def add_form_requests(enrollments):
             for r in enrollment.form_requests
             if r.session_id == getattr(enrollment.session, "pk", None)
         }
-        # Ended enrollments are only due the post-course survey (design §3.4)
+        # Ended enrollments are only due the post-course survey
         kinds = (
             Kind.choices
             if not enrollment.is_ended
