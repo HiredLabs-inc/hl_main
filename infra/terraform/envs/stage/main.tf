@@ -35,12 +35,14 @@ module "env" {
   worker_memory     = "1Gi"
 
   # Stopped unless someone is testing: ~$1/mo stopped.
-  sql_disk_type              = "PD_HDD"
-  sql_always_on              = false
-  sql_nightly_stop           = true
-  sql_retained_backups       = 1
-  sql_point_in_time_recovery = false
-  deletion_protection        = false
+  sql_disk_type                = "PD_HDD"
+  sql_always_on                = false
+  sql_nightly_stop             = true
+  sql_weekly_start_for_update  = true
+  sql_weekly_stop_after_update = true
+  sql_retained_backups         = 1
+  sql_point_in_time_recovery   = false
+  deletion_protection          = false
 
   deploy_branch = "staging"
 }
