@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.db.models import Count
-from django.utils.html import format_html, format_html_join
+from django.utils.html import escape, format_html, format_html_join
 
 from . import touchpoints
 from .applicant_forms import answer_text
@@ -115,7 +115,9 @@ class EmailTemplateAdmin(admin.ModelAdmin):
             "</iframe><details><summary>Plain text version</summary>"
             '<pre style="white-space:pre-wrap;">{}</pre></details>',
             email.subject,
-            email.html,
+            # The rendered HTML is marked safe, so format_html wouldn't escape it
+            # and its quotes would end the srcdoc attribute
+            escape(email.html),
             email.text,
         )
 

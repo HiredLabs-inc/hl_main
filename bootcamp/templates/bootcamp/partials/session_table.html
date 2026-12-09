@@ -1,0 +1,32 @@
+{% comment %}Sessions with seat_total and confirmed_total (bootcamp.sessions.sessions_with_counts). Needs sessions and empty.{% endcomment %}
+{% if sessions %}
+    <div class="overflow-x-auto rounded-lg border border-hl-line bg-white">
+        <table class="w-full min-w-[40rem] text-left text-sm">
+            <thead class="bg-hl-mist text-xs uppercase tracking-wide text-hl-muted">
+                <tr>
+                    <th scope="col" class="px-3 py-2 font-medium">Session</th>
+                    <th scope="col" class="px-3 py-2 font-medium">Ends</th>
+                    <th scope="col" class="px-3 py-2 text-right font-medium">Seats</th>
+                    <th scope="col" class="px-3 py-2 text-right font-medium">Confirmed</th>
+                    <th scope="col" class="px-3 py-2 font-medium">Applicant emails</th>
+                    <th scope="col" class="px-3 py-2 font-medium">Partner outreach</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-hl-line">
+                {% for session in sessions %}
+                    <tr>
+                        <td class="px-3 py-2"><a href="{% url 'bootcamp:session' session.pk %}" class="font-medium">{{ session.label }}</a>
+                            <span class="block text-xs text-hl-muted">{{ session.schedule_text }}</span></td>
+                        <td class="px-3 py-2 text-hl-ink">{{ session.end_date|date:"M j, Y"|default:"—" }}</td>
+                        <td class="px-3 py-2 text-right tabular-nums">{{ session.seat_total }}</td>
+                        <td class="px-3 py-2 text-right tabular-nums">{{ session.confirmed_total }}</td>
+                        <td class="px-3 py-2">{% if session.applicant_emails_enabled %}<span class="staff-badge staff-badge-ok">On</span>{% else %}<span class="staff-badge staff-badge-plain">Off</span>{% endif %}</td>
+                        <td class="px-3 py-2">{% if session.partner_outreach_enabled %}<span class="staff-badge staff-badge-ok">On</span>{% else %}<span class="staff-badge staff-badge-plain">Off</span>{% endif %}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% elif empty %}
+    <div class="rounded-lg border border-dashed border-hl-line p-6 text-center text-sm text-hl-muted">{{ empty }}</div>
+{% endif %}

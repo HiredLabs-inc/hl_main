@@ -1,0 +1,23 @@
+{% extends 'staff_base.html' %}
+{% block page_title %}Boot camp sessions{% endblock %}
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <h1 class="!mb-1">Boot camp sessions</h1>
+            <p class="text-sm text-hl-muted">Each cohort's details, roster, seats, emails and partner outreach.</p>
+        </div>
+        <a href="{% url 'bootcamp:session_new' %}" class="btn btn-primary !py-1.5 !text-sm">New session</a>
+    </div>
+    <section aria-labelledby="upcoming-heading" class="space-y-2">
+        <h2 id="upcoming-heading" class="!mb-0 text-lg">Upcoming</h2>
+        {% include 'bootcamp/partials/session_table.html' with sessions=upcoming empty="No upcoming sessions. Add one to start giving seats." %}
+    </section>
+    {% if past %}
+        <section aria-labelledby="past-heading" class="space-y-2">
+            <h2 id="past-heading" class="!mb-0 text-lg">Past</h2>
+            {% include 'bootcamp/partials/session_table.html' with sessions=past empty="" %}
+        </section>
+    {% endif %}
+</div>
+{% endblock %}

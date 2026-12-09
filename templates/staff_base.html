@@ -22,6 +22,9 @@ permissions.
                 <a href="{% url 'staff' %}" class="staff-nav-link {% if current == 'staff' %}staff-nav-link-current{% endif %}" {% if current == 'staff' %}aria-current="page"{% endif %}>Dashboard</a>
                 <a href="{% url 'staff_people' %}" class="staff-nav-link {% if current == 'staff_people' or current == 'staff_person' %}staff-nav-link-current{% endif %}" {% if current == 'staff_people' %}aria-current="page"{% endif %}>People</a>
                 <a href="{% url 'stuck_signups' %}" class="staff-nav-link {% if current == 'stuck_signups' %}staff-nav-link-current{% endif %}" {% if current == 'stuck_signups' %}aria-current="page"{% endif %}>Stuck signups</a>
+                {% if perms.bootcamp.manage_sessions %}
+                    <a href="{% url 'bootcamp:sessions' %}" class="staff-nav-link {% if request.resolver_match.app_name == 'bootcamp' %}staff-nav-link-current{% endif %}" {% if current == 'sessions' and request.resolver_match.app_name == 'bootcamp' %}aria-current="page"{% endif %}>Boot camp</a>
+                {% endif %}
                 <a href="{% url 'staff_flows' %}" class="staff-nav-link {% if current == 'staff_flows' %}staff-nav-link-current{% endif %}" {% if current == 'staff_flows' %}aria-current="page"{% endif %}>Flows</a>
                 <a href="{% url 'staff_volunteers' %}" class="staff-nav-link {% if current == 'staff_volunteers' %}staff-nav-link-current{% endif %}" {% if current == 'staff_volunteers' %}aria-current="page"{% endif %}>Volunteers</a>
             {% else %}

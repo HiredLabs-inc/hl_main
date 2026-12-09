@@ -23,8 +23,9 @@
 {% endif %}
 {% for enrollment in rows %}
     {% if enrollment.flow.slug == "boot-camp" %}
-        <section aria-label="Boot camp forms{% if enrollment.is_ended %} (ended enrollment){% endif %}" class="mt-3 rounded-lg border border-hl-line bg-white p-3 text-sm">
+        <section aria-label="Boot camp forms and emails{% if enrollment.is_ended %} (ended enrollment){% endif %}" class="mt-3 rounded-lg border border-hl-line bg-white p-3 text-sm">
             {% include 'bootcamp/partials/forms_section.html' %}
+            {% include 'bootcamp/partials/emails_section.html' %}
         </section>
     {% endif %}
 {% endfor %}

@@ -99,6 +99,9 @@ class BootCampSession(models.Model):
     partner_outreach_started_at = models.DateTimeField(
         null=True, blank=True, editable=False
     )
+    # The calendar invite's SEQUENCE: goes up with each session update email,
+    # so calendars replace the event rather than add another
+    invite_sequence = models.PositiveIntegerField(default=0, editable=False)
 
     class Meta:
         db_table = "userprofile_bootcampsession"

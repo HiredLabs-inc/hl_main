@@ -16,7 +16,7 @@ from hlagents import services as hlagents_services
 from pipeline.models import Enrollment
 from userprofile.guards import staff_required
 
-from . import applicant_forms, partners, services
+from . import applicant_forms, panel, partners, services
 from .forms import ResponseForm
 from .models import FormRequest, FormTemplate
 from .rendering import fill
@@ -170,3 +170,48 @@ def reopen_view(request, pk):
         return f"Reopened the {form_request.get_kind_display().lower()}."
 
     return _act(request, enrollment, action)
+
+
+def _emails_section(request, enrollment, text=None, error=None):
+    """The enrollment's Boot camp emails section, with a toast"""
+    enrollment.refresh_from_db()
+    panel.add_emails([enrollment])
+    response = render(
+        request, "bootcamp/partials/emails_section.html", {"enrollment": enrollment}
+    )
+    if error is not None:
+        response["HX-Reswap"] = "none"
+        return _toast(response, error, category="error")
+    return _toast(response, text)
+
+
+@require_POST
+@staff_required
+def pause_view(request, enrollment_pk):
+    enrollment = _boot_camp_enrollment(enrollment_pk)
+    paused = request.POST.get("paused") == "1"
+    panel.set_paused(enrollment, paused, request.user, request.POST.get("reason", ""))
+    text = (
+        "Paused their boot camp emails."
+        if paused
+        else "Resumed their boot camp emails."
+    )
+    return _emails_section(request, enrollment, text=text)
+
+
+@require_POST
+@staff_required
+def send_now_view(request, enrollment_pk):
+    enrollment = _boot_camp_enrollment(enrollment_pk)
+    try:
+        message = panel.send_now(
+            enrollment, request.POST.get("touchpoint", ""), request.user
+        )
+    except ValidationError as error:
+        return _emails_section(request, enrollment, error=" ".join(error.messages))
+    except OSError:
+        logger.exception("Sending a boot camp email by hand failed")
+        return _emails_section(
+            request, enrollment, error="The email didn't send. Try again later."
+        )
+    return _emails_section(request, enrollment, text=f"Sent “{message.subject}”.")
