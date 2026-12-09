@@ -1,6 +1,6 @@
 # Boot Camp Automation (IDEA-012)
 
-Branch `feature/idea-012-bootcamp-automation` (from `develop`). BA1 (foundations) and BA2 (forms) built, 2026-12-04; BA3 (applicant emails) and BA4 (partner outreach) built, 2026-12-08; BA5 (staff pages) built, 2026-12-09; BA6 next.
+Branch `feature/idea-012-bootcamp-automation` (from `develop`). BA1 (foundations) and BA2 (forms) built, 2026-12-04; BA3 (applicant emails) and BA4 (partner outreach) built, 2026-12-08; BA5 (staff pages) built, 2026-12-09; BA6 step 1 (infra) built, 2026-12-09, with stage and prod rollout next.
 
 > **Status:** draft 2, 2026-12-04. It folds in Jeff's answers to draft 1's open items, his comment on the commitment form, and two additions: partner outreach and test fixtures (all in 7baf73b). §5.1 records what Jeff decided. §5.2 lists proposals that still need his agreement, and §7 has the few open items left. §8 lists what changed from draft 1.
 
@@ -315,6 +315,7 @@ Jeff asked for plain JSON fixtures, with no scripts, so dev and stage have enoug
   1. Terraform job and scheduler, `deploy.yaml`, settings.
   2. On stage: load the fixture, turn on one session, and walk every touchpoint by moving dates, including partner emails to the test partners.
   3. In prod: `--dry-run`, then turn on the next session only.
+  - *As built:* the job is `bootcamp-messages` in the Terraform `jobs` map. Prod sets `bootcamp_messages_schedule`; stage leaves it null and runs the job by hand, like signup reminders, because its database stops nightly. `cloud.py` reads `BOOTCAMP_AUTOMATION_ENABLED` after loading the secret, default True. The stage and prod steps are in `infra/README.md` under *Boot camp emails*. Apply Terraform before the first deploy, because `deploy.yaml` updates the job's image.
 
 Each stage ends with passing tests. BA2–BA5 depend on BA1, and BA3 depends on BA2. BA4 needs only BA1 and the session fields, so it can be built straight after BA1 if partner outreach is needed first (§7).
 
