@@ -173,7 +173,7 @@
                     <div class="mt-2 space-y-2">
                         {% if preview.copy %}
                             <p class="!mb-0 text-sm"><span class="text-hl-muted">Subject:</span> {{ preview.subject }}</p>
-                            <iframe title="Preview of {{ preview.label }}" sandbox srcdoc="{{ preview.html }}" class="h-80 w-full rounded-md border border-hl-line bg-white"></iframe>
+                            <iframe title="Preview of {{ preview.label }}" sandbox srcdoc="{{ preview.html|force_escape }}" style="height:28rem" class="w-full rounded-md border border-hl-line bg-white"></iframe>
                         {% endif %}
                         {% if can_edit_copy %}
                             {% if preview.copy %}<a href="{% url 'admin:bootcamp_emailtemplate_change' preview.copy.pk %}" class="text-xs">Edit this copy in admin</a>

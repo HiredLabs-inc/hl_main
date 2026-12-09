@@ -19,6 +19,7 @@ from hlagents.models import Lead
 from pipeline import services
 from pipeline.models import Activity, Enrollment, Step
 
+from .test_admin import srcdocs
 from .test_schedule import START, RunnerTestCase, at, days
 
 Kind = FormTemplate.Kind
@@ -342,6 +343,12 @@ class SessionPagesTest(StaffTestCase):
         self.assertIn("Jordan Rivera", intro.text)
         self.assertIn("Alex", intro.text)
         self.assertContains(response, "Edit this copy in admin", count=0)
+        # Each preview frame holds the whole email body
+        frames = srcdocs(response.content.decode())
+        self.assertEqual(len(frames), len(previews))
+        self.assertIn(
+            "Jordan Rivera", frames[[p.key for p in previews].index("instructor_intro")]
+        )
 
 
 class GiveSeatsTest(StaffTestCase):

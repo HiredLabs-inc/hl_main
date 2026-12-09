@@ -1,3 +1,5 @@
+from html.parser import HTMLParser
+
 from django.contrib.admin.models import LogEntry
 from django.contrib.auth.models import User
 from django.test import TestCase
@@ -5,6 +7,22 @@ from django.urls import reverse
 
 from bootcamp import touchpoints
 from bootcamp.models import BootCampSession, EmailTemplate
+
+
+def srcdocs(html) -> list:
+    """The srcdoc of each iframe in html, unescaped as a browser reads it"""
+
+    class Frames(HTMLParser):
+        found = []
+
+        def handle_starttag(self, tag, attrs):
+            if tag == "iframe":
+                self.found.append(dict(attrs).get("srcdoc", ""))
+
+    parser = Frames()
+    parser.found = []
+    parser.feed(html)
+    return parser.found
 
 
 class EmailTemplateAdminTest(TestCase):
@@ -39,6 +57,10 @@ class EmailTemplateAdminTest(TestCase):
         self.assertContains(response, "One week to go, Alex")
         self.assertContains(response, "Plain text version")
         self.assertContains(response, touchpoints.SAMPLE_VALUES["start_date"])
+        # The whole email is in the preview frame, not just its first line
+        (frame,) = srcdocs(response.content.decode())
+        self.assertIn("Class starts " + touchpoints.SAMPLE_VALUES["start_date"], frame)
+        self.assertIn('href="https://zoom.us/j/1234567890"', frame)
 
     def test_unknown_placeholder_is_refused_and_named(self):
         response = self.post(body="See you {start_day}")
