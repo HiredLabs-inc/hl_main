@@ -542,7 +542,10 @@ class CopyTest(TestCase):
 
     def test_copy_mentions_no_veterans_only_wording(self):
         for copy in EmailTemplate.objects.all():
-            self.assertNotIn("Veteran", copy.body)
+            if copy.touchpoint.audience == touchpoints.PARTNER:
+                self.assertIn("people who have been incarcerated", copy.body)
+            else:
+                self.assertNotIn("Veteran", copy.body)
 
     @override_settings(BOOTCAMP_AUTOMATION_ENABLED=True)
     def test_edited_copy_is_used_by_the_next_email(self):

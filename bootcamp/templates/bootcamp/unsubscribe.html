@@ -1,0 +1,14 @@
+{% extends 'bootcamp/form_base.html' %}
+{% block content %}
+{% if done %}
+<h1 class="!mb-4 text-2xl">You're unsubscribed</h1>
+<p class="text-hl-ink">We won't send {{ lead.contact_email }} any more coding boot camp announcements. If that was a mistake, write to <a href="mailto:info@hiredlabs.org">info@hiredlabs.org</a> and we'll add you back.</p>
+{% else %}
+<h1 class="!mb-4 text-2xl">Unsubscribe from boot camp announcements?</h1>
+<p class="text-hl-ink">We'll stop sending {{ lead.contact_email }} our coding boot camp announcements and reminders.</p>
+<form method="post" class="mt-8">
+  {% csrf_token %}
+  <button type="submit" class="auth-primary-button">Unsubscribe</button>
+</form>
+{% endif %}
+{% endblock content %}

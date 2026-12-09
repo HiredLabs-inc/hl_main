@@ -69,6 +69,11 @@ class EmailTemplateAdminTest(TestCase):
         self.assertEqual(response.status_code, 403)
 
     def test_add_offers_only_keys_without_copy(self):
+        self.assertEqual(
+            self.client.get(reverse("admin:bootcamp_emailtemplate_add")).status_code,
+            403,
+        )
+        EmailTemplate.objects.filter(key="partner_announcement").delete()
         response = self.client.get(reverse("admin:bootcamp_emailtemplate_add"))
         keys = [
             key for key, _ in response.context["adminform"].form.fields["key"].choices

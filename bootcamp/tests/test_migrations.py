@@ -37,8 +37,7 @@ class ModelMoveTest(MigrationTestCase):
         session = Session.objects.create(start_date=date(2027, 1, 12))
         self.assertEqual(Session._meta.db_table, "userprofile_bootcampsession")
 
-        self.migrate(AFTER_STEPS)
-        Session = global_apps.get_model("bootcamp", "BootCampSession")
+        Session = self.migrate(AFTER_STEPS).get_model("bootcamp", "BootCampSession")
         moved = Session.objects.get(pk=session.pk)
         self.assertEqual(moved.start_date, date(2027, 1, 12))
         self.assertEqual(moved.class_days, "TU,TH")

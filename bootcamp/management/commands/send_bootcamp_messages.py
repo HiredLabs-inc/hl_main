@@ -6,8 +6,9 @@ from bootcamp.models import BootCampSession
 
 class Command(BaseCommand):
     help = (
-        "Send the boot camp emails that are due and make the step moves the "
-        "schedule makes (run hourly, 8 am to 7 pm Pacific)."
+        "Send the boot camp emails that are due, to applicants and partners, "
+        "and make the step moves the schedule makes (run hourly, 8 am to 7 pm "
+        "Pacific). Partner emails go in batches of BOOTCAMP_PARTNER_BATCH."
     )
 
     def add_arguments(self, parser):
@@ -20,13 +21,14 @@ class Command(BaseCommand):
         parser.add_argument(
             "--session",
             type=int,
-            help="Only people seated in this session (its id).",
+            help="Only this session (its id): the people seated in it and its "
+            "partner outreach.",
         )
         parser.add_argument(
             "--as-if-enabled",
             action="store_true",
-            help="With --dry-run, treat every session's applicant emails as "
-            "switched on.",
+            help="With --dry-run, treat every session's applicant emails and "
+            "partner outreach as switched on.",
         )
 
     def handle(

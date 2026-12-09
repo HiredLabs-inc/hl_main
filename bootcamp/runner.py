@@ -1,9 +1,11 @@
 """Runs the boot camp schedule: loads Boot Camp enrollments, works out what
-each is due (bootcamp.schedule), sends it and makes the step moves.
+each is due (bootcamp.schedule), sends it and makes the step moves. Then it
+sends the partner outreach that's due (bootcamp.partners), in batches.
 
 send_bootcamp_messages runs it hourly. It also runs for one enrollment as soon
 as something happens to it (a seat, a submitted form, a step or status change),
-after that change commits. Running it twice sends nothing new."""
+and for a session when its partner outreach is turned on, after that change
+commits. Running it twice sends nothing new."""
 
 import contextvars
 import logging
@@ -20,7 +22,15 @@ from pipeline import mail as pipeline_mail
 from pipeline import services as pipeline_services
 from pipeline.models import Enrollment, Step
 
-from . import applicant_forms, calendar, mail, schedule, services, touchpoints
+from . import (
+    applicant_forms,
+    calendar,
+    mail,
+    partners,
+    schedule,
+    services,
+    touchpoints,
+)
 from .models import BootCampSession, FormRequest, Message
 
 logger = logging.getLogger(__name__)
@@ -132,10 +142,11 @@ def run(
     now=None, enrollment=None, session=None, dry_run=False, assume_enabled=False
 ) -> Result:
     """Send what's due and make the step moves, for every Boot Camp enrollment,
-    or one enrollment, or the people seated in one session. dry_run changes
-    nothing and ignores the BOOTCAMP_AUTOMATION_ENABLED switch;
-    assume_enabled (dry runs only) also treats every session's applicant
-    emails as switched on."""
+    or one enrollment, or the people seated in one session; then, unless it's
+    for one enrollment, the partner outreach due for every session or that
+    one. dry_run changes nothing and ignores the BOOTCAMP_AUTOMATION_ENABLED
+    switch; assume_enabled (dry runs only) also treats every session's
+    applicant emails and partner outreach as switched on."""
     if not (settings.BOOTCAMP_AUTOMATION_ENABLED or dry_run):
         return Result(enabled=False)
     now = now or timezone.now()
@@ -152,6 +163,8 @@ def run(
             if dry_run and assume_enabled and state.session is not None:
                 state.session.applicant_emails_enabled = True
             _run_one(state, now, upcoming, result, dry_run)
+        if enrollment is None:
+            _run_partners(now, session, result, dry_run, assume_enabled)
     finally:
         _running.reset(token)
     return result
@@ -197,6 +210,71 @@ def _run_one(state, now, upcoming, result, dry_run):
             result.failed.append(action)
             continue
         result.moved.append(action)
+
+
+def _outreach_sessions(now, session, assume_enabled) -> list:
+    sessions = BootCampSession.objects.filter(
+        start_date__gt=timezone.localdate(now)
+    ).order_by("start_date")
+    if session is not None:
+        sessions = sessions.filter(pk=getattr(session, "pk", session))
+    if not assume_enabled:
+        return list(sessions.filter(partner_outreach_enabled=True))
+    sessions = list(sessions)
+    for candidate in sessions:
+        if not candidate.partner_outreach_enabled:
+            candidate.partner_outreach_started_at = now
+    return sessions
+
+
+def _run_partners(now, session, result, dry_run, assume_enabled):
+    """Send each partner at most one email this run, and at most
+    BOOTCAMP_PARTNER_BATCH in all; the rest go in later runs. The
+    announcement goes whatever the hour, because turning outreach on starts
+    it; reminders only in send hours."""
+    sessions = _outreach_sessions(now, session, assume_enabled)
+    if not sessions:
+        return
+    enrollments = list(partners.recipients())
+    sent = partners.sent_to([e.pk for e in enrollments])
+    budget = settings.BOOTCAMP_PARTNER_BATCH
+    in_hours = schedule.in_send_hours(now)
+    flyers = {}
+    for enrollment in enrollments:
+        if budget <= 0:
+            break
+        for candidate in sessions:
+            key = partners.due(enrollment, candidate, sent.get(enrollment.pk, []), now)
+            if key is None or (key != partners.ANNOUNCEMENT and not in_hours):
+                continue
+            budget -= 1
+            action = Action(enrollment, "email", key, candidate)
+            if dry_run:
+                result.sent.append(action)
+                break
+            try:
+                if candidate.pk not in flyers:
+                    flyers[candidate.pk] = partners.flyer(candidate)
+                message = mail.send(
+                    enrollment,
+                    key,
+                    candidate,
+                    partners.values(candidate),
+                    attachments=[flyers[candidate.pk]],
+                    now=now,
+                )
+            except Exception as error:
+                logger.exception(
+                    "Boot camp partner email %s to enrollment %s failed",
+                    key,
+                    enrollment.pk,
+                )
+                action.error = str(error) or error.__class__.__name__
+                result.failed.append(action)
+                break
+            if message is not None:
+                result.sent.append(action)
+            break
 
 
 def next_session_text(upcoming, session=None) -> str:
@@ -292,6 +370,25 @@ def after_change(enrollment, change):
     """pipeline.services AFTER_CHANGE_HOOKS entry: already after the commit"""
     if settings.BOOTCAMP_AUTOMATION_ENABLED and services.is_boot_camp(enrollment):
         run_for(enrollment.pk)
+
+
+def run_for_session(session):
+    """Run for one session now (its seated people and its partner outreach).
+    Errors are logged, never raised."""
+    if _running.get():
+        return
+    try:
+        run(session=session)
+    except Exception:
+        logger.exception(
+            "Boot camp run for session %s failed", getattr(session, "pk", session)
+        )
+
+
+def session_on_commit(session):
+    """Run for session once the current transaction commits"""
+    pk = session.pk
+    transaction.on_commit(lambda: run_for_session(pk))
 
 
 def on_commit(enrollment):

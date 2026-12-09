@@ -94,6 +94,11 @@ class BootCampSession(models.Model):
     partner_outreach_enabled = models.BooleanField(
         "Send partner outreach", default=False
     )
+    # When partner outreach was last turned on. Partners added after it get
+    # the next reminder, not the announcement.
+    partner_outreach_started_at = models.DateTimeField(
+        null=True, blank=True, editable=False
+    )
 
     class Meta:
         db_table = "userprofile_bootcampsession"
@@ -104,6 +109,28 @@ class BootCampSession(models.Model):
 
     def __str__(self) -> str:
         return f"Boot camp starting {self.start_date.isoformat()}"
+
+    def save(self, *args, **kwargs):
+        """Turning partner outreach on records when, and sends the
+        announcement once the save commits"""
+        turned_on = self.partner_outreach_enabled and (
+            self._state.adding
+            or not type(self)
+            .objects.filter(pk=self.pk, partner_outreach_enabled=True)
+            .exists()
+        )
+        if turned_on:
+            self.partner_outreach_started_at = timezone.now()
+            if kwargs.get("update_fields") is not None:
+                kwargs["update_fields"] = {
+                    *kwargs["update_fields"],
+                    "partner_outreach_started_at",
+                }
+        super().save(*args, **kwargs)
+        if turned_on:
+            from . import runner
+
+            runner.session_on_commit(self)
 
     @property
     def label(self) -> str:
