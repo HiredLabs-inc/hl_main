@@ -42,6 +42,7 @@ staff_users and stale_days.
         </select>
         {% if enrollment.flow.slug == "boot-camp" %}
             {% include 'pipeline/partials/session_select.html' with in_row=True %}
+            {% include 'bootcamp/partials/attention_chips.html' %}
         {% endif %}
         {% if enrollment.status != "active" %}
             <span class="staff-badge {% if enrollment.status == 'rejected' or enrollment.status == 'no_show' %}staff-badge-warn{% else %}staff-badge-plain{% endif %} mt-1">{{ enrollment.get_status_display }}</span>

@@ -53,6 +53,35 @@ class SessionForm(forms.ModelForm):
         return data
 
 
+class StaffSessionForm(SessionForm):
+    """SessionForm styled for the staff session pages, with date and time
+    pickers"""
+
+    INPUT_TYPES = {
+        "start_date": "date",
+        "end_date": "date",
+        "class_start_time": "time",
+        "class_end_time": "time",
+    }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name, field in self.fields.items():
+            if name in self.INPUT_TYPES:
+                field.widget.input_type = self.INPUT_TYPES[name]
+                if self.INPUT_TYPES[name] == "date":
+                    field.widget.format = "%Y-%m-%d"
+                else:
+                    field.widget.format = "%H:%M"
+            if isinstance(field.widget, forms.CheckboxInput):
+                field.widget.attrs["class"] = (
+                    "rounded border-hl-line text-hl-blue focus:ring-hl-blue"
+                )
+            elif not isinstance(field.widget, forms.ClearableFileInput):
+                field.widget.attrs["class"] = "staff-field w-full"
+        self.fields["location_note"].widget.attrs["rows"] = 2
+
+
 OTHER = "__other__"
 REQUIRED = "Please answer this question."
 

@@ -1,0 +1,16 @@
+{% extends 'staff_base.html' %}
+{% block page_title %}New session · Boot camp{% endblock %}
+{% block content %}
+<div class="max-w-3xl space-y-4">
+    <p class="text-sm"><a href="{% url 'bootcamp:sessions' %}">← Boot camp sessions</a></p>
+    <h1 class="!mb-0">New session</h1>
+    <form method="post" enctype="multipart/form-data" class="space-y-4 rounded-lg border border-hl-line bg-white p-4">
+        {% csrf_token %}
+        {% include 'bootcamp/partials/session_fields.html' %}
+        <div class="flex gap-2">
+            <button type="submit" class="btn btn-primary !py-1.5 !text-sm">Add session</button>
+            <a href="{% url 'bootcamp:sessions' %}" class="btn btn-outline-secondary !py-1.5 !text-sm">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

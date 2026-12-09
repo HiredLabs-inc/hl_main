@@ -13,6 +13,7 @@ from django.db.models.functions import Coalesce
 from django.http import QueryDict
 from django.utils import timezone
 
+from bootcamp import attention as bootcamp_attention
 from bootcamp import services as bootcamp
 from bootcamp.models import BootCampSession
 
@@ -59,6 +60,9 @@ class DashboardFilters(forms.Form):
     days = forms.IntegerField(required=False, min_value=1, label="Days in step over")
     # Boot Camp tab only: "waitlist" or a session pk
     session = forms.ChoiceField(required=False)
+    # Boot Camp tab only: people with a chip (flagged commitment, survey
+    # outstanding, emails paused)
+    attention = forms.BooleanField(required=False, label="Needs attention")
 
     def __init__(self, data, flow=None):
         super().__init__(data)
@@ -78,8 +82,13 @@ class DashboardFilters(forms.Form):
             ]
         else:
             del self.fields["session"]
+            del self.fields["attention"]
         for field in self.visible_fields():
             field.field.widget.attrs["class"] = "staff-field"
+        if "attention" in self.fields:
+            self.fields["attention"].widget.attrs["class"] = (
+                "my-2 rounded border-hl-line text-hl-blue focus:ring-hl-blue"
+            )
         self.fields["q"].widget.attrs.update(
             {"class": "staff-field w-56", "type": "search"}
         )
@@ -146,8 +155,8 @@ def decorate(rows, user):
     their current step), enroll_choices (active flows they could join; none
     for a lead) and ending_choices (the statuses it can end with, or switch to
     once ended).
-    Boot Camp rows also get session (None means waitlist), session_choices and
-    past_sessions."""
+    Boot Camp rows also get session (None means waitlist), session_choices,
+    past_sessions and bootcamp_chips."""
     rows = list(rows)
     steps_by_flow = defaultdict(list)
     for step in Step.objects.filter(
@@ -167,6 +176,7 @@ def decorate(rows, user):
         if flow.slug != INTAKE
     ]
     bootcamp.add_sessions(rows)
+    bootcamp_attention.add_chips(rows)
     for row in rows:
         row.step_choices = steps_by_flow[row.flow_id]
         row.can_leave = can_leave_step(user, row.current_step)
@@ -232,6 +242,8 @@ def filtered(qs, user, tab, filters):
         qs = qs.filter(bootcamp_seat__isnull=True)
     elif data.get("session"):
         qs = qs.filter(bootcamp_seat__session_id=data["session"])
+    if data.get("attention"):
+        qs = bootcamp_attention.needs_attention(qs)
     if data.get("days"):
         qs = qs.filter(
             step_entered_at__lt=timezone.now() - timedelta(days=data["days"])

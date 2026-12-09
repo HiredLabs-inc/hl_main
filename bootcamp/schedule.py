@@ -5,8 +5,9 @@ loads the state and does the sending.
 S is the session's start date and E its end date. Dates are Pacific.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, time, timedelta
+from types import SimpleNamespace
 
 from django.utils import timezone
 
@@ -380,3 +381,67 @@ def pick(state: State, items: list, now: datetime) -> list:
         chosen.append(others[0])
     # Replies to what they did first, so the confirmation leads
     return sorted(chosen, key=lambda item: (not item.event, item.since))
+
+
+# How far ahead plan looks, and the hour of each day it checks
+PLAN_DAYS = 120
+PLAN_AT = time(12, 0)
+
+
+@dataclass(frozen=True)
+class Planned:
+    """An email the schedule will send, or a step it will move them to"""
+
+    what: str  # the touchpoint key, or the step title for a move
+    when: datetime
+    session: object
+    key_suffix: int = 0
+    move: bool = False
+
+
+class _Projected:
+    """An enrollment whose step can change while plan looks ahead, leaving the
+    real one alone"""
+
+    def __init__(self, enrollment):
+        self._enrollment = enrollment
+        self.current_step = enrollment.current_step
+
+    def __getattr__(self, name):
+        return getattr(self._enrollment, name)
+
+
+def plan(state: State, now: datetime, limit: int = None) -> list:
+    """What the schedule will send and move, in order, if nothing else changes:
+    no form is submitted and staff change nothing. It checks now, then midday
+    on each day ahead. The rules about who gets nothing are left to the caller,
+    which says why nothing will go."""
+    projected = _Projected(state.enrollment)
+    state = replace(state, enrollment=projected, messages=dict(state.messages))
+    today = local_day(now)
+    moments = [now] + [
+        moment
+        for moment in (
+            at(today + timedelta(days=n), PLAN_AT) for n in range(PLAN_DAYS + 1)
+        )
+        if moment > now
+    ]
+    planned = []
+    for moment in moments:
+        emails, moves = due(state, moment)
+        for item in pick(state, emails, moment):
+            planned.append(
+                Planned(item.touchpoint, moment, item.session, item.key_suffix)
+            )
+            key = (item.touchpoint, getattr(item.session, "pk", None), item.key_suffix)
+            state.messages[key] = SimpleNamespace(sent_at=moment)
+        for move in moves:
+            planned.append(Planned(move.step, moment, move.session, move=True))
+            if move.unseat:
+                return planned[:limit] if limit else planned
+            projected.current_step = SimpleNamespace(
+                title=move.step, completes_flow=False
+            )
+        if limit and len(planned) >= limit:
+            return planned[:limit]
+    return planned

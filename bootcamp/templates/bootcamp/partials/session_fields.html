@@ -1,0 +1,20 @@
+{% comment %}The session form's fields (bootcamp.forms.StaffSessionForm). Needs form.{% endcomment %}
+{% for error in form.non_field_errors %}<p class="text-sm text-red-700" role="alert">{{ error }}</p>{% endfor %}
+<div class="grid gap-4 sm:grid-cols-2">
+    {% include 'hlagents/partials/form_field.html' with field=form.start_date %}
+    {% include 'hlagents/partials/form_field.html' with field=form.end_date %}
+    {% include 'hlagents/partials/form_field.html' with field=form.class_days %}
+    {% include 'hlagents/partials/form_field.html' with field=form.instructor %}
+    {% include 'hlagents/partials/form_field.html' with field=form.class_start_time %}
+    {% include 'hlagents/partials/form_field.html' with field=form.class_end_time %}
+</div>
+{% include 'hlagents/partials/form_field.html' with field=form.meeting_url %}
+{% include 'hlagents/partials/form_field.html' with field=form.location_note %}
+{% include 'hlagents/partials/form_field.html' with field=form.flyer %}
+<fieldset class="space-y-2 rounded-md border border-hl-line p-3">
+    <legend class="px-1 text-xs font-semibold uppercase tracking-wide text-hl-muted">Automation</legend>
+    {% include 'hlagents/partials/form_field.html' with field=form.applicant_emails_enabled %}
+    {% if applicant_missing %}<p class="!mb-0 text-xs text-hl-amber">Still needed: {{ applicant_missing|join:", " }}.</p>{% endif %}
+    {% include 'hlagents/partials/form_field.html' with field=form.partner_outreach_enabled %}
+    {% if partner_missing %}<p class="!mb-0 text-xs text-hl-amber">Still needed: {{ partner_missing|join:", " }}.</p>{% endif %}
+</fieldset>

@@ -1,6 +1,6 @@
 # Boot Camp Automation (IDEA-012)
 
-Branch `feature/idea-012-bootcamp-automation` (from `develop`). BA1 (foundations) and BA2 (forms) built, 2026-12-04; BA3 (applicant emails) and BA4 (partner outreach) built, 2026-12-08; BA5 next.
+Branch `feature/idea-012-bootcamp-automation` (from `develop`). BA1 (foundations) and BA2 (forms) built, 2026-12-04; BA3 (applicant emails) and BA4 (partner outreach) built, 2026-12-08; BA5 (staff pages) built, 2026-12-09; BA6 next.
 
 > **Status:** draft 2, 2026-12-04. It folds in Jeff's answers to draft 1's open items, his comment on the commitment form, and two additions: partner outreach and test fixtures (all in 7baf73b). §5.1 records what Jeff decided. §5.2 lists proposals that still need his agreement, and §7 has the few open items left. §8 lists what changed from draft 1.
 
@@ -306,6 +306,11 @@ Jeff asked for plain JSON fixtures, with no scripts, so dev and stage have enoug
   - tests
 - **BA4, partner outreach:** recipients, the flyer attachment, the partner touchpoints and batching, the unsubscribe page, the seeded partner copy, and tests.
 - **BA5, staff pages:** session list and page, roster, giving seats, partner status, previews, exports, the session-update email, dashboard chips and filter, the person-panel *Boot camp emails* section and pause, and tests.
+  - *As built:* the pages are in `bootcamp/session_views.py` and `bootcamp/sessions.py`; the person-panel section is `bootcamp/panel.py`, and the chips and filter are `bootcamp/attention.py`. "What's next" comes from `schedule.plan`, which runs the schedule forward day by day without sending anything.
+  - `bootcamp.manage_sessions` is needed as well as `is_staff`. Migration 0009 gives it to every active staff user. Staff added later get it in admin until IDEA-005 V2's Staff group holds it.
+  - The calendar `SEQUENCE` is the session's `invite_sequence`, which goes up with each session-update email and also numbers that email's `Message` key.
+  - **Send now** and the session-update email are staff actions, so the site switch doesn't stop them. Send now also ignores the person's pause and the session's switch. The session-update email obeys both.
+  - *Survey outstanding* runs from S − 3 to S, for people on Confirmed or Active Student.
 - **BA6, infra and rollout:**
   1. Terraform job and scheduler, `deploy.yaml`, settings.
   2. On stage: load the fixture, turn on one session, and walk every touchpoint by moving dates, including partner emails to the test partners.

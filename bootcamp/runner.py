@@ -84,11 +84,12 @@ def _one_to_one(obj, name):
 def load(now, enrollment=None, session=None) -> list:
     """schedule.State for each Boot Camp enrollment that may be due something:
     open ones, and ended ones still in reach of the drop-out email or the
-    post-course survey. Four queries, however many there are."""
+    post-course survey. For one enrollment or one session's seats, every one,
+    ended or not. Four queries, however many there are."""
     today = timezone.localdate(now)
-    enrollments = (
-        Enrollment.objects.filter(flow__slug=services.FLOW_SLUG)
-        .filter(
+    enrollments = Enrollment.objects.filter(flow__slug=services.FLOW_SLUG)
+    if enrollment is None and session is None:
+        enrollments = enrollments.filter(
             Q(ended_at__isnull=True)
             | Q(ended_at__gte=now - ENDED_WITHIN)
             | Q(
@@ -96,15 +97,13 @@ def load(now, enrollment=None, session=None) -> list:
                 - timedelta(days=schedule.POST_COURSE_UNTIL + 1)
             )
         )
-        .select_related(
-            "person__profile",
-            "flow",
-            "current_step",
-            "bootcamp_seat__session__instructor",
-            "bootcamp_automation",
-        )
-        .order_by("pk")
-    )
+    enrollments = enrollments.select_related(
+        "person__profile",
+        "flow",
+        "current_step",
+        "bootcamp_seat__session__instructor",
+        "bootcamp_automation",
+    ).order_by("pk")
     if enrollment is not None:
         enrollments = enrollments.filter(pk=getattr(enrollment, "pk", enrollment))
     if session is not None:
@@ -154,11 +153,7 @@ def run(
     token = _running.set(True)
     try:
         states = load(now, enrollment, session)
-        upcoming = list(
-            BootCampSession.objects.filter(
-                start_date__gt=timezone.localdate(now)
-            ).order_by("start_date")
-        )
+        upcoming = upcoming_sessions(now)
         for state in states:
             if dry_run and assume_enabled and state.session is not None:
                 state.session.applicant_emails_enabled = True
@@ -308,7 +303,15 @@ def survey_line(state) -> str:
     return SURVEY_LINE.format(link=applicant_forms.form_link(form_request))
 
 
-def _send(state, item, upcoming, now):
+def upcoming_sessions(now) -> list:
+    return list(
+        BootCampSession.objects.filter(start_date__gt=timezone.localdate(now)).order_by(
+            "start_date"
+        )
+    )
+
+
+def _send(state, item, upcoming, now, actor=None):
     enrollment, session = state.enrollment, item.session
     values = _values(state, item, upcoming)
     attachments = ()
@@ -320,7 +323,7 @@ def _send(state, item, upcoming, now):
     if "survey_line" in touchpoints.BY_KEY[item.touchpoint].placeholders:
         values["survey_line"] = survey_line(state)
     if item.touchpoint == "confirmation":
-        attachments = [calendar.attachment(session)]
+        attachments = [calendar.attachment(session, session.invite_sequence)]
         values["calendar_link"] = calendar.google_link(session)
     message = mail.send(
         enrollment,
@@ -330,6 +333,7 @@ def _send(state, item, upcoming, now):
         key_suffix=item.key_suffix,
         attachments=attachments,
         subject_prefix=REMINDER_PREFIX if item.key_suffix and kind else "",
+        actor=actor,
         now=now,
     )
     if message is None:
@@ -338,7 +342,7 @@ def _send(state, item, upcoming, now):
         form_request.sent_at = message.sent_at
         form_request.save(update_fields=["sent_at"])
     if item.touchpoint == "commitment_request":
-        applicant_forms.mark_sent(enrollment, None)
+        applicant_forms.mark_sent(enrollment, actor)
     return message
 
 

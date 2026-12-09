@@ -1,0 +1,53 @@
+{% comment %}A Boot Camp enrollment's emails, in the person panel and on the person page. Needs enrollment with sent_emails, planned, pause, email_notes and send_choices (bootcamp.panel.add_emails). Its buttons answer with this section again.{% endcomment %}
+<div id="bootcamp-emails-{{ enrollment.pk }}" class="mt-2 space-y-1.5">
+    <p class="!mb-0 text-xs font-semibold uppercase tracking-wide text-hl-muted">Boot camp emails</p>
+    {% if enrollment.pause.paused %}
+        <p class="!mb-0"><span class="staff-badge staff-badge-warn">Emails paused</span>
+            <span class="text-xs text-hl-muted">{% if enrollment.pause.paused_by %}by {{ enrollment.pause.paused_by.get_full_name|default:enrollment.pause.paused_by.email }}{% endif %} {{ enrollment.pause.paused_at|date:"M j, Y" }}{% if enrollment.pause.reason %}: {{ enrollment.pause.reason }}{% endif %}</span></p>
+    {% endif %}
+    {% for note in enrollment.email_notes %}{% if note != "Emails are paused for them." %}<p class="!mb-0 text-xs text-hl-amber">{{ note }}</p>{% endif %}{% endfor %}
+    {% if enrollment.sent_emails %}
+        <ul class="space-y-1 text-xs">
+            {% for message in enrollment.sent_emails %}
+                <li class="text-hl-ink"><time datetime="{{ message.sent_at|date:'c' }}" class="text-hl-muted">{{ message.sent_at|date:"M j" }}</time>
+                    {{ message.subject|default:message.get_touchpoint_display }}
+                    <span class="text-hl-muted">· {% if message.sent_by %}by {{ message.sent_by.get_full_name|default:message.sent_by.email }}{% elif message.subject == "Sent before automation" %}by hand{% else %}automatic{% endif %}</span></li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="!mb-0 text-xs text-hl-muted">None sent yet.</p>
+    {% endif %}
+    {% if enrollment.planned %}
+        <p class="!mb-0 pt-1 text-xs font-medium text-hl-muted">Next</p>
+        <ul class="space-y-1 text-xs">
+            {% for label, when in enrollment.planned %}
+                <li class="text-hl-ink"><time datetime="{{ when|date:'c' }}" class="text-hl-muted">{{ when|date:"M j" }}</time> {{ label }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    <div class="flex flex-wrap items-center gap-1.5 pt-1">
+        {% if enrollment.send_choices %}
+            <form hx-post="{% url 'bootcamp:send_now' enrollment.pk %}" hx-target="#bootcamp-emails-{{ enrollment.pk }}" hx-swap="outerHTML"
+                  hx-confirm="Send this email to them now?" class="flex flex-wrap items-center gap-1.5">
+                <label for="send-now-{{ enrollment.pk }}" class="sr-only">Email to send</label>
+                <select name="touchpoint" id="send-now-{{ enrollment.pk }}" class="staff-field max-w-[16rem] !py-0.5 !text-xs">
+                    {% for key, label in enrollment.send_choices %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+                </select>
+                <button type="submit" class="btn btn-outline-secondary !px-2 !py-0.5 !text-xs">Send now</button>
+            </form>
+        {% endif %}
+        {% if enrollment.pause.paused %}
+            <form hx-post="{% url 'bootcamp:pause' enrollment.pk %}" hx-target="#bootcamp-emails-{{ enrollment.pk }}" hx-swap="outerHTML">
+                <input type="hidden" name="paused" value="0">
+                <button type="submit" class="btn btn-outline-secondary !px-2 !py-0.5 !text-xs">Resume emails</button>
+            </form>
+        {% else %}
+            <form hx-post="{% url 'bootcamp:pause' enrollment.pk %}" hx-target="#bootcamp-emails-{{ enrollment.pk }}" hx-swap="outerHTML" class="flex flex-wrap items-center gap-1.5">
+                <input type="hidden" name="paused" value="1">
+                <label for="pause-reason-{{ enrollment.pk }}" class="sr-only">Reason for pausing</label>
+                <input name="reason" id="pause-reason-{{ enrollment.pk }}" maxlength="300" placeholder="Reason (optional)" class="staff-field w-40 !py-0.5 !text-xs">
+                <button type="submit" class="btn btn-outline-secondary !px-2 !py-0.5 !text-xs">Pause emails</button>
+            </form>
+        {% endif %}
+    </div>
+</div>

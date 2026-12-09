@@ -11,6 +11,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, render
 
 from bootcamp import applicant_forms
+from bootcamp import panel as bootcamp_panel
 from hl_main.gcs import SIGNED_URL_EXPIRATION, generate_signed_url
 from pipeline import dashboard
 from pipeline.actions import timeline_context
@@ -94,6 +95,7 @@ def _flows_context(request, person):
         request.user,
     )
     applicant_forms.add_form_requests(rows)
+    bootcamp_panel.add_emails(rows)
     open_flow_ids = {row.flow_id for row in rows if not row.is_ended}
     in_intake = any(
         row.flow.slug == dashboard.INTAKE and not row.is_ended for row in rows

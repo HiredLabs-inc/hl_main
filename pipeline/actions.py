@@ -17,6 +17,7 @@ from django.utils.timesince import timesince
 from django.views.decorators.http import require_GET, require_POST
 
 from bootcamp import applicant_forms
+from bootcamp import panel as bootcamp_panel
 from bootcamp import services as bootcamp
 from bootcamp.models import BootCampSession
 from userprofile.guards import staff_required
@@ -402,6 +403,7 @@ def panel_view(request, user_pk):
     )
     bootcamp.add_sessions(enrollments)
     applicant_forms.add_form_requests(enrollments)
+    bootcamp_panel.add_emails(enrollments)
     context = {
         **timeline_context(person),
         "profile": profile,
