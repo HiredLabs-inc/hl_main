@@ -1,6 +1,6 @@
 # Boot Camp Automation (IDEA-012)
 
-Branch `feature/idea-012-bootcamp-automation` (from `develop`). BA1 (foundations) and BA2 (forms) built, 2026-12-04; BA3 (applicant emails) built, 2026-12-08; BA4 next.
+Branch `feature/idea-012-bootcamp-automation` (from `develop`). BA1 (foundations) and BA2 (forms) built, 2026-12-04; BA3 (applicant emails) and BA4 (partner outreach) built, 2026-12-08; BA5 next.
 
 > **Status:** draft 2, 2026-12-04. It folds in Jeff's answers to draft 1's open items, his comment on the commitment form, and two additions: partner outreach and test fixtures (all in 7baf73b). §5.1 records what Jeff decided. §5.2 lists proposals that still need his agreement, and §7 has the few open items left. §8 lists what changed from draft 1.
 
@@ -158,6 +158,7 @@ In the table, *S* is the session start date and *E* the end date. The day offset
 - **Opt-out:** each email ends with "Don't want these emails? [Unsubscribe]". The link goes to `/bootcamp/partners/unsubscribe/<token>/`, which shows a confirm button.
   - Confirming calls `hlagents.services.set_opted_out(lead, True, actor=None)`, which also records it on the lead's timeline.
   - Opted-out partners get nothing more from any session.
+- **When outreach was turned on** is kept on the session (`partner_outreach_started_at`, set each time the switch goes from off to on). The announcement goes to partners already on the list then.
 - **Skips:** a reminder isn't sent if this partner got any boot camp partner email in the last 4 days. So a late announcement isn't followed at once by a reminder. A reminder whose date passed before outreach was turned on is skipped.
 - **Recorded:** each send is a `Message` row and an `email` Activity on the lead's Outreach enrollment ("Automatic: {subject}"), so it shows on the lead page.
 - **Volume:** partner emails go out in batches of `BOOTCAMP_PARTNER_BATCH` per run (default 50, so up to 600 a day on the hourly schedule). That keeps the job well inside Google Workspace's daily sending limit. They don't count toward an applicant's one-a-day rule.

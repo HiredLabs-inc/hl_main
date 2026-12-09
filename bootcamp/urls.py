@@ -7,6 +7,11 @@ app_name = "bootcamp"
 urlpatterns = [
     path("bootcamp/form/<str:token>/", views.form_view, name="form"),
     path(
+        "bootcamp/partners/unsubscribe/<str:token>/",
+        views.unsubscribe_view,
+        name="unsubscribe",
+    ),
+    path(
         "staff/bootcamp/enrollments/<int:enrollment_pk>/forms/",
         views.request_form_view,
         name="request_form",

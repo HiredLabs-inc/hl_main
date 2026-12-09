@@ -12,15 +12,30 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.safestring import mark_safe
 from django.views.decorators.http import require_POST
 
+from hlagents import services as hlagents_services
 from pipeline.models import Enrollment
 from userprofile.guards import staff_required
 
-from . import applicant_forms, services
+from . import applicant_forms, partners, services
 from .forms import ResponseForm
 from .models import FormRequest, FormTemplate
 from .rendering import fill
 
 logger = logging.getLogger(__name__)
+
+
+def unsubscribe_view(request, token):
+    """A partner stops getting boot camp emails. No login: the token is the
+    key. GET only asks, so link scanners in mail systems don't unsubscribe
+    anyone."""
+    lead = partners.read_unsubscribe_token(token)
+    context = {"title": "Unsubscribe"}
+    if lead is None:
+        return render(request, "bootcamp/unsubscribe_invalid.html", context, status=404)
+    if request.method == "POST":
+        hlagents_services.set_opted_out(lead, True, actor=None)
+    context.update(lead=lead, done=lead.opted_out_at is not None)
+    return render(request, "bootcamp/unsubscribe.html", context)
 
 
 def form_view(request, token):
