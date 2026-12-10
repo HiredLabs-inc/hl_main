@@ -1,6 +1,6 @@
 [project]
 name = "hl_main"
-version = "4.0.1"
+version = "4.1.0"
 description = "Main HiredLabs Site and Tools"
 readme = "README.md"
 authors = [
