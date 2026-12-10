@@ -25,6 +25,7 @@ Design and development ideas that came up during other work and are **not bugs**
 | IDEA-010 | Planned     | whole_site | Add dark-mode option                                                                 |
 | IDEA-012 | Planned     | bootcamp   | Automate boot camp cohorts: partner outreach, in-site forms, confirmations, pre-course info, reminders and countdown emails |
 | IDEA-013 | Planned     | whole_site | Modular architecture: slim images, a separate browser service, enforced app layers, reusable packages (login flow first) |
+| IDEA-014 | Planned     | whole_site | Bring hl_main into line with AGENTS.md: lint, env reads, test layout, ignored files, docs system |
 
 ---
 
@@ -82,6 +83,12 @@ Design and development ideas that came up during other work and are **not bugs**
 - **Plan:** `docs/designs/planned/modular-architecture.md` (draft 1, 2026-12-04, not agreed): stages M0 (baseline), M1 (slim image), M2 (scientific stack), M3 (browser service), M4 (app boundaries), M5 (`hl-accounts` and `hl-tasks` packages), M6 (project template). Proposals in §5.2 and open items in §7.
 - **What:** make hl_main more modular to cut image size and memory and to make it easier to maintain and extend. Turn sections other projects could use, such as the login flow, into reusable packages and a project template.
 - **Notes:** the single image is 4.77 GB, and about 2.8 GB of it is Playwright browsers installed twice (Node and Python). Only Chromium is used, for resume PDFs and job scraping. The design keeps one Django codebase and one database (a modular monolith), and adds one new service, `hl-browser`, with no database. The apps import each other in cycles (`userprofile` ↔ `cold_apply`, `userprofile` ↔ `pipeline`, `pipeline` ↔ `hlagents`), and those have to break before the login flow can be extracted. M4 should follow IDEA-012's BA stages.
+
+## IDEA-014 — Bring hl_main into line with AGENTS.md
+- **Status:** Planned · **Area:** whole_site (process, settings, CI, docs) · **Source:** Jeff's request after `AGENTS.md` landed from hl_vae (PR #72, 2026-12-10)
+- **Plan:** `docs/designs/planned/agents-compliance.md` (draft 1, 2026-12-10, not agreed): stages C1 (docs system and `AGENTS.md` fill-in), C2 (ignored files, `.env.example`, config comments), C3 (env reads and test layout), C4 (lint and CI), C5 (branch cleanup, by Jeff). Proposals in §5.2 and open items in §7.
+- **What:** close the gaps between `AGENTS.md` and hl_main: `ruff check` fails with 393 errors and isn't in CI, some settings and app code read `os.environ` directly, 26 resume tests never run, `.gitignore` misses `.env.*`, `*.sqlite3` and `staticfiles/`, the buglog is `bug-log.md`, and approval isn't recorded as `agreed <date>`.
+- **Notes:** keeps `IDEA-`/`BUG-` IDs and the current status folders rather than hl_vae's `DES-` scheme (P1). No move to `uv` or `pytest`.
 
 ## Completed
 | ID | Status | Area | Summary |
