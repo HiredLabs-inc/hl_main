@@ -1,0 +1,6 @@
+{% comment %}A Boot Camp row's chips (bootcamp.attention.add_chips).{% endcomment %}
+{% if enrollment.bootcamp_chips %}
+    <span class="mt-1 flex flex-wrap gap-1">
+        {% for label, css in enrollment.bootcamp_chips %}<span class="staff-badge {{ css }}">{{ label }}</span>{% endfor %}
+    </span>
+{% endif %}

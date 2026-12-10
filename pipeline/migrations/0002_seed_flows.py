@@ -1,5 +1,5 @@
 """Seed the four flows from the cold_apply phases and steps, and give each
-existing participant an enrollment on the copied step (design doc §8 Step 3).
+existing participant an enrollment on the copied step.
 
 Old phases are matched to flows by title. An unknown phase stops the migration
 rather than guessing where its participants belong.

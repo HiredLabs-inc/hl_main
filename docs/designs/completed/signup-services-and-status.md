@@ -1,8 +1,8 @@
 # Signup: services and self-identified status (IDEA-011)
 
-Branch `feature/idea-011-signup-services` (from `develop`), in progress.
+Branch `feature/idea-011-signup-services` (from `develop`), merged into develop in 7de3ce6 (PR #54) on 2026-11-30.
 
-> **Status:** drafted 2026-11-19, revised 2026-11-30, and agreed (§5 and §7 record the decisions). Implementation follows the stages in §4.
+> **Status:** drafted 2026-11-19, revised 2026-11-30, and agreed (§5 and §7 record the decisions). S1–S4 merged into develop in 7de3ce6 (PR #54) on 2026-11-30 and released in 4.0.0 (§8). Done.
 
 ## 1. Context
 Two changes to signup and the participant record:
@@ -183,3 +183,13 @@ Each stage ends with passing tests and can be merged into develop on its own, ex
 **Decided:** Labels as in §3.2.
 - **Existing `bootcamp` data.** Counts of current `bootcamp=True` and of existing profiles with `is_veteran` set to True by default aren't known from the repo. Check on prod before S1 so the migration note is accurate.
 **Decided:** There are currently 3 active participants with `is_veteran` and `bootcamp=True` in prod.
+
+## 8. What was built
+All four build stages are on `feature/idea-011-signup-services`, merged into develop in 7de3ce6 (PR #54) on 2026-11-30 and released in 4.0.0.
+- **S1 (6adfabb):** the §3.1 fields, the `review_formerly_incarcerated_status` permission (granted to Veteran reviewers), the migrations that copy `bootcamp` into `wants_boot_camp` and then remove `bootcamp`, `Step.applies_to` (blank or NULL means everyone), and the *Verify Formerly Incarcerated Status* Intake step between veteran review and Triage. `intake.py` routes by `applies_to`.
+- **S2 (f2a2554):** the status radio and service checkboxes, with the §3.2 rules. `is_veteran` is set from the status at signup. Signup and profile update share one partial, and the update page can't change status.
+- **S3 (7f0638a):** `verify_and_advance(profile, actor, kind)`, auto-enroll after the last verification (or at signup when none applies), and `formerly_incarcerated_verify_view`. Adding a service on the profile page enrolls a verified person, and removing one ends nothing. Also fixed along the way: profile update now passes `request.FILES`, so uploads on that page are saved (before, they were silently dropped).
+- **S4 (6eba679):** `complete_triage(..., assignee)` with a required *Assign to* and optional extra flows, the status badges partial (Vet + FI, FI, verification states) in place of "Not a veteran", and the person page's *Services asked for* and *Enrolled in*.
+- **S5:** the release went out in 4.0.0. The repo doesn't record the stage walk-through.
+
+**Follow-up copy (after the merge):** registration confirmation (87babe8), homepage (7d229f9, PR #56), and Services, About and Impact (ad76e87, PR #57) now name formerly incarcerated people. The Services page's formerly incarcerated criteria are still a placeholder until they're set with community feedback, and the Impact stats still count only veterans.

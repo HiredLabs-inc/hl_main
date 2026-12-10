@@ -5,12 +5,16 @@ Views decide who may call them (pipeline.guards); step permissions and who
 can be assigned are checked here.
 """
 
+import logging
+
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from .guards import can_be_assigned
 from .models import Activity, Enrollment, Flow, Step
+
+logger = logging.getLogger(__name__)
 
 
 class AlreadyEnrolled(ValidationError):
@@ -54,6 +58,26 @@ def _assignee_refusal(flow):
     if flow.subject == Flow.Subject.LEAD:
         return "Only active staff and volunteers who work leads can be assigned."
     return "Only active staff can be assigned."
+
+
+# Functions (enrollment, change) run after a change to an enrollment commits:
+# change is "enrolled", "step", "status" or "reopened". bootcamp registers one
+# to send its emails straight away (IDEA-012). A hook that fails is logged
+# and doesn't affect the change or the other hooks.
+AFTER_CHANGE_HOOKS = []
+
+
+def _after_change(enrollment, change):
+    def run():
+        for hook in list(AFTER_CHANGE_HOOKS):
+            try:
+                hook(enrollment, change)
+            except Exception:
+                logger.exception(
+                    "After-change hook %s failed for %s", hook, enrollment.pk
+                )
+
+    transaction.on_commit(run)
 
 
 def can_leave_step(user, step):
@@ -101,6 +125,7 @@ def enroll(
             Activity.Kind.ASSIGNEE_CHANGE,
             to_value=_user_label(assignee),
         )
+    _after_change(enrollment, "enrolled")
     return enrollment
 
 
@@ -132,6 +157,7 @@ def move_to_step(
         from_value=previous.title,
         to_value=step.title,
     )
+    _after_change(enrollment, "step")
     return enrollment
 
 
@@ -212,6 +238,7 @@ def _change_status(enrollment, status, actor, reason=""):
         from_value=previous,
         to_value=enrollment.get_status_display(),
     )
+    _after_change(enrollment, "status")
     return enrollment
 
 
@@ -263,6 +290,7 @@ def reopen(enrollment: Enrollment, actor, reason="") -> Enrollment:
         from_value=previous,
         to_value=enrollment.get_status_display(),
     )
+    _after_change(enrollment, "reopened")
     return enrollment
 
 
@@ -307,7 +335,7 @@ def record_document_opened(person, actor, document):
 
 @transaction.atomic
 def complete_triage(intake: Enrollment, flows, actor, assignee=None):
-    """Triage (IDEA-011 §3.5): assign a staff member to the person, enroll them in
+    """Triage (IDEA-011): assign a staff member to the person, enroll them in
     any other flows chosen, then complete their Intake enrollment. The assignee
     goes on the new enrollments and on any open enrollment with no one assigned,
     such as the services they were auto-enrolled in. The person must end up in at

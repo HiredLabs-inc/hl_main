@@ -1,0 +1,61 @@
+{% comment %}A Boot Camp enrollment's forms, in the person panel and on the person page. Needs enrollment with form_requests and requestable_kinds (bootcamp.applicant_forms.add_form_requests). Its buttons answer with this section again.{% endcomment %}
+<div id="bootcamp-forms-{{ enrollment.pk }}" class="mt-2 space-y-1.5">
+    <p class="!mb-0 text-xs font-semibold uppercase tracking-wide text-hl-muted">Forms</p>
+    {% if enrollment.form_requests %}
+        <ul class="space-y-2">
+            {% for form_request in enrollment.form_requests %}
+                <li class="rounded-md bg-hl-mist/60 px-2 py-1.5">
+                    <p class="!mb-0 text-hl-ink">
+                        <span class="font-medium">{{ form_request.get_kind_display }}</span>
+                        <span class="text-xs text-hl-muted">· {{ form_request.session.label }}</span>
+                        {% if form_request.flagged %}<span class="staff-badge staff-badge-bad ms-1">{% if form_request.kind == "commitment" %}Check commitment{% else %}Check answers{% endif %}</span>{% endif %}
+                    </p>
+                    <p class="!mb-0 text-xs text-hl-muted">
+                        {% if form_request.is_submitted %}Submitted {{ form_request.submitted_at|date:"M j, Y" }}{% elif form_request.sent_at %}Link emailed {{ form_request.sent_at|date:"M j, Y" }}; not submitted{% else %}Link not emailed yet{% endif %}
+                    </p>
+                    {% if form_request.is_submitted %}
+                        <details class="mt-1">
+                            <summary class="cursor-pointer text-xs font-medium text-hl-blue">View answers</summary>
+                            <ol class="mt-1 space-y-1.5 text-xs">
+                                {% for question, answer in form_request.answer_rows %}
+                                    <li><span class="block text-hl-muted">{{ question }}</span>
+                                        <span class="block whitespace-pre-line text-hl-ink">{{ answer }}</span></li>
+                                {% endfor %}
+                            </ol>
+                        </details>
+                    {% endif %}
+                    <div class="mt-1 flex flex-wrap gap-1.5">
+                        {% if form_request.is_submitted %}
+                            <button type="button" class="btn btn-outline-secondary !px-2 !py-0.5 !text-xs"
+                                    hx-post="{% url 'bootcamp:reopen' form_request.pk %}" hx-target="#bootcamp-forms-{{ enrollment.pk }}" hx-swap="outerHTML"
+                                    hx-confirm="Reopen this form? They can submit it once more, and their answers now stay on the timeline.">Reopen</button>
+                            {% if form_request.flagged %}
+                                <button type="button" class="btn btn-outline-secondary !px-2 !py-0.5 !text-xs"
+                                        hx-post="{% url 'bootcamp:clear_flag' form_request.pk %}" hx-target="#bootcamp-forms-{{ enrollment.pk }}" hx-swap="outerHTML"
+                                        hx-confirm="Mark these answers as checked? The flag goes away and the answers stay as they are.">Mark checked</button>
+                            {% endif %}
+                        {% else %}
+                            <button type="button" class="btn btn-outline-secondary !px-2 !py-0.5 !text-xs"
+                                    hx-post="{% url 'bootcamp:send_link' form_request.pk %}" hx-target="#bootcamp-forms-{{ enrollment.pk }}" hx-swap="outerHTML"
+                                    hx-confirm="Email them the link to this form now?">{% if form_request.sent_at %}Resend link{% else %}Email link{% endif %}</button>
+                            <button type="button" class="btn btn-outline-secondary !px-2 !py-0.5 !text-xs" x-data="{ copied: false }"
+                                    x-on:click="navigator.clipboard.writeText('{{ form_request.link|escapejs }}'); copied = true; setTimeout(() => copied = false, 2000)"
+                                    x-text="copied ? 'Copied' : 'Copy link'">Copy link</button>
+                        {% endif %}
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% elif not enrollment.requestable_kinds %}
+        <p class="!mb-0 text-xs text-hl-muted">{% if enrollment.session %}No forms yet.{% else %}Forms are sent once they have a session.{% endif %}</p>
+    {% endif %}
+    {% if enrollment.requestable_kinds %}
+        <form hx-post="{% url 'bootcamp:request_form' enrollment.pk %}" hx-target="#bootcamp-forms-{{ enrollment.pk }}" hx-swap="outerHTML" class="flex flex-wrap items-center gap-1.5">
+            <label for="form-kind-{{ enrollment.pk }}" class="sr-only">Form</label>
+            <select name="kind" id="form-kind-{{ enrollment.pk }}" class="staff-field !py-0.5 !text-xs">
+                {% for kind, label in enrollment.requestable_kinds %}<option value="{{ kind }}">{{ label }}</option>{% endfor %}
+            </select>
+            <button type="submit" class="btn btn-outline-secondary !px-2 !py-0.5 !text-xs">Make link</button>
+        </form>
+    {% endif %}
+</div>

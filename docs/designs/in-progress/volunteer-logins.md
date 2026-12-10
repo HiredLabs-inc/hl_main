@@ -192,4 +192,4 @@ Logged in `docs/bug-log.md` (2026-10-22):
 - **BUG-042:** release-notes links show to staff who can't open them. The V1 nav work (§3.7) can fix this.
 
 ## Dependency on IDEA-011 (signup services and status)
-Volunteer-to-participant onboarding (V2) runs the signup form, which now asks for status and services (IDEA-011). A participant profile always has a status: veteran, formerly incarcerated or both. Don't add a path that creates one without it (`docs/designs/planned/signup-services-and-status.md` §3.2, §7).
+Volunteer-to-participant onboarding (V2) runs the signup form, which now asks for status and services (IDEA-011). A participant profile always has a status: veteran, formerly incarcerated or both. Don't add a path that creates one without it (`docs/designs/completed/signup-services-and-status.md` §3.2, §7).

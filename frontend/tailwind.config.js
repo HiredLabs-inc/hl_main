@@ -11,6 +11,7 @@ module.exports = {
     '../pipeline/templates/**/*.html',
     '../pipeline/*.py',
     '../hlagents/templates/**/*.html',
+    '../bootcamp/templates/**/*.html',
     '../hlagents/*.py',
     '../resume/templates/**/*.html',
     "./src/**/*.{html,js}",

@@ -1,0 +1,11 @@
+{% extends 'new_home_base.html' %}
+{% comment %}Pages applicants reach from a form link: no login, phone-first.{% endcomment %}
+{% block title %}{{ title|default:"Coding boot camp" }} | Hired Labs{% endblock title %}
+{% block head %}<meta name="robots" content="noindex">{% endblock head %}
+{% block body %}
+  <div class="bg-hl-mist px-4 py-10 sm:py-14">
+    <div class="mx-auto w-full max-w-2xl rounded-2xl border border-hl-line bg-white p-5 shadow-sm sm:p-10">
+      {% block content %}{% endblock content %}
+    </div>
+  </div>
+{% endblock body %}

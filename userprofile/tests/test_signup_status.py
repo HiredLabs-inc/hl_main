@@ -1,5 +1,5 @@
 """IDEA-011 S2: the signup form's status and services, and the rules that go
-with them (design §3.2)."""
+with them."""
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
@@ -127,7 +127,7 @@ class StatusFormTest(TestCase):
         self.assertFalse(self.profile.service_doc)
 
     def test_resume_rule_is_unchanged_for_everyone(self):
-        # The resume upload is required today, and stays so for every status (design §3.2)
+        # The resume upload is required today, and stays so for every status
         for status in STATUSES:
             with self.subTest(status=status):
                 form = self.form(status=status)

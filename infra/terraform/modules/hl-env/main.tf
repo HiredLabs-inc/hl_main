@@ -192,12 +192,12 @@ resource "google_sql_database_instance" "db" {
   deletion_protection = var.deletion_protection
 
   settings {
-    tier                        = var.sql_tier
-    edition                     = "ENTERPRISE"
-    availability_type           = "ZONAL"
-    disk_type                   = var.sql_disk_type
-    disk_size                   = 10
-    disk_autoresize             = true
+    tier              = var.sql_tier
+    edition           = "ENTERPRISE"
+    availability_type = "ZONAL"
+    disk_type         = var.sql_disk_type
+    disk_size         = 10
+    disk_autoresize   = true
     # Always created running (the database and user can't be created on a
     # stopped instance). Instances with sql_always_on = false are then stopped
     # by the nightly scheduler job and started by stage deploys.
@@ -245,14 +245,14 @@ resource "google_sql_database" "app" {
 
 # Nightly stop for databases that should only run while someone is testing.
 resource "google_service_account" "sql_scheduler" {
-  count        = var.sql_nightly_stop ? 1 : 0
+  count        = (var.sql_nightly_stop || var.sql_weekly_start_for_update || var.sql_weekly_stop_after_update) ? 1 : 0
   project      = var.project_id
   account_id   = "${local.name}-sql-scheduler"
   display_name = "Stops ${local.sql_instance} nightly"
 }
 
 resource "google_project_iam_member" "sql_scheduler" {
-  count   = var.sql_nightly_stop ? 1 : 0
+  count   = (var.sql_nightly_stop || var.sql_weekly_start_for_update || var.sql_weekly_stop_after_update) ? 1 : 0
   project = var.project_id
   role    = "roles/cloudsql.editor"
   member  = google_service_account.sql_scheduler[0].member
@@ -263,7 +263,51 @@ resource "google_cloud_scheduler_job" "sql_nightly_stop" {
   project   = var.project_id
   region    = var.region
   name      = "${local.sql_instance}-nightly-stop"
-  schedule  = "0 2 * * *"
+  schedule  = "59 23 * * *"
+  time_zone = "America/Los_Angeles"
+
+  http_target {
+    http_method = "PATCH"
+    uri         = "https://sqladmin.googleapis.com/v1/projects/${var.project_id}/instances/${local.sql_instance}"
+    body        = base64encode(jsonencode({ settings = { activationPolicy = "NEVER" } }))
+    headers     = { "Content-Type" = "application/json" }
+    oauth_token {
+      service_account_email = google_service_account.sql_scheduler[0].email
+      scope                 = "https://www.googleapis.com/auth/cloud-platform"
+    }
+  }
+
+  depends_on = [google_project_service.apis]
+}
+
+resource "google_cloud_scheduler_job" "sql_weekly_start_for_update" {
+  count     = var.sql_weekly_start_for_update ? 1 : 0
+  project   = var.project_id
+  region    = var.region
+  name      = "${local.sql_instance}-weekly-start"
+  schedule  = "45 1 * * 0"
+  time_zone = "America/Los_Angeles"
+
+  http_target {
+    http_method = "PATCH"
+    uri         = "https://sqladmin.googleapis.com/v1/projects/${var.project_id}/instances/${local.sql_instance}"
+    body        = base64encode(jsonencode({ settings = { activationPolicy = "ALWAYS" } }))
+    headers     = { "Content-Type" = "application/json" }
+    oauth_token {
+      service_account_email = google_service_account.sql_scheduler[0].email
+      scope                 = "https://www.googleapis.com/auth/cloud-platform"
+    }
+  }
+
+  depends_on = [google_project_service.apis]
+}
+
+resource "google_cloud_scheduler_job" "sql_weekly_stop_after_update" {
+  count     = var.sql_weekly_stop_after_update ? 1 : 0
+  project   = var.project_id
+  region    = var.region
+  name      = "${local.sql_instance}-weekly-stop"
+  schedule  = "5 3 * * 0"
   time_zone = "America/Los_Angeles"
 
   http_target {
@@ -395,12 +439,14 @@ resource "google_cloud_run_v2_service_iam_member" "worker_invoker" {
 # hl-<env>-migrate runs on every deploy. hl-<env>-manage runs any management
 # command on demand, e.g.:
 #   gcloud run jobs execute hl-stage-manage --region=us-west1 --args=manage.py,loaddata,skills
-# hl-<env>-signup-reminders runs daily on var.signup_reminders_schedule.
+# hl-<env>-signup-reminders runs daily on var.signup_reminders_schedule, and
+# hl-<env>-bootcamp-messages hourly on var.bootcamp_messages_schedule.
 resource "google_cloud_run_v2_job" "jobs" {
   for_each = {
-    migrate          = ["sh", "-c", "python manage.py migrate --no-input && python manage.py createcachetable"]
-    manage           = ["python", "manage.py", "showmigrations"]
-    signup-reminders = ["python", "manage.py", "send_signup_reminders"]
+    migrate           = ["sh", "-c", "python manage.py migrate --no-input && python manage.py createcachetable"]
+    manage            = ["python", "manage.py", "showmigrations"]
+    signup-reminders  = ["python", "manage.py", "send_signup_reminders"]
+    bootcamp-messages = ["python", "manage.py", "send_bootcamp_messages"]
   }
   project             = var.project_id
   name                = "${local.name}-${each.key}"
@@ -476,6 +522,43 @@ resource "google_cloud_scheduler_job" "signup_reminders" {
     uri         = "https://run.googleapis.com/v2/projects/${var.project_id}/locations/${var.region}/jobs/${google_cloud_run_v2_job.jobs["signup-reminders"].name}:run"
     oauth_token {
       service_account_email = google_service_account.reminders_scheduler[0].email
+      scope                 = "https://www.googleapis.com/auth/cloud-platform"
+    }
+  }
+
+  depends_on = [google_project_service.apis]
+}
+
+# Boot camp emails to applicants and partners (bootcamp/runner.py).
+resource "google_service_account" "bootcamp_scheduler" {
+  count        = var.bootcamp_messages_schedule == null ? 0 : 1
+  project      = var.project_id
+  account_id   = "${local.name}-bootcamp"
+  display_name = "Runs ${local.name}-bootcamp-messages"
+}
+
+resource "google_cloud_run_v2_job_iam_member" "bootcamp_scheduler" {
+  count    = var.bootcamp_messages_schedule == null ? 0 : 1
+  project  = var.project_id
+  location = var.region
+  name     = google_cloud_run_v2_job.jobs["bootcamp-messages"].name
+  role     = "roles/run.invoker"
+  member   = google_service_account.bootcamp_scheduler[0].member
+}
+
+resource "google_cloud_scheduler_job" "bootcamp_messages" {
+  count     = var.bootcamp_messages_schedule == null ? 0 : 1
+  project   = var.project_id
+  region    = var.region
+  name      = "${local.name}-bootcamp-messages"
+  schedule  = var.bootcamp_messages_schedule
+  time_zone = "America/Los_Angeles"
+
+  http_target {
+    http_method = "POST"
+    uri         = "https://run.googleapis.com/v2/projects/${var.project_id}/locations/${var.region}/jobs/${google_cloud_run_v2_job.jobs["bootcamp-messages"].name}:run"
+    oauth_token {
+      service_account_email = google_service_account.bootcamp_scheduler[0].email
       scope                 = "https://www.googleapis.com/auth/cloud-platform"
     }
   }

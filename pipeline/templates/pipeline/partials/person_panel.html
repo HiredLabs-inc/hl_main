@@ -44,6 +44,8 @@
                             </span>
                             {% if enrollment.flow.slug == "boot-camp" %}
                                 {% include 'pipeline/partials/session_select.html' %}
+                                {% include 'bootcamp/partials/forms_section.html' %}
+                                {% include 'bootcamp/partials/emails_section.html' %}
                             {% endif %}
                             {% if enrollment.is_ended %}
                                 <form hx-post="{% url 'pipeline:reopen' enrollment.pk %}" hx-swap="none"

@@ -1,7 +1,7 @@
 """Flows people move through (Intake, Resume & Job Search, Boot Camp, ...) and each
 person's place in them. Kept free of cold_apply imports so other programs can
 reuse it; a person is a User. Lead flows (Funding, Outreach) hold hlagents
-Leads instead: funders and outreach contacts (docs/designs/completed/hlagents.md §3.6). An
+Leads instead: funders and outreach contacts. An
 Enrollment or Activity belongs to a person or a lead, never both.
 
 Change enrollments only through pipeline.services, which also writes the
@@ -23,6 +23,16 @@ class FlowQuerySet(models.QuerySet):
         return self.filter(subject=Flow.Subject.PERSON)
 
 
+class FlowManager(models.Manager.from_queryset(FlowQuerySet)):
+    def get_by_natural_key(self, slug):
+        return self.get(slug=slug)
+
+
+class StepManager(models.Manager):
+    def get_by_natural_key(self, flow_slug, title):
+        return self.get(phase__flow__slug=flow_slug, title=title)
+
+
 class Flow(models.Model):
     class Subject(models.TextChoices):
         PERSON = "person", "People"
@@ -38,13 +48,17 @@ class Flow(models.Model):
         max_length=20, choices=Subject.choices, default=Subject.PERSON
     )
 
-    objects = FlowQuerySet.as_manager()
+    objects = FlowManager()
 
     class Meta:
         ordering = ["order", "id"]
 
     def __str__(self):
         return self.name
+
+    def natural_key(self):
+        """Fixtures refer to flows by slug, as ids differ between databases"""
+        return (self.slug,)
 
     def first_step(self):
         return Step.objects.filter(phase__flow=self).first()
@@ -88,6 +102,8 @@ class Step(models.Model):
     # A final step: enrollments can only be completed from one (e.g. Graduated)
     completes_flow = models.BooleanField(default=False)
 
+    objects = StepManager()
+
     class Meta:
         ordering = [
             "phase__flow__order",
@@ -100,6 +116,12 @@ class Step(models.Model):
 
     def __str__(self):
         return f"{self.phase.title}: {self.title}"
+
+    def natural_key(self):
+        """Fixtures refer to steps by flow slug and title (IDEA-012)"""
+        return (self.phase.flow.slug, self.title)
+
+    natural_key.dependencies = ["pipeline.flow"]
 
     @property
     def flow(self):
@@ -167,7 +189,7 @@ class Enrollment(TrackedModel):
     class Meta:
         permissions = [
             # Lead flows (Funding, Outreach) on the dashboard, for non-staff such as
-            # volunteers in the Agents group (docs/designs/in-progress/volunteer-logins.md §3.3)
+            # volunteers in the Agents group
             ("work_lead_flows", "Can view and work Funding and Outreach enrollments"),
         ]
         constraints = [
@@ -224,6 +246,7 @@ class Activity(models.Model):
         STATUS_CHANGE = "status_change", "Status change"
         DOCUMENT_OPENED = "document_opened", "Document opened"
         SESSION_CHANGE = "session_change", "Boot camp session"
+        FORM = "form", "Boot camp form"
         # Leads (hlagents)
         LEAD_FOUND = "lead_found", "Found by agent"
         LEAD_IMPORTED = "lead_imported", "Imported"

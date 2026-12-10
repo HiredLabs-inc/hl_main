@@ -30,11 +30,12 @@ env.read_env(
 
 SECRET_KEY = env("DJANGO_SECRET_KEY")
 VA_API_KEY = env("VA_API_KEY")
-# Optional until hlagents is deployed (docs/designs/completed/hlagents.md §3.7)
-TAVILY_API_KEY = env("TAVILY_API_KEY", default="")
 SITE_ID = env.int("SITE_ID", default=1)
 TURNSTILE_SITE_KEY = env("TURNSTILE_SITE_KEY")
 TURNSTILE_SECRET_KEY = env("TURNSTILE_SECRET_KEY")
+# On by default here; each session still has its own switches, which start off.
+# Set BOOTCAMP_AUTOMATION_ENABLED=false in the secret to stop every boot camp email.
+BOOTCAMP_AUTOMATION_ENABLED = env.bool("BOOTCAMP_AUTOMATION_ENABLED", default=True)
 
 # Hosts: custom domains (comma-separated) plus both Cloud Run URLs (see hl_main/cloudrun.py).
 ALLOWED_HOSTS = [

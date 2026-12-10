@@ -67,6 +67,23 @@ Pushes to `develop` don't deploy. To deploy what's on `develop` to stage, fast-f
 The stage database is created running and is stopped every night at 02:00 PT. Deploys to stage start it automatically. To start it by hand:
 `gcloud sql instances patch hl-stage-sql --activation-policy=ALWAYS --project=hl-main-stage` (use `NEVER` to stop it).
 
+## Boot camp emails
+`hl-<env>-bootcamp-messages` runs `send_bootcamp_messages`. Prod runs it hourly from 8 am to 7 pm Pacific (`bootcamp_messages_schedule`). Stage runs it only by hand, because its database stops nightly. Seats, form submissions and step changes also send at once, without waiting for the job.
+
+Nothing is sent for a session until staff turn on its **Send applicant emails** or **Send partner outreach** switch, on its page under Staff → Boot camp. To stop every boot camp email in an environment, add `BOOTCAMP_AUTOMATION_ENABLED=false` to its secret and redeploy.
+
+**First rollout:** apply Terraform before the first deploy that includes the job, because `deploy.yaml` updates the job's image and fails if the job doesn't exist yet.
+
+**On stage:**
+1. Load the test data: `gcloud run jobs execute hl-stage-manage --region=us-west1 --project=hl-main-stage --args=manage.py,loaddata,bootcamp_test_data`
+2. Turn on the test session's switches. To reach each touchpoint, change the session's start date without ticking the update email, then run the job:
+   `gcloud run jobs execute hl-stage-bootcamp-messages --region=us-west1 --project=hl-main-stage --wait`
+3. The emails go to plus addresses on info@hiredlabs.org. Read them in Gmail and on a phone, and open the invite in Google Calendar and Outlook.
+
+**In prod:** never load the test data. See what would be sent before turning on the next session:
+`gcloud run jobs execute hl-prod-bootcamp-messages --region=us-west1 --project=hl-main-prod --wait --args=manage.py,send_bootcamp_messages,--dry-run,--as-if-enabled,--session=<id>`
+The output is in the execution's logs. Then turn on that session only.
+
 ## Prod cut-over (TARGET_DESIGN.md §7, steps 3–6)
 The old stack stays untouched throughout. Rollback is pointing DNS back to `34.95.124.115`.
 1. Apply `envs/prod`. Add the `dns_authorization_records` CNAMEs in Namecheap and wait for

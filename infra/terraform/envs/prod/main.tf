@@ -40,8 +40,9 @@ module "env" {
   sql_point_in_time_recovery = true
   deletion_protection        = true
 
-  # Stage's database stops nightly, so stage runs reminders only by hand.
-  signup_reminders_schedule = "0 10 * * *"
+  # Stage's database stops nightly, so stage runs these two jobs only by hand.
+  signup_reminders_schedule  = "0 10 * * *"
+  bootcamp_messages_schedule = "0 8-19 * * *" # hourly in quiet hours
 
   deploy_branch = "main"
 }

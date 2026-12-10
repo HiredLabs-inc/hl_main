@@ -1,7 +1,6 @@
 from django import forms
 from django.contrib.auth.models import User
 from django.db import models
-from django.utils import timezone
 
 from cold_apply.models import Participant
 from hl_main.models import TrackedModel
@@ -159,59 +158,8 @@ class OnboardingReminder(models.Model):
         return f"{self.user.email} ({self.sent_count})"
 
 
-class BootCampSession(models.Model):
-    """A scheduled coding boot camp cohort. The public site shows the next start
-    date on or after today, and "dates to be announced" when there is none."""
-
-    start_date = models.DateField()
-    created_at = models.DateTimeField(auto_now_add=True)
-    # Boot Camp enrollments with a seat; an enrollment without one is on the waitlist
-    enrollments = models.ManyToManyField(
-        "pipeline.Enrollment",
-        through="BootCampSeat",
-        related_name="bootcamp_sessions",
-        blank=True,
-    )
-
-    class Meta:
-        ordering = ["start_date"]
-
-    def __str__(self) -> str:
-        return f"Boot camp starting {self.start_date.isoformat()}"
-
-    @property
-    def label(self) -> str:
-        return (
-            f"Starts {self.start_date:%b} {self.start_date.day}, {self.start_date.year}"
-        )
-
-    @classmethod
-    def next_session(cls):
-        return (
-            cls.objects.filter(start_date__gte=timezone.localdate())
-            .order_by("start_date")
-            .first()
-        )
-
-
-class BootCampSeat(models.Model):
-    """A Boot Camp enrollment's place in a session: at most one per enrollment.
-    Kept here rather than in pipeline so pipeline knows nothing about boot camps."""
-
-    session = models.ForeignKey(
-        BootCampSession, on_delete=models.PROTECT, related_name="seats"
-    )
-    enrollment = models.OneToOneField(
-        "pipeline.Enrollment", on_delete=models.CASCADE, related_name="bootcamp_seat"
-    )
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    def __str__(self) -> str:
-        return f"{self.enrollment.person} in {self.session}"
-
-
 class VolunteerInvite(models.Model):
-    """A staff invite to volunteer (docs/designs/in-progress/volunteer-logins.md §3.4). The emailed
+    """A staff invite to volunteer. The emailed
     link sets a password for a new account, or adds the groups to an existing
     one. Revoking deletes the invite, which stops its links working."""
 

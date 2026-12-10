@@ -16,7 +16,10 @@ from django.utils import timezone
 from django.utils.timesince import timesince
 from django.views.decorators.http import require_GET, require_POST
 
-from userprofile import bootcamp
+from bootcamp import applicant_forms
+from bootcamp import panel as bootcamp_panel
+from bootcamp import services as bootcamp
+from bootcamp.models import BootCampSession
 from userprofile.guards import staff_required
 
 from . import dashboard, services
@@ -278,9 +281,7 @@ def session_view(request, enrollment_pk):
 
     def action(enrollment):
         pk = request.POST.get("session")
-        session = (
-            bootcamp.BootCampSession.objects.filter(pk=_int(pk)).first() if pk else None
-        )
+        session = BootCampSession.objects.filter(pk=_int(pk)).first() if pk else None
         if pk and session is None:
             raise ValidationError("Choose a session.")
         moved_to = bootcamp.assign_session(enrollment, session, request.user)
@@ -401,6 +402,8 @@ def panel_view(request, user_pk):
         ).order_by("ended_at", "flow__order")
     )
     bootcamp.add_sessions(enrollments)
+    applicant_forms.add_form_requests(enrollments)
+    bootcamp_panel.add_emails(enrollments)
     context = {
         **timeline_context(person),
         "profile": profile,

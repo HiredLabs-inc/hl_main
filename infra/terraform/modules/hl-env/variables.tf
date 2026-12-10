@@ -100,8 +100,28 @@ variable "sql_nightly_stop" {
   default     = false
 }
 
+
+variable "sql_weekly_start_for_update" {
+  description = "Cloud Scheduler job that starts the instance right before the start of the maintenance period."
+  type        = bool
+  default     = false
+}
+
+
+variable "sql_weekly_stop_after_update" {
+  description = "Cloud Scheduler job that stops the instance right after the end of the maintenance period."
+  type        = bool
+  default     = false
+}
+
 variable "signup_reminders_schedule" {
   description = "Cron schedule (America/Los_Angeles) that runs the signup-reminders job; null runs it only by hand."
+  type        = string
+  default     = null
+}
+
+variable "bootcamp_messages_schedule" {
+  description = "Cron schedule (America/Los_Angeles) that runs the bootcamp-messages job; null runs it only by hand."
   type        = string
   default     = null
 }

@@ -1,0 +1,1170 @@
+[
+  {
+    "model": "bootcamp.bootcampsession",
+    "pk": 900001,
+    "fields": {
+      "start_date": "2027-01-19",
+      "end_date": "2027-02-25",
+      "class_days": "TU,TH",
+      "class_start_time": "18:00:00",
+      "class_end_time": "19:30:00",
+      "meeting_url": "https://zoom.us/j/0000000000",
+      "location_note": "Test session from the bootcamp_test_data fixture.",
+      "instructor": null,
+      "flyer": "",
+      "applicant_emails_enabled": false,
+      "partner_outreach_enabled": false,
+      "created_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 900001,
+    "fields": {
+      "username": "info+bc-test-01@hiredlabs.org",
+      "email": "info+bc-test-01@hiredlabs.org",
+      "first_name": "Avery",
+      "last_name": "Test",
+      "password": "pbkdf2_sha256$600000$bootcamptestsalt$puKjwojPSmsdrfmMkmcpnpqj7fpHrWMeSQkrC1L7bsk=",
+      "is_active": true,
+      "is_staff": false,
+      "is_superuser": false,
+      "date_joined": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "account.emailaddress",
+    "pk": 900001,
+    "fields": {
+      "user": 900001,
+      "email": "info+bc-test-01@hiredlabs.org",
+      "verified": true,
+      "primary": true
+    }
+  },
+  {
+    "model": "userprofile.profile",
+    "pk": 900001,
+    "fields": {
+      "user": 900001,
+      "state": "CA",
+      "city": "Oakland",
+      "is_onboarded": true,
+      "is_veteran": true,
+      "veteran_verified": true,
+      "is_formerly_incarcerated": false,
+      "formerly_incarcerated_verified": false,
+      "wants_boot_camp": true,
+      "wants_resume_job_search": false,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "pipeline.enrollment",
+    "pk": 900001,
+    "fields": {
+      "person": 900001,
+      "lead": null,
+      "flow": [
+        "boot-camp"
+      ],
+      "current_step": [
+        "boot-camp",
+        "Send Commitment Form"
+      ],
+      "status": "active",
+      "step_entered_at": "2026-12-01T17:00:00Z",
+      "ended_at": null,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 900002,
+    "fields": {
+      "username": "info+bc-test-02@hiredlabs.org",
+      "email": "info+bc-test-02@hiredlabs.org",
+      "first_name": "Blake",
+      "last_name": "Test",
+      "password": "pbkdf2_sha256$600000$bootcamptestsalt$puKjwojPSmsdrfmMkmcpnpqj7fpHrWMeSQkrC1L7bsk=",
+      "is_active": true,
+      "is_staff": false,
+      "is_superuser": false,
+      "date_joined": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "account.emailaddress",
+    "pk": 900002,
+    "fields": {
+      "user": 900002,
+      "email": "info+bc-test-02@hiredlabs.org",
+      "verified": true,
+      "primary": true
+    }
+  },
+  {
+    "model": "userprofile.profile",
+    "pk": 900002,
+    "fields": {
+      "user": 900002,
+      "state": "CA",
+      "city": "Oakland",
+      "is_onboarded": true,
+      "is_veteran": true,
+      "veteran_verified": true,
+      "is_formerly_incarcerated": false,
+      "formerly_incarcerated_verified": false,
+      "wants_boot_camp": true,
+      "wants_resume_job_search": true,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "pipeline.enrollment",
+    "pk": 900002,
+    "fields": {
+      "person": 900002,
+      "lead": null,
+      "flow": [
+        "boot-camp"
+      ],
+      "current_step": [
+        "boot-camp",
+        "Send Commitment Form"
+      ],
+      "status": "active",
+      "step_entered_at": "2026-12-01T17:00:00Z",
+      "ended_at": null,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 900003,
+    "fields": {
+      "username": "info+bc-test-03@hiredlabs.org",
+      "email": "info+bc-test-03@hiredlabs.org",
+      "first_name": "Casey",
+      "last_name": "Test",
+      "password": "pbkdf2_sha256$600000$bootcamptestsalt$puKjwojPSmsdrfmMkmcpnpqj7fpHrWMeSQkrC1L7bsk=",
+      "is_active": true,
+      "is_staff": false,
+      "is_superuser": false,
+      "date_joined": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "account.emailaddress",
+    "pk": 900003,
+    "fields": {
+      "user": 900003,
+      "email": "info+bc-test-03@hiredlabs.org",
+      "verified": true,
+      "primary": true
+    }
+  },
+  {
+    "model": "userprofile.profile",
+    "pk": 900003,
+    "fields": {
+      "user": 900003,
+      "state": "CA",
+      "city": "Oakland",
+      "is_onboarded": true,
+      "is_veteran": false,
+      "veteran_verified": false,
+      "is_formerly_incarcerated": true,
+      "formerly_incarcerated_verified": true,
+      "wants_boot_camp": true,
+      "wants_resume_job_search": false,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "pipeline.enrollment",
+    "pk": 900003,
+    "fields": {
+      "person": 900003,
+      "lead": null,
+      "flow": [
+        "boot-camp"
+      ],
+      "current_step": [
+        "boot-camp",
+        "Send Commitment Form"
+      ],
+      "status": "active",
+      "step_entered_at": "2026-12-01T17:00:00Z",
+      "ended_at": null,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 900004,
+    "fields": {
+      "username": "info+bc-test-04@hiredlabs.org",
+      "email": "info+bc-test-04@hiredlabs.org",
+      "first_name": "Devon",
+      "last_name": "Test",
+      "password": "pbkdf2_sha256$600000$bootcamptestsalt$puKjwojPSmsdrfmMkmcpnpqj7fpHrWMeSQkrC1L7bsk=",
+      "is_active": true,
+      "is_staff": false,
+      "is_superuser": false,
+      "date_joined": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "account.emailaddress",
+    "pk": 900004,
+    "fields": {
+      "user": 900004,
+      "email": "info+bc-test-04@hiredlabs.org",
+      "verified": true,
+      "primary": true
+    }
+  },
+  {
+    "model": "userprofile.profile",
+    "pk": 900004,
+    "fields": {
+      "user": 900004,
+      "state": "CA",
+      "city": "Oakland",
+      "is_onboarded": true,
+      "is_veteran": true,
+      "veteran_verified": true,
+      "is_formerly_incarcerated": true,
+      "formerly_incarcerated_verified": true,
+      "wants_boot_camp": true,
+      "wants_resume_job_search": false,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "pipeline.enrollment",
+    "pk": 900004,
+    "fields": {
+      "person": 900004,
+      "lead": null,
+      "flow": [
+        "boot-camp"
+      ],
+      "current_step": [
+        "boot-camp",
+        "Priority Enrollment - Next Cycle"
+      ],
+      "status": "active",
+      "step_entered_at": "2026-12-01T17:00:00Z",
+      "ended_at": null,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 900005,
+    "fields": {
+      "username": "info+bc-test-05@hiredlabs.org",
+      "email": "info+bc-test-05@hiredlabs.org",
+      "first_name": "Emery",
+      "last_name": "Test",
+      "password": "pbkdf2_sha256$600000$bootcamptestsalt$puKjwojPSmsdrfmMkmcpnpqj7fpHrWMeSQkrC1L7bsk=",
+      "is_active": true,
+      "is_staff": false,
+      "is_superuser": false,
+      "date_joined": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "account.emailaddress",
+    "pk": 900005,
+    "fields": {
+      "user": 900005,
+      "email": "info+bc-test-05@hiredlabs.org",
+      "verified": true,
+      "primary": true
+    }
+  },
+  {
+    "model": "userprofile.profile",
+    "pk": 900005,
+    "fields": {
+      "user": 900005,
+      "state": "CA",
+      "city": "Oakland",
+      "is_onboarded": true,
+      "is_veteran": true,
+      "veteran_verified": true,
+      "is_formerly_incarcerated": false,
+      "formerly_incarcerated_verified": false,
+      "wants_boot_camp": true,
+      "wants_resume_job_search": false,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "pipeline.enrollment",
+    "pk": 900005,
+    "fields": {
+      "person": 900005,
+      "lead": null,
+      "flow": [
+        "boot-camp"
+      ],
+      "current_step": [
+        "boot-camp",
+        "Send Commitment Form"
+      ],
+      "status": "active",
+      "step_entered_at": "2026-12-01T17:00:00Z",
+      "ended_at": null,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "bootcamp.bootcampseat",
+    "pk": 900005,
+    "fields": {
+      "session": 900001,
+      "enrollment": 900005,
+      "created_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 900006,
+    "fields": {
+      "username": "info+bc-test-06@hiredlabs.org",
+      "email": "info+bc-test-06@hiredlabs.org",
+      "first_name": "Finley",
+      "last_name": "Test",
+      "password": "pbkdf2_sha256$600000$bootcamptestsalt$puKjwojPSmsdrfmMkmcpnpqj7fpHrWMeSQkrC1L7bsk=",
+      "is_active": true,
+      "is_staff": false,
+      "is_superuser": false,
+      "date_joined": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "account.emailaddress",
+    "pk": 900006,
+    "fields": {
+      "user": 900006,
+      "email": "info+bc-test-06@hiredlabs.org",
+      "verified": true,
+      "primary": true
+    }
+  },
+  {
+    "model": "userprofile.profile",
+    "pk": 900006,
+    "fields": {
+      "user": 900006,
+      "state": "CA",
+      "city": "Oakland",
+      "is_onboarded": true,
+      "is_veteran": false,
+      "veteran_verified": false,
+      "is_formerly_incarcerated": true,
+      "formerly_incarcerated_verified": true,
+      "wants_boot_camp": true,
+      "wants_resume_job_search": true,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "pipeline.enrollment",
+    "pk": 900006,
+    "fields": {
+      "person": 900006,
+      "lead": null,
+      "flow": [
+        "boot-camp"
+      ],
+      "current_step": [
+        "boot-camp",
+        "Send Commitment Form"
+      ],
+      "status": "active",
+      "step_entered_at": "2026-12-01T17:00:00Z",
+      "ended_at": null,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "bootcamp.bootcampseat",
+    "pk": 900006,
+    "fields": {
+      "session": 900001,
+      "enrollment": 900006,
+      "created_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 900007,
+    "fields": {
+      "username": "info+bc-test-07@hiredlabs.org",
+      "email": "info+bc-test-07@hiredlabs.org",
+      "first_name": "Gray",
+      "last_name": "Test",
+      "password": "pbkdf2_sha256$600000$bootcamptestsalt$puKjwojPSmsdrfmMkmcpnpqj7fpHrWMeSQkrC1L7bsk=",
+      "is_active": true,
+      "is_staff": false,
+      "is_superuser": false,
+      "date_joined": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "account.emailaddress",
+    "pk": 900007,
+    "fields": {
+      "user": 900007,
+      "email": "info+bc-test-07@hiredlabs.org",
+      "verified": true,
+      "primary": true
+    }
+  },
+  {
+    "model": "userprofile.profile",
+    "pk": 900007,
+    "fields": {
+      "user": 900007,
+      "state": "CA",
+      "city": "Oakland",
+      "is_onboarded": true,
+      "is_veteran": true,
+      "veteran_verified": true,
+      "is_formerly_incarcerated": false,
+      "formerly_incarcerated_verified": false,
+      "wants_boot_camp": true,
+      "wants_resume_job_search": false,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "pipeline.enrollment",
+    "pk": 900007,
+    "fields": {
+      "person": 900007,
+      "lead": null,
+      "flow": [
+        "boot-camp"
+      ],
+      "current_step": [
+        "boot-camp",
+        "Fill out Commitment Form"
+      ],
+      "status": "active",
+      "step_entered_at": "2026-12-01T17:00:00Z",
+      "ended_at": null,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "bootcamp.bootcampseat",
+    "pk": 900007,
+    "fields": {
+      "session": 900001,
+      "enrollment": 900007,
+      "created_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 900008,
+    "fields": {
+      "username": "info+bc-test-08@hiredlabs.org",
+      "email": "info+bc-test-08@hiredlabs.org",
+      "first_name": "Harper",
+      "last_name": "Test",
+      "password": "pbkdf2_sha256$600000$bootcamptestsalt$puKjwojPSmsdrfmMkmcpnpqj7fpHrWMeSQkrC1L7bsk=",
+      "is_active": true,
+      "is_staff": false,
+      "is_superuser": false,
+      "date_joined": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "account.emailaddress",
+    "pk": 900008,
+    "fields": {
+      "user": 900008,
+      "email": "info+bc-test-08@hiredlabs.org",
+      "verified": true,
+      "primary": true
+    }
+  },
+  {
+    "model": "userprofile.profile",
+    "pk": 900008,
+    "fields": {
+      "user": 900008,
+      "state": "CA",
+      "city": "Oakland",
+      "is_onboarded": true,
+      "is_veteran": false,
+      "veteran_verified": false,
+      "is_formerly_incarcerated": true,
+      "formerly_incarcerated_verified": true,
+      "wants_boot_camp": true,
+      "wants_resume_job_search": false,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "pipeline.enrollment",
+    "pk": 900008,
+    "fields": {
+      "person": 900008,
+      "lead": null,
+      "flow": [
+        "boot-camp"
+      ],
+      "current_step": [
+        "boot-camp",
+        "Fill out Commitment Form"
+      ],
+      "status": "active",
+      "step_entered_at": "2026-12-01T17:00:00Z",
+      "ended_at": null,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "bootcamp.bootcampseat",
+    "pk": 900008,
+    "fields": {
+      "session": 900001,
+      "enrollment": 900008,
+      "created_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 900009,
+    "fields": {
+      "username": "info+bc-test-09@hiredlabs.org",
+      "email": "info+bc-test-09@hiredlabs.org",
+      "first_name": "Indigo",
+      "last_name": "Test",
+      "password": "pbkdf2_sha256$600000$bootcamptestsalt$puKjwojPSmsdrfmMkmcpnpqj7fpHrWMeSQkrC1L7bsk=",
+      "is_active": true,
+      "is_staff": false,
+      "is_superuser": false,
+      "date_joined": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "account.emailaddress",
+    "pk": 900009,
+    "fields": {
+      "user": 900009,
+      "email": "info+bc-test-09@hiredlabs.org",
+      "verified": true,
+      "primary": true
+    }
+  },
+  {
+    "model": "userprofile.profile",
+    "pk": 900009,
+    "fields": {
+      "user": 900009,
+      "state": "CA",
+      "city": "Oakland",
+      "is_onboarded": true,
+      "is_veteran": true,
+      "veteran_verified": true,
+      "is_formerly_incarcerated": true,
+      "formerly_incarcerated_verified": true,
+      "wants_boot_camp": true,
+      "wants_resume_job_search": true,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "pipeline.enrollment",
+    "pk": 900009,
+    "fields": {
+      "person": 900009,
+      "lead": null,
+      "flow": [
+        "boot-camp"
+      ],
+      "current_step": [
+        "boot-camp",
+        "Confirmed"
+      ],
+      "status": "active",
+      "step_entered_at": "2026-12-01T17:00:00Z",
+      "ended_at": null,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "bootcamp.bootcampseat",
+    "pk": 900009,
+    "fields": {
+      "session": 900001,
+      "enrollment": 900009,
+      "created_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 900010,
+    "fields": {
+      "username": "info+bc-test-10@hiredlabs.org",
+      "email": "info+bc-test-10@hiredlabs.org",
+      "first_name": "Jules",
+      "last_name": "Test",
+      "password": "pbkdf2_sha256$600000$bootcamptestsalt$puKjwojPSmsdrfmMkmcpnpqj7fpHrWMeSQkrC1L7bsk=",
+      "is_active": true,
+      "is_staff": false,
+      "is_superuser": false,
+      "date_joined": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "account.emailaddress",
+    "pk": 900010,
+    "fields": {
+      "user": 900010,
+      "email": "info+bc-test-10@hiredlabs.org",
+      "verified": true,
+      "primary": true
+    }
+  },
+  {
+    "model": "userprofile.profile",
+    "pk": 900010,
+    "fields": {
+      "user": 900010,
+      "state": "CA",
+      "city": "Oakland",
+      "is_onboarded": true,
+      "is_veteran": true,
+      "veteran_verified": true,
+      "is_formerly_incarcerated": false,
+      "formerly_incarcerated_verified": false,
+      "wants_boot_camp": true,
+      "wants_resume_job_search": false,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "pipeline.enrollment",
+    "pk": 900010,
+    "fields": {
+      "person": 900010,
+      "lead": null,
+      "flow": [
+        "boot-camp"
+      ],
+      "current_step": [
+        "boot-camp",
+        "Confirmed"
+      ],
+      "status": "active",
+      "step_entered_at": "2026-12-01T17:00:00Z",
+      "ended_at": null,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "bootcamp.bootcampseat",
+    "pk": 900010,
+    "fields": {
+      "session": 900001,
+      "enrollment": 900010,
+      "created_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 900011,
+    "fields": {
+      "username": "info+bc-test-11@hiredlabs.org",
+      "email": "info+bc-test-11@hiredlabs.org",
+      "first_name": "Kai",
+      "last_name": "Test",
+      "password": "pbkdf2_sha256$600000$bootcamptestsalt$puKjwojPSmsdrfmMkmcpnpqj7fpHrWMeSQkrC1L7bsk=",
+      "is_active": true,
+      "is_staff": false,
+      "is_superuser": false,
+      "date_joined": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "account.emailaddress",
+    "pk": 900011,
+    "fields": {
+      "user": 900011,
+      "email": "info+bc-test-11@hiredlabs.org",
+      "verified": true,
+      "primary": true
+    }
+  },
+  {
+    "model": "userprofile.profile",
+    "pk": 900011,
+    "fields": {
+      "user": 900011,
+      "state": "CA",
+      "city": "Oakland",
+      "is_onboarded": true,
+      "is_veteran": false,
+      "veteran_verified": false,
+      "is_formerly_incarcerated": true,
+      "formerly_incarcerated_verified": true,
+      "wants_boot_camp": true,
+      "wants_resume_job_search": false,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "pipeline.enrollment",
+    "pk": 900011,
+    "fields": {
+      "person": 900011,
+      "lead": null,
+      "flow": [
+        "boot-camp"
+      ],
+      "current_step": [
+        "boot-camp",
+        "Active Student"
+      ],
+      "status": "active",
+      "step_entered_at": "2026-12-01T17:00:00Z",
+      "ended_at": null,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 900012,
+    "fields": {
+      "username": "info+bc-test-12@hiredlabs.org",
+      "email": "info+bc-test-12@hiredlabs.org",
+      "first_name": "Logan",
+      "last_name": "Test",
+      "password": "pbkdf2_sha256$600000$bootcamptestsalt$puKjwojPSmsdrfmMkmcpnpqj7fpHrWMeSQkrC1L7bsk=",
+      "is_active": true,
+      "is_staff": false,
+      "is_superuser": false,
+      "date_joined": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "account.emailaddress",
+    "pk": 900012,
+    "fields": {
+      "user": 900012,
+      "email": "info+bc-test-12@hiredlabs.org",
+      "verified": true,
+      "primary": true
+    }
+  },
+  {
+    "model": "userprofile.profile",
+    "pk": 900012,
+    "fields": {
+      "user": 900012,
+      "state": "CA",
+      "city": "Oakland",
+      "is_onboarded": true,
+      "is_veteran": true,
+      "veteran_verified": true,
+      "is_formerly_incarcerated": false,
+      "formerly_incarcerated_verified": false,
+      "wants_boot_camp": true,
+      "wants_resume_job_search": true,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "pipeline.enrollment",
+    "pk": 900012,
+    "fields": {
+      "person": 900012,
+      "lead": null,
+      "flow": [
+        "boot-camp"
+      ],
+      "current_step": [
+        "boot-camp",
+        "Never Committed"
+      ],
+      "status": "active",
+      "step_entered_at": "2026-12-01T17:00:00Z",
+      "ended_at": null,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "hlagents.lead",
+    "pk": 900001,
+    "fields": {
+      "kind": "outreach",
+      "source": "import",
+      "dedupe_key": "info+bc-partner-01@hiredlabs.org",
+      "org_name": "Test Veterans Center",
+      "first_name": "Morgan",
+      "last_name": "Test",
+      "contact_email": "info+bc-partner-01@hiredlabs.org",
+      "review_status": "approved",
+      "bounces": 0,
+      "opted_out_at": null,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "pipeline.enrollment",
+    "pk": 900101,
+    "fields": {
+      "person": null,
+      "lead": 900001,
+      "flow": [
+        "outreach"
+      ],
+      "current_step": [
+        "outreach",
+        "Partner"
+      ],
+      "status": "active",
+      "step_entered_at": "2026-12-01T17:00:00Z",
+      "ended_at": null,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "hlagents.lead",
+    "pk": 900002,
+    "fields": {
+      "kind": "outreach",
+      "source": "import",
+      "dedupe_key": "info+bc-partner-02@hiredlabs.org",
+      "org_name": "Test Reentry Network",
+      "first_name": "Quinn",
+      "last_name": "Test",
+      "contact_email": "info+bc-partner-02@hiredlabs.org",
+      "review_status": "approved",
+      "bounces": 0,
+      "opted_out_at": null,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "pipeline.enrollment",
+    "pk": 900102,
+    "fields": {
+      "person": null,
+      "lead": 900002,
+      "flow": [
+        "outreach"
+      ],
+      "current_step": [
+        "outreach",
+        "Partner"
+      ],
+      "status": "active",
+      "step_entered_at": "2026-12-01T17:00:00Z",
+      "ended_at": null,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "hlagents.lead",
+    "pk": 900003,
+    "fields": {
+      "kind": "outreach",
+      "source": "import",
+      "dedupe_key": "info+bc-partner-03@hiredlabs.org",
+      "org_name": "Test Workforce Board",
+      "first_name": "Riley",
+      "last_name": "Test",
+      "contact_email": "info+bc-partner-03@hiredlabs.org",
+      "review_status": "approved",
+      "bounces": 1,
+      "opted_out_at": null,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "pipeline.enrollment",
+    "pk": 900103,
+    "fields": {
+      "person": null,
+      "lead": 900003,
+      "flow": [
+        "outreach"
+      ],
+      "current_step": [
+        "outreach",
+        "Partner"
+      ],
+      "status": "active",
+      "step_entered_at": "2026-12-01T17:00:00Z",
+      "ended_at": null,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "hlagents.lead",
+    "pk": 900004,
+    "fields": {
+      "kind": "outreach",
+      "source": "import",
+      "dedupe_key": "info+bc-partner-04@hiredlabs.org",
+      "org_name": "Test Opted Out Org",
+      "first_name": "Sage",
+      "last_name": "Test",
+      "contact_email": "info+bc-partner-04@hiredlabs.org",
+      "review_status": "approved",
+      "bounces": 0,
+      "opted_out_at": "2026-12-01T17:00:00Z",
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "pipeline.enrollment",
+    "pk": 900104,
+    "fields": {
+      "person": null,
+      "lead": 900004,
+      "flow": [
+        "outreach"
+      ],
+      "current_step": [
+        "outreach",
+        "Partner"
+      ],
+      "status": "active",
+      "step_entered_at": "2026-12-01T17:00:00Z",
+      "ended_at": null,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "hlagents.lead",
+    "pk": 900005,
+    "fields": {
+      "kind": "outreach",
+      "source": "import",
+      "dedupe_key": "info+bc-partner-05@hiredlabs.org",
+      "org_name": "Test Bouncing Org",
+      "first_name": "Taylor",
+      "last_name": "Test",
+      "contact_email": "info+bc-partner-05@hiredlabs.org",
+      "review_status": "approved",
+      "bounces": 3,
+      "opted_out_at": null,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "pipeline.enrollment",
+    "pk": 900105,
+    "fields": {
+      "person": null,
+      "lead": 900005,
+      "flow": [
+        "outreach"
+      ],
+      "current_step": [
+        "outreach",
+        "Partner"
+      ],
+      "status": "active",
+      "step_entered_at": "2026-12-01T17:00:00Z",
+      "ended_at": null,
+      "created_at": "2026-12-01T17:00:00Z",
+      "updated_at": "2026-12-01T17:00:00Z"
+    }
+  },
+  {
+    "model": "bootcamp.formrequest",
+    "pk": 900001,
+    "fields": {
+      "enrollment": 900007,
+      "session": 900001,
+      "template": [
+        "commitment",
+        "Coding boot camp commitment form"
+      ],
+      "kind": "commitment",
+      "created_at": "2026-12-01T17:00:00Z",
+      "sent_at": "2026-12-01T17:00:00Z",
+      "submitted_at": null
+    }
+  },
+  {
+    "model": "bootcamp.formrequest",
+    "pk": 900002,
+    "fields": {
+      "enrollment": 900008,
+      "session": 900001,
+      "template": [
+        "commitment",
+        "Coding boot camp commitment form"
+      ],
+      "kind": "commitment",
+      "created_at": "2026-12-01T17:00:00Z",
+      "sent_at": "2026-12-01T17:00:00Z",
+      "submitted_at": null
+    }
+  },
+  {
+    "model": "bootcamp.formrequest",
+    "pk": 900003,
+    "fields": {
+      "enrollment": 900009,
+      "session": 900001,
+      "template": [
+        "commitment",
+        "Coding boot camp commitment form"
+      ],
+      "kind": "commitment",
+      "created_at": "2026-12-01T17:00:00Z",
+      "sent_at": "2026-12-01T17:00:00Z",
+      "submitted_at": "2026-12-02T18:30:00Z"
+    }
+  },
+  {
+    "model": "bootcamp.formrequest",
+    "pk": 900004,
+    "fields": {
+      "enrollment": 900010,
+      "session": 900001,
+      "template": [
+        "commitment",
+        "Coding boot camp commitment form"
+      ],
+      "kind": "commitment",
+      "created_at": "2026-12-01T17:00:00Z",
+      "sent_at": "2026-12-01T17:00:00Z",
+      "submitted_at": "2026-12-02T18:30:00Z"
+    }
+  },
+  {
+    "model": "bootcamp.formrequest",
+    "pk": 900005,
+    "fields": {
+      "enrollment": 900009,
+      "session": 900001,
+      "template": [
+        "pre_course",
+        "Pre-course survey"
+      ],
+      "kind": "pre_course",
+      "created_at": "2026-12-01T17:00:00Z",
+      "sent_at": null,
+      "submitted_at": null
+    }
+  },
+  {
+    "model": "bootcamp.formresponse",
+    "pk": 900001,
+    "fields": {
+      "request": 900003,
+      "flagged": false,
+      "submitted_at": "2026-12-02T18:30:00Z",
+      "answers": [
+        {
+          "question_id": null,
+          "question_text": "Classes will start on Tuesday, January 19, 2027 and will be held on Tuesdays and Thursdays, 6:00–7:30 pm Pacific until Thursday, February 25, 2027 (6 weeks). Can you commit to attending all sessions?",
+          "answer": "Yes",
+          "other_text": ""
+        },
+        {
+          "question_id": null,
+          "question_text": "Classes will be conducted via Zoom. Are you able to commit to participating in virtual classes?",
+          "answer": "Yes",
+          "other_text": ""
+        },
+        {
+          "question_id": null,
+          "question_text": "All classes will be done via Zoom, but may be held in different locations around the Bay Area. Would you be interested in attending in person?",
+          "answer": "Maybe",
+          "other_text": ""
+        },
+        {
+          "question_id": null,
+          "question_text": "Why are you interested in coding boot camp?",
+          "answer": "I want to move into a software job after leaving the service.",
+          "other_text": ""
+        }
+      ]
+    }
+  },
+  {
+    "model": "bootcamp.formresponse",
+    "pk": 900002,
+    "fields": {
+      "request": 900004,
+      "flagged": true,
+      "submitted_at": "2026-12-02T18:30:00Z",
+      "answers": [
+        {
+          "question_id": null,
+          "question_text": "Classes will start on Tuesday, January 19, 2027 and will be held on Tuesdays and Thursdays, 6:00–7:30 pm Pacific until Thursday, February 25, 2027 (6 weeks). Can you commit to attending all sessions?",
+          "answer": "Other",
+          "other_text": "I have a work trip the second week and will miss two classes."
+        },
+        {
+          "question_id": null,
+          "question_text": "Classes will be conducted via Zoom. Are you able to commit to participating in virtual classes?",
+          "answer": "Yes",
+          "other_text": ""
+        },
+        {
+          "question_id": null,
+          "question_text": "All classes will be done via Zoom, but may be held in different locations around the Bay Area. Would you be interested in attending in person?",
+          "answer": "No",
+          "other_text": ""
+        },
+        {
+          "question_id": null,
+          "question_text": "Why are you interested in coding boot camp?",
+          "answer": "To learn Python for data work.",
+          "other_text": ""
+        }
+      ]
+    }
+  }
+]
