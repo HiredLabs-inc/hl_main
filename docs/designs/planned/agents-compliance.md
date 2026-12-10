@@ -1,150 +1,206 @@
-# Bring hl_main into line with AGENTS.md (IDEA-014)
+# IDEA-014: Bring hl_main into line with AGENTS.md
 
-Branch `design/IDEA-014-agents-compliance` (from `develop`). Implementation not started.
+- **Status:** Planned · draft 2, 2026-12-10, not agreed
+- **Area:** Process, Infrastructure (whole site)
+- **Created:** 2026-12-10
+- **Updated:** 2026-12-10
+- **Related:** PR #72 (`AGENTS.md`); hl_vae's `docs/` system; IDEA-013 (image slimming, dev requirements); branch `design/IDEA-014-agents-compliance`
 
-> **Status:** draft 1, 2026-12-10. Nothing here is agreed. §5 has the proposals that need Jeff's agreement, and §7 has the open items.
+This doc is laid out like hl_vae's design template. Stage C1 moves it to `docs/designed/DES-014-agents-compliance.md`, and IDEA-014 becomes DES-014.
 
-## 1. Context
-`AGENTS.md` (PR #72) was written from hl_vae's agent directives. Several of its rules describe how hl_vae already works, and hl_main doesn't follow them yet. Some of the file is still a template: the Project section, the path table and Commands are empty, and the settings rule names `{PROJECT}/settings/base.py`.
+## Summary
 
-This doc lists each gap found in an audit of `develop` at 6c81c86 (2026-12-10) and proposes how to close it. It doesn't change `AGENTS.md`'s rules, except where §5 proposes a project-specific exception, which `AGENTS.md` allows under Project.
+`AGENTS.md` came from hl_vae, and hl_main doesn't follow several of its rules yet. This plan closes every gap: it fills in `AGENTS.md` for hl_main, moves the docs system to hl_vae's, fixes all lint errors and adds lint to CI, routes configuration through `env`, fixes the test layout and ignored files, removes design references from code, converts all docstrings to Google style, and cleans up a stale branch and the old GCP stack.
 
-**Already compliant:**
-- **Formatting:** `ruff format --check .` passes (327 files), and CI runs it. The ruff config in `pyproject.toml` has line length 88.
-- **Identity:** `gh auth status` and `git config` both show `janton42-claude`.
-- **Branches and deploys:** `develop`, `staging` and `main` exist. Terraform deploys stage on pushes to `staging` and prod on pushes to `main` (`infra/terraform/envs/*/main.tf`, `deploy_branch`).
-- **Migrations:** CI runs `makemigrations --check --dry-run`.
-- **No doc paths in Python, HTML or JS:** `chore/strip-doc-refs-from-code` removed them.
-- **Commit and release recorded on done items:** the backlog already does this.
-- **Tests in `tests/` packages:** true for every app except `rates` (§3.4).
+## Motivation / Problem
 
-## 2. Goals
-- Every MUST in `AGENTS.md` holds on `develop`, and CI checks the ones a tool can check (format, lint, migrations, tests).
-- `AGENTS.md` describes hl_main, not a template: what the project is, where things live, and the commands to run.
-- The docs system follows `AGENTS.md`: `docs/backlog.md` and `docs/buglog.md`, status folders, and an `agreed <date>` marker on approved docs.
+An audit of `develop` at 6c81c86 (2026-12-10) found these gaps:
 
-**Not goals:**
-- Moving to `uv` or `pytest`. hl_vae uses both, but `AGENTS.md` doesn't require either. hl_main keeps `requirements.txt`, Docker Compose and `manage.py test`.
-- Renumbering backlog or buglog items to hl_vae's `DES-` IDs (§5.2, P1).
-- Rewriting every existing docstring to Google style (§5.2, P5).
+- **`AGENTS.md` is partly a template.** Project, the path table and Commands are empty, and the env rule names `{PROJECT}/settings/base.py`.
+- **Lint fails.** `ruff check` reports 393 errors, and CI doesn't run it.
+- **Configuration is read outside `env`.** `settings/dev.py`, `settings/stage.py`, `hl_main/cloudrun.py` and `hlagents/models.py` read `os.environ` directly.
+- **Tests are missed.** The 26 tests in `resume/tests/resume_models_test.py` never run, because the runner only finds `test*.py`. `rates` keeps its tests in `tests.py`, not a `tests/` package.
+- **Ignored files are incomplete.** `.gitignore` misses `.env.*`, `*.sqlite3` and `staticfiles/`. There's no `.env.example`, and 5 collectstatic files under `main_static/` are tracked.
+- **Code references designs.** 76 lines in code, templates, migrations and config cite backlog or buglog IDs (`IDEA-011`, `BUG-030`). Four config comments cite design docs (`pyproject.toml`, `ci.yml`, `cloudbuild.yaml`, prod `main.tf`).
+- **The docs system differs from hl_vae's.** hl_main uses `IDEA-` IDs, `designs/planned|in-progress|completed/`, `bug-log.md`, and long inline entries. Approval isn't recorded consistently, and there are no templates. Two entries have drifted: IDEA-012's doc is in `in-progress/` but the entry says Planned, and IDEA-008 still says "pending merge".
+- **Docstrings aren't Google style.** With ruff's `D` rules (Google convention) and the missing-docstring rules left out, about 730 existing docstrings fail. Most fail on the blank line after the summary, the closing quotes, or the final full stop.
+- **Leftovers.** `origin/stage` was created by mistake, and Terraform deploys from `staging`. `cloudbuild.yaml` deploys to the old hl-main-dev stack, which is gone.
 
-## 3. Gaps and fixes
+**Already compliant:** `ruff format`, the agent identity (`janton42-claude` in `gh` and `git config`), deploy branches (`staging` → stage, `main` → prod), the migrations check in CI, and `tests/` packages in every app except `rates`.
 
-### 3.1 `AGENTS.md` placeholders
-| Gap | Fix |
+If we don't do this, agents follow rules the repo contradicts. Lint errors keep piling up, and the docs workflow differs from hl_vae's for no reason.
+
+## Goals and Non-goals
+
+**Goals**
+
+- Every MUST in `AGENTS.md` holds on `develop`, and CI checks what a tool can check (format, lint, migrations, tests).
+- `AGENTS.md` describes hl_main, including its project-specific exceptions.
+- hl_main's `docs/` follows hl_vae's system: IDs, phases, folders, file names, templates and index format.
+- All existing docstrings are Google style, and ruff enforces it.
+
+**Non-goals**
+
+- Moving to `uv` or `pytest`. `AGENTS.md` doesn't require either. hl_main keeps `requirements.txt`, Docker Compose and `manage.py test`.
+- Moving pytest, factory-boy and requests_mock out of the prod image. That belongs to IDEA-013's image work. This plan only adds ruff, and only to the dev image.
+- Writing docstrings where none exist. `AGENTS.md` requires Google style, not a docstring on every function, and the missing-docstring rules would flag about 2,700 items.
+- Renaming existing branches.
+
+## Proposed Design
+
+### 1. `AGENTS.md` for hl_main
+
+- **Project:** Hired Labs site and staff tools; Django on Cloud Run, Postgres everywhere, Docker Compose locally. Path table: `hl_main/`, `hl_main/settings/`, each app (`userprofile`, `cold_apply`, `pipeline`, `bootcamp`, `hlagents`, `background_tasks`, `resume`, `rates`, `releases`), `templates/`, `static/`, `frontend/`, `infra/`, `docs/`.
+- **Project-specific exceptions** to the env rule, listed under Project:
+  - `manage.py`, `hl_main/wsgi.py` and `hl_main/asgi.py` call `os.environ.setdefault("DJANGO_SETTINGS_MODULE", ...)`, because it runs before settings exist.
+  - Tests may patch `os.environ` or set `DJANGO_ALLOW_ASYNC_UNSAFE` (Playwright).
+- **Env rule:** `{PROJECT}/settings/base.py` becomes `hl_main/settings/base.py`.
+- **Commands:** build, up, migrate and `loaddata dev_seed` from `README.md`, `docker compose down` for teardown, and the pre-push line CI runs:
+
+  ```bash
+  docker compose run --rm django sh -c "ruff format . && ruff check --fix . && python manage.py check --fail-level WARNING && python manage.py makemigrations --check --dry-run && python manage.py test --noinput"
+  ```
+
+### 2. Docs system: conform to hl_vae
+
+| hl_main today | After |
 |---|---|
-| Project says "Short project description", and the path table is empty | Describe hl_main (Hired Labs site and staff tools; Django on Cloud Run with Postgres; Docker Compose locally) and list `hl_main/`, `hl_main/settings/`, each app (`userprofile`, `cold_apply`, `pipeline`, `bootcamp`, `hlagents`, `background_tasks`, `resume`, `rates`, `releases`), `templates/`, `static/`, `frontend/`, `infra/`, `docs/` |
-| Commands is empty | Add the Docker Compose commands from `README.md` (build, up, migrate, `loaddata dev_seed`), the pre-push check line CI runs (§3.6), and `docker compose down` for teardown |
-| The env rule names `{PROJECT}/settings/base.py` | Replace with `hl_main/settings/base.py`, and list the exceptions §3.3 keeps |
+| `IDEA-NNN` | `DES-NNN`, same number. Each doc's Related line says "formerly IDEA-NNN", so commit messages and branch names stay traceable. Next free ID: DES-015 |
+| `docs/designs/planned/`, `in-progress/`, `completed/` | `docs/designed/`, `docs/active/`, `docs/archive/` |
+| `docs/designs/reference/` | `docs/reference/` (hl_vae has no equivalent; source material for designs) |
+| `docs/bug-log.md` | `docs/buglog.md` |
+| `docs/bug-fixes/{planned,in-progress}/`, `completed/` | `docs/bugfixes/open/`, `docs/bugfixes/closed/` |
+| File names like `dark-mode.md` | `<ID>-<kebab-slug>.md`, e.g. `DES-010-dark-mode.md` |
+| Status values Idea · Planned · In progress · Done · Dropped | hl_vae phases: Idea · Designed · In Progress · Done · Dropped. Bugs: Reported · Triaged · Fixing · Closed |
+| Long per-item entries under each index | hl_vae's tables only (ID, Title, Area, Doc, Updated, Status). Each entry's What, Notes, Commit and Release move into its doc |
+| No templates | `docs/templates/design-template.md` and `bugfix-template.md`, copied from hl_vae |
 
-### 3.2 Lint: `ruff check` fails
-`AGENTS.md` says code MUST pass `ruff check`. On `develop` it reports **393 errors** (116 fixable with `--fix`). CI doesn't run it, and `pyproject.toml` and `.github/workflows/ci.yml` both say it's "not yet enforced".
+**Approval and done markers.** hl_vae's `Status:` header line also records approval, because `AGENTS.md` asks for `agreed <date>` in the doc and in its entry. Drafts read `- **Status:** Designed · draft N, <date>`, and approved docs read `- **Status:** Designed · agreed <date>`. The entry's row shows the same marker. Done docs add `- **Commit:**` and `- **Release:**` lines.
 
-Largest groups: E501 line too long (165), F401 unused import (53), I001 unsorted imports (46), W291 trailing whitespace (27), DJ012 model member order (17), DJ001 nullable string field (15), UP006 (13). Smaller groups include **F821 undefined name (2)** and **F811 redefined (2)**, which may be real bugs and are checked one by one.
+**Existing docs.** Each one gets hl_vae's header block (Status, Area, Created, Updated, Related, plus Commit and Release when done). Its body isn't rewritten into the template's sections. Approval is backfilled as follows:
+- Docs with a known agreement commit say `agreed (see <commit>)`.
+- Any other agreed doc says `agreed 2026-12-10 (recorded in DES-014)`, i.e. the date C1 records it.
 
-Fix:
-1. Run `ruff check --fix` (safe fixes only), one commit, no hand edits.
-2. Fix the rest by hand, one commit per rule group so review stays readable. DJ001 (`null=True` on a string field) changes models and needs migrations, so it goes in its own commit with its migrations, or gets a per-file ignore if changing the column isn't worth it (§7).
-3. Add a `Lint` step (`ruff check .`) to CI next to `Format`, and remove the "not yet enforced" comments.
+**Bugs.** All 49 buglog entries are fixed or won't-fix. A script turns each entry into `docs/bugfixes/closed/BUG-NNN-<slug>.md`, with the template header filled from the entry and the entry's text kept verbatim under the template's headings. `hotfix-01.md` becomes BUG-050 (closed, NLTK cold-start hang on stage), and BUG-043 links to it.
 
-### 3.3 Configuration read outside `env`
-App code MUST read `django.conf.settings`, and settings modules read the environment only through `env`.
+**Drift.** IDEA-012 becomes In Progress in `active/`, and IDEA-008's Tavily line shows its merge. The "How this works" text in both indexes copies hl_vae's, plus `AGENTS.md`'s approval rule.
 
-| Where | What it does | Fix |
-|---|---|---|
-| `hl_main/settings/dev.py:4,5,25` | `os.environ.get` for `GCP_PROJECT_ID`, `VA_API_KEY`, `POSTGRES_HOST` | Use `env(...)` with the same defaults |
-| `hl_main/settings/stage.py:5` | `os.environ.setdefault("SITE_ID", "2")` before importing `cloud` | Set `SITE_ID = 2` after `from .cloud import *`. Check that nothing in `cloud.py` uses `SITE_ID` first |
-| `hl_main/cloudrun.py:35` | `deterministic_host` reads `K_SERVICE` itself | Take the service name as an argument; `cloud.py` passes `env("K_SERVICE", default=None)`. Update `hl_main/tests/test_cloudrun.py` |
-| `hlagents/models.py:58` | `Provider.api_key` reads `os.environ[self.secret_env]` | Settings build `HLAGENTS_PROVIDER_KEYS = {name: env(name, default="") for name in HLAGENTS_PROVIDER_SECRETS}`, and `api_key` reads that dict. It has to be built in `cloud.py` too, after the Secret Manager blob is loaded |
-| `hl_main/settings/base.py:18-26` | Commented-out `os.environ` and secret loader lines | Delete |
+### 3. Lint
 
-**Kept as exceptions**, listed under Project in `AGENTS.md` (§5.2, P3):
-- `manage.py`, `hl_main/wsgi.py`, `hl_main/asgi.py`: `os.environ.setdefault("DJANGO_SETTINGS_MODULE", ...)`, which runs before settings exist.
-- Tests that patch `os.environ` or set `DJANGO_ALLOW_ASYNC_UNSAFE` for Playwright. That's test setup, not configuration.
+- Keep the current rule set (`E W F I B UP DJ SIM`) and fix all 393 errors:
+  1. `ruff check --fix`, safe fixes only, as one commit with no hand edits.
+  2. The rest by hand, one commit per rule group. F821 (undefined name) and F811 (redefined) go first and get a test or a buglog entry if they turn out to be real bugs.
+- **DJ001 (15 nullable string fields):** migrate them. Each field gets a data migration that sets `NULL` to `""`, then `AlterField` to `blank=True, default=""`. Code that checks for both is simplified (`userprofile/intake.py:80-81` excludes `applies_to=""` and `applies_to__isnull=True`; after this only the first is needed). No field gives a reason to keep `NULL`. None is unique, and null and blank mean the same thing in each.
 
-### 3.4 Test layout
-| Gap | Fix |
+  | Fields | Model |
+  |---|---|
+  | `status_reason`, `application_link` | `cold_apply/models.py` |
+  | `Step.applies_to` | `pipeline/models.py` |
+  | `hdi`, `zone` | `rates/models.py` |
+  | 10 profile and military-service fields | `userprofile/models.py` |
+
+- **CI:** add a `Lint` step (`ruff check .`) after `Format`, and remove the "not yet enforced" comments.
+
+### 4. ruff in the dev image (decided)
+
+- New `requirements-dev.txt` containing `-r requirements.txt` and `ruff==0.17.4`.
+- The Dockerfile installs it only when `DJANGO_SETTINGS_MODULE` is `hl_main.settings.dev`, so stage and prod images don't get ruff.
+- CI installs `requirements-dev.txt` instead of a separate `pip install ruff`, so the version lives in one place.
+
+### 5. Configuration through `env`
+
+| Where | Fix |
 |---|---|
-| `rates/tests.py` is a module, not a `tests/` package | `git mv` it to `rates/tests/test_rates.py` and add `__init__.py` |
-| `resume/tests/resume_models_test.py` has 26 tests, but `manage.py test` only finds `test*.py`, so they never run | Rename to `test_models.py` and run it. If tests fail, fix them or delete stale ones in the same commit, and log any real bug in the buglog |
+| `hl_main/settings/dev.py:4,5,25` (`GCP_PROJECT_ID`, `VA_API_KEY`, `POSTGRES_HOST`) | `env(...)` with the same defaults |
+| `hl_main/settings/stage.py:5` (`os.environ.setdefault("SITE_ID", "2")`) | `SITE_ID = 2` after `from .cloud import *`. Same effect: the setdefault already beat any `SITE_ID` in the secret |
+| `hl_main/cloudrun.py:35` (`K_SERVICE`) | `deterministic_host(service, region)`. `cloud.py` passes `env("K_SERVICE", default=None)`. Update `hl_main/tests/test_cloudrun.py` |
+| `hlagents/models.py:58` (`Provider.api_key`) | Settings build `HLAGENTS_PROVIDER_KEYS = {name: env(name, default="") for name in HLAGENTS_PROVIDER_SECRETS}` in `base.py`, and again in `cloud.py` after the Secret Manager blob loads. `api_key` reads the dict |
+| `hl_main/settings/base.py:18-26` | Delete the commented-out secret loader |
 
-`cold_apply/tests/factories.py`, `userprofile/tests/factories.py`, `hlagents/tests/fakes.py` and `pipeline/tests/old_pipeline.py` are test helpers, which the rule allows.
+### 6. Tests, ignored files, design references
 
-### 3.5 Files that MUST NOT be committed
-| Gap | Fix |
-|---|---|
-| `.gitignore` lists `.env`, `.env.dev` and `.env.local`, not `.env.*` | Use `.env` and `.env.*`, plus `!.env.example` |
-| No `.env.example`. `README.md` §1.1 has the variables inline | Add `.env.example` with every variable `dev.py` and `base.py` read, using dummy values, and point the README at it |
-| `.gitignore` has `db.sqlite3`, not `*.sqlite3` | Use `*.sqlite3` and `*.sqlite3-journal` |
-| `staticfiles/` isn't ignored, and 5 files under `main_static/` (collectstatic output) are tracked though `main_static/` is ignored | Add `staticfiles/`. `git rm --cached` the `main_static/` files once a build shows nothing reads them from the repo (CI and the Dockerfile run `collectstatic`) |
-| GCP credentials | Already ignored (`creds/`, `gcloud`, `*-credentials.json`, `application_default_credentials.json`). No change |
+- **Tests:**
+  - `git mv rates/tests.py rates/tests/test_rates.py`, with an `__init__.py`.
+  - Rename `resume/tests/resume_models_test.py` to `test_models.py`. Tests that fail are fixed or deleted in the same commit, and real bugs go in the buglog.
+- **`.gitignore`:**
+  - `.env` and `.env.*` with `!.env.example`.
+  - `*.sqlite3` and `*.sqlite3-journal`.
+  - `staticfiles/`.
+- **Static files:** `git rm --cached` the 5 `main_static/` files. CI and the Dockerfile run `collectstatic`.
+- **`.env.example`:** add it, listing every variable `base.py` and `dev.py` read, with dummy values. `README.md` §1.1 points at it.
+- **Design references in code:** remove the 76 backlog and buglog ID mentions from code, templates, migrations and config. Rewrite each comment so it says what the code does without the ID. Clean up the four config comments too. `cloudbuild.yaml` is deleted (§8).
 
-### 3.6 CI and the pre-push check
-`AGENTS.md`'s Commands should give one line that runs what CI runs. With §3.2 done:
+### 7. Docstrings
 
-```bash
-docker compose run --rm django sh -c "ruff format . && ruff check --fix . && python manage.py check --fail-level WARNING && python manage.py makemigrations --check --dry-run && python manage.py test --noinput"
-```
+- Turn every existing docstring into a Google-style one-line summary, with Args and Returns only where they aren't obvious, as `AGENTS.md` asks.
+- Enable ruff's `D` rules with `[tool.ruff.lint.pydocstyle] convention = "google"`, ignoring D100–D107 (missing docstrings), so CI enforces the style from then on.
+- This is its own stage and its own PR.
 
-`ruff` isn't in `requirements.txt`. CI installs `ruff==0.17.4` separately. Add it to the dev image, pinned to the same version, so this line works in the container. Keep it out of the prod image (§5.2, P4).
+### 8. Branch and GCP cleanup
 
-### 3.7 Comments that reference design docs
-`AGENTS.md` forbids comments that reference designs or design documents. The code is clean, but four config files aren't:
-- `pyproject.toml:21` and `.github/workflows/ci.yml:5`: "the lint cleanup work effort". Removed by §3.2.
-- `cloudbuild.yaml:3`: "infra/TARGET_DESIGN.md step 7". Reword to say what to do ("delete after the old hl-main-dev stack is decommissioned"), or delete the file if the old stack is gone (§7).
-- `infra/terraform/envs/prod/main.tf:56`: "(docs/runbook)". Drop the reference.
+- **Stale branch:** delete `origin/stage`.
+- **Old stack:**
+  - Delete `cloudbuild.yaml`. Its header says it only deploys to the old hl-main-dev stack, which is gone.
+  - Inventory anything left of that stack in GCP (the hl-main-dev stack: Cloud Run services, Artifact Registry images, Cloud SQL, secrets, service accounts, buckets, Cloud Build triggers) and list it in this doc.
+  - Jeff confirms the list, and then it's deleted.
+  - Nothing in `infra/terraform` refers to it, so no Terraform changes.
+- **Branch protection:** Jeff confirms `CI / checks` is required on `develop`, `staging` and `main`. The new `Lint` step is part of that job, so the required check doesn't change.
 
-### 3.8 Docs system
-`AGENTS.md` names `docs/backlog.md` and `docs/buglog.md`, status folders that match each item's status, and approval by an `agreed <date>` marker in the doc and in its entry.
+## Alternatives Considered
 
-| Gap | Fix |
-|---|---|
-| The buglog is `docs/bug-log.md` | `git mv` it to `docs/buglog.md` and update links (`docs/backlog.md`, any design doc) |
-| Approval isn't recorded consistently. Each doc writes its own status line ("design agreed with Jeff on 2026-10-19", "drafted 2026-10-29, not agreed") | Every design and bugfix doc gets one status line in a fixed form: `> **Status:** draft <n>, <date>`, or `> **Status:** agreed <date>`, followed by progress. The backlog or buglog entry repeats `agreed <date>`. Backfill the existing docs from their history (§7) |
-| No templates | Add `docs/templates/design-template.md` and `bugfix-template.md`, based on hl_vae's but with hl_main's sections (Context, Goals, Design, Stages, Decisions, Verification, Open items) and the status line above |
-| The "How to use it" text in both logs doesn't describe the approval rules or branch names | Reword it to match `AGENTS.md`: drafts can be merged without approval, approval is `agreed <date>`, and branches are `<type>/<ID>-<slug>` |
-| Status drift: `bootcamp-automation.md` is in `designs/in-progress/` but IDEA-012 says Planned. IDEA-008 still says "Tavily removal pending merge" | Fix both entries. `git mv` docs whose folder doesn't match their status |
-
-### 3.9 Branch names and repo settings
-- **Branch names.** Existing branches use lowercase IDs and `docs/` for design work (`docs/idea-013-modular-architecture-design`). New branches follow `AGENTS.md`: `design/IDEA-014-...`, `feature/IDEA-012-...`, `bugfix/BUG-049-...`. Existing branches keep their names.
-- **Stale `origin/stage` branch.** Last commit 2026-12-08, "enabled triggers in stage". Terraform deploys from `staging`, so `stage` looks unused. Jeff deletes it if so (§7).
-- **Branch protection.** The agent account gets 404 on `branches/{develop,main}/protection`, so this audit couldn't confirm that `CI / checks` is required on `develop`, `staging` and `main`, as `ci.yml`'s header says. Jeff checks, and adds the new `Lint` step to the required check if it becomes a separate job.
-
-## 4. Stages (one branch per stage, from `develop`)
-| Stage | Branch | Contents | Risk |
+| Option | Pros | Cons | Why not |
 |---|---|---|---|
-| C1 | `docs/IDEA-014-docs-system` | §3.1 (`AGENTS.md` fill-in, without the Lint command until C4), §3.8 (rename, templates, status lines, drift) | Docs only |
-| C2 | `chore/IDEA-014-repo-hygiene` | §3.5 (`.gitignore`, `.env.example`, untrack `main_static/`), §3.7 (config comments) | Low. Check the image still builds and serves static files |
-| C3 | `chore/IDEA-014-settings-and-tests` | §3.3 (env reads), §3.4 (test layout) | Medium: settings load on every environment, and 26 tests run for the first time. Deploy to stage and smoke-test before prod |
-| C4 | `chore/IDEA-014-lint` | §3.2 (lint fixes, CI step), §3.6 (ruff in the dev image, pre-push line in `AGENTS.md`) | Medium: many small edits across apps. Rebase other open branches after it merges |
-| C5 | none (Jeff) | §3.9: delete `stage`, confirm branch protection | None |
+| Keep hl_main's IDEA-/folder scheme | No renames, no broken links | Two systems across projects | Jeff: conform to hl_vae |
+| Narrow the lint rule set | Green CI sooner | Hides real issues (F821) | Jeff: fix all 393 |
+| Ignore DJ001 | No migrations | Keeps two "empty" values per field | No compelling reason to keep `NULL` |
+| ruff in `requirements.txt` | Simplest | 24 MB in every prod image | Jeff chose a dev-only file |
+| Google-style docstrings for new code only | Small diff | Mixed styles stay forever | Jeff: update all, in its own PR |
+| Require a docstring everywhere (D100–D107) | Complete | ~2,700 new docstrings, most of them noise | `AGENTS.md` asks for style, not coverage |
 
-C1 and C2 are independent. C4 goes last because it touches the most files and would conflict with the others. Any open feature branch rebases onto `develop` after C4.
+## Implementation Plan
 
-## 5. Decisions
+Each stage gets its own branch from `develop` and its own PR. Branches after C1 use `DES-014`.
 
-### 5.1 Decided by Jeff
-None yet.
+- [ ] **C1 Docs system** (`docs/DES-014-docs-system`): §1 (`AGENTS.md`, with the pre-push line once C4 lands), §2 (renames, IDs, templates, indexes, bug docs, status markers, drift). Docs only.
+- [ ] **C2 Hygiene** (`chore/DES-014-repo-hygiene`): §6 ignored files, `.env.example`, `main_static/`, design references; delete `cloudbuild.yaml`. Check that the image builds and serves static files.
+- [ ] **C3 Settings and tests** (`chore/DES-014-settings-and-tests`): §5 and §6 tests. Deploy to stage and smoke-test before prod.
+- [ ] **C4 Lint** (`chore/DES-014-lint`): §3 and §4, including the DJ001 migrations. Deploy to stage, check the migrations on a copy of prod data, and rebase open branches after it merges.
+- [ ] **C5 Docstrings** (`chore/DES-014-docstrings`): §7. After C4, so the two big cleanups don't conflict.
+- [ ] **C6 Cleanup:**
+  - Delete `origin/stage`.
+  - Make the GCP inventory, and delete the old stack's resources once Jeff confirms the list.
+  - Jeff confirms branch protection.
 
-### 5.2 Proposed (need agreement)
-- **P1. Keep hl_main's IDs and folder names.** Keep `IDEA-`/`BUG-` IDs and `planned/`, `in-progress/`, `completed/` folders rather than switching to hl_vae's `DES-` IDs and `designed/`, `active/`, `archive/`. `AGENTS.md` only asks for status folders and the ID in branch names. Renumbering would break the IDs in 48 bug entries, 13 backlog items and their commit history. The `DES-012` examples in `AGENTS.md` stay as they are, since they're examples.
-- **P2. Fix lint fully rather than narrowing the rule set.** Keep the current `select` list and fix the 393 errors, rather than dropping rules like `E501` or `DJ` to get to green.
-- **P3. Exceptions to the env rule:** `DJANGO_SETTINGS_MODULE` defaults in entry points, and environment patching in tests (§3.3). Everything else moves to `env`.
-- **P4. ruff in the dev image only**, pinned to CI's version, through a dev requirements file or a `django` build stage, not in `requirements.txt`.
-- **P5. Google-style docstrings for new and changed code only.** Reviews enforce it. Existing docstrings change when their code changes. ruff's `D` rules with `convention = "google"` would flag hundreds of existing functions, so enable them later, if at all (§7).
+C1 and C2 are independent. C3 goes before C4 because C4 touches the most files.
 
-## 6. Verification
-- `ruff format --check .` and `ruff check .` pass, and CI runs both.
-- `python manage.py test` runs `rates` and `resume` model tests (the test count goes up by at least 26), and passes.
-- `grep -rnE "os\.environ|os\.getenv" --include=*.py .` (ignoring `venv`) shows only the P3 exceptions.
-- `git ls-files | grep -E '^\.env|sqlite3|staticfiles/|main_static/'` shows only `.env.example`.
-- `grep -rnE "docs/|TARGET_DESIGN|work effort" --include=*.{yml,yaml,toml,tf} .` finds nothing in comments.
-- Stage deploy after C3: the site loads, login works, Cloud Run hosts resolve (`deterministic_host`), and an agent run on `/agents/` gets its provider key.
-- Every design and bugfix doc has a status line in the §3.8 form, and its folder matches its backlog or buglog status.
+## Testing / Verification
 
-## 7. Open items
-1. DJ001 (15 nullable string fields): change the columns (data migration from `NULL` to `""`), or ignore DJ001 for the affected models?
-2. `cloudbuild.yaml`: is the old hl-main-dev stack decommissioned? If so, delete the file rather than rewording its comment.
-3. Is `origin/stage` unused, so it can be deleted?
-4. Backfilling `agreed <date>`: for completed docs whose agreement only shows in chat or commit messages, use the date in the backlog entry, or mark them "agreed before IDEA-014 (date not recorded)"?
-5. Ruff `D` rules (P5): enable them for new files only (per-file ignores for existing ones), or not at all?
+- `ruff format --check .` and `ruff check .` pass, including `D` after C5, and CI runs both.
+- `manage.py test` passes, and the test count goes up by the resume model tests.
+- `grep -rnE "os\.environ|os\.getenv" --include=*.py .` (excluding `venv`) finds only the §1 exceptions.
+- `grep -rnE "(IDEA|DES|BUG)-[0-9]{3}|docs/|TARGET_DESIGN"` over code, templates and config finds nothing.
+- `git ls-files | grep -E '^\.env|sqlite3|staticfiles/|main_static/'` lists only `.env.example`.
+- The DJ001 migrations run on a copy of prod data, leave no `NULL`s, and the people table, intake and rates pages behave as before.
+- Stage smoke test after C3 and again after C4:
+  - the site loads and login works;
+  - Cloud Run hosts resolve;
+  - an agent on `/agents/` gets its provider key;
+  - rates pages work.
+- `docs/`: every doc sits in its phase folder with an `<ID>-<slug>.md` name and a header Status line. Every index row links to an existing file, and no link points to an old path (`grep -rn "designs/\|bug-log\|bug-fixes" docs`).
+
+## Open Questions
+
+None. Two things wait on Jeff: confirming branch protection, and approving the GCP deletion list (C6).
+
+## Changelog
+
+- 2026-12-10 — Created (draft 1).
+- 2026-12-10 — Draft 2, with Jeff's answers:
+  - Conform the docs to hl_vae.
+  - Fix all 393 lint errors.
+  - List the env exceptions under Project.
+  - Install ruff from a dev-only requirements file.
+  - Update all docstrings in their own PR.
+  - Delete `origin/stage`, `cloudbuild.yaml` and what's left of the old stack.
+  - Migrate the DJ001 fields.
+  - Backfill approval from commits or as of this update.

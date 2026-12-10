@@ -86,9 +86,9 @@ Design and development ideas that came up during other work and are **not bugs**
 
 ## IDEA-014 — Bring hl_main into line with AGENTS.md
 - **Status:** Planned · **Area:** whole_site (process, settings, CI, docs) · **Source:** Jeff's request after `AGENTS.md` landed from hl_vae (PR #72, 2026-12-10)
-- **Plan:** `docs/designs/planned/agents-compliance.md` (draft 1, 2026-12-10, not agreed): stages C1 (docs system and `AGENTS.md` fill-in), C2 (ignored files, `.env.example`, config comments), C3 (env reads and test layout), C4 (lint and CI), C5 (branch cleanup, by Jeff). Proposals in §5.2 and open items in §7.
-- **What:** close the gaps between `AGENTS.md` and hl_main: `ruff check` fails with 393 errors and isn't in CI, some settings and app code read `os.environ` directly, 26 resume tests never run, `.gitignore` misses `.env.*`, `*.sqlite3` and `staticfiles/`, the buglog is `bug-log.md`, and approval isn't recorded as `agreed <date>`.
-- **Notes:** keeps `IDEA-`/`BUG-` IDs and the current status folders rather than hl_vae's `DES-` scheme (P1). No move to `uv` or `pytest`.
+- **Plan:** `docs/designs/planned/agents-compliance.md` (draft 2, 2026-12-10, Jeff's answers folded in, not agreed): stages C1 (docs system moved to hl_vae's: `DES-` IDs, phase folders, templates; `AGENTS.md` filled in), C2 (ignored files, `.env.example`, design references out of code), C3 (env reads and test layout), C4 (all 393 lint errors, DJ001 migrations, lint in CI, ruff in a dev-only requirements file), C5 (all docstrings to Google style, own PR), C6 (delete `origin/stage` and the old hl-main-dev stack).
+- **What:** close the gaps between `AGENTS.md` and hl_main, and make hl_main's docs system match hl_vae's.
+- **Notes:** C1 renames this item to DES-014. Not a move to `uv` or `pytest`. Moving test tools out of the prod image stays with IDEA-013.
 
 ## Completed
 | ID | Status | Area | Summary |
