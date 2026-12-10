@@ -267,6 +267,13 @@ class AttentionTest(StaffTestCase):
         )
         self.assertContains(response, "Check commitment")
         self.assertNotIn(fine.person.email, shown)
+        # Staff checked the commitment
+        applicant_forms.clear_flag(form_request, self.staff)
+        rows = list(Enrollment.objects.filter(pk=flagged.pk).select_related("flow"))
+        attention.add_chips(rows, today=START - days(2))
+        self.assertEqual(
+            [label for label, _ in rows[0].bootcamp_chips], ["Survey outstanding"]
+        )
 
 
 class SessionPagesTest(StaffTestCase):

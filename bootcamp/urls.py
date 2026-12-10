@@ -58,4 +58,9 @@ urlpatterns = [
     ),
     path("staff/bootcamp/forms/<int:pk>/send/", views.send_link_view, name="send_link"),
     path("staff/bootcamp/forms/<int:pk>/reopen/", views.reopen_view, name="reopen"),
+    path(
+        "staff/bootcamp/forms/<int:pk>/checked/",
+        views.clear_flag_view,
+        name="clear_flag",
+    ),
 ]
