@@ -120,6 +120,12 @@ variable "signup_reminders_schedule" {
   default     = null
 }
 
+variable "bootcamp_messages_schedule" {
+  description = "Cron schedule (America/Los_Angeles) that runs the bootcamp-messages job; null runs it only by hand."
+  type        = string
+  default     = null
+}
+
 variable "deletion_protection" {
   type = bool
 }
