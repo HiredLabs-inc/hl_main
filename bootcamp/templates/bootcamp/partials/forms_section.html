@@ -29,6 +29,11 @@
                             <button type="button" class="btn btn-outline-secondary !px-2 !py-0.5 !text-xs"
                                     hx-post="{% url 'bootcamp:reopen' form_request.pk %}" hx-target="#bootcamp-forms-{{ enrollment.pk }}" hx-swap="outerHTML"
                                     hx-confirm="Reopen this form? They can submit it once more, and their answers now stay on the timeline.">Reopen</button>
+                            {% if form_request.flagged %}
+                                <button type="button" class="btn btn-outline-secondary !px-2 !py-0.5 !text-xs"
+                                        hx-post="{% url 'bootcamp:clear_flag' form_request.pk %}" hx-target="#bootcamp-forms-{{ enrollment.pk }}" hx-swap="outerHTML"
+                                        hx-confirm="Mark these answers as checked? The flag goes away and the answers stay as they are.">Mark checked</button>
+                            {% endif %}
                         {% else %}
                             <button type="button" class="btn btn-outline-secondary !px-2 !py-0.5 !text-xs"
                                     hx-post="{% url 'bootcamp:send_link' form_request.pk %}" hx-target="#bootcamp-forms-{{ enrollment.pk }}" hx-swap="outerHTML"

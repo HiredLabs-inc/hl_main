@@ -284,6 +284,29 @@ def reopen(form_request: FormRequest, actor) -> FormRequest:
     return form_request
 
 
+@transaction.atomic
+def clear_flag(form_request: FormRequest, actor) -> FormRequest:
+    """Staff have checked flagged answers; the answers stay as they are"""
+    response = (
+        FormResponse.objects.select_for_update()
+        .filter(request=form_request, flagged=True)
+        .first()
+    )
+    if response is None:
+        raise ValidationError("There's nothing to check on this form.")
+    response.flagged = False
+    response.save(update_fields=["flagged"])
+    Activity.objects.create(
+        person=form_request.enrollment.person,
+        enrollment=form_request.enrollment,
+        kind=Activity.Kind.FORM,
+        to_value=f"{form_request.get_kind_display()} checked",
+        text="The answers were checked and the flag cleared.",
+        actor=actor,
+    )
+    return form_request
+
+
 def send_link(form_request: FormRequest, actor, request=None):
     """Email the form's link with its touchpoint's copy, recorded on their
     timeline as sent by actor. Emailing the commitment form moves someone on

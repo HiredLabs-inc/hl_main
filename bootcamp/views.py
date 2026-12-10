@@ -172,6 +172,18 @@ def reopen_view(request, pk):
     return _act(request, enrollment, action)
 
 
+@require_POST
+@staff_required
+def clear_flag_view(request, pk):
+    form_request, enrollment = _form_request(pk)
+
+    def action():
+        applicant_forms.clear_flag(form_request, request.user)
+        return f"Marked the {form_request.get_kind_display().lower()} as checked."
+
+    return _act(request, enrollment, action)
+
+
 def _emails_section(request, enrollment, text=None, error=None):
     """The enrollment's Boot camp emails section, with a toast"""
     enrollment.refresh_from_db()

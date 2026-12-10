@@ -24,6 +24,8 @@ from pipeline.models import Activity, Flow, Step
 from pipeline.tests.test_actions import events
 from pipeline.tests.test_dashboard import person
 
+from .test_staff_pages import give_manage_sessions
+
 Kind = FormTemplate.Kind
 
 
@@ -407,9 +409,36 @@ class StaffActionsTest(FormTestCase):
             Activity.objects.get(to_value="Commitment form reopened").actor, self.staff
         )
 
+    def test_mark_checked_clears_the_flag(self):
+        self.client.post(self.url(), self.answers(first="No"))
+        give_manage_sessions(self.staff)
+        self.client.force_login(self.staff)
+        session_url = reverse("bootcamp:session", args=[self.session.pk])
+        self.assertContains(self.client.get(session_url), "Check commitment")
+        response = self.post("clear_flag", self.form_request.pk)
+        self.assertEqual(
+            events(response)["toast"]["text"],
+            "Marked the commitment form as checked.",
+        )
+        self.assertNotContains(response, "Check commitment")
+        self.assertNotContains(response, "Mark checked")
+        self.assertContains(response, "View answers")
+        response = FormResponse.objects.get()
+        self.assertFalse(response.flagged)
+        self.assertEqual(response.answers[0]["answer"], "No")
+        self.assertEqual(
+            Activity.objects.get(to_value="Commitment form checked").actor, self.staff
+        )
+        self.assertNotContains(self.client.get(session_url), "Check commitment")
+        # Nothing left to clear
+        response = self.post("clear_flag", self.form_request.pk)
+        self.assertEqual(response["HX-Reswap"], "none")
+        self.assertIn("nothing to check", events(response)["toast"]["text"])
+
     def test_staff_only(self):
         self.client.force_login(self.person)
         self.assertEqual(self.post("reopen", self.form_request.pk).status_code, 403)
+        self.assertEqual(self.post("clear_flag", self.form_request.pk).status_code, 403)
         self.client.logout()
         self.assertEqual(self.post("reopen", self.form_request.pk).status_code, 302)
 
@@ -421,6 +450,7 @@ class StaffActionsTest(FormTestCase):
         self.assertContains(panel, "Check commitment")
         self.assertContains(panel, "View answers")
         self.assertContains(panel, "Reopen")
+        self.assertContains(panel, "Mark checked")
         page = self.client.get(reverse("staff_person", args=[self.person.pk]))
         self.assertContains(page, "Check commitment")
         self.assertContains(page, "Make link")  # the surveys aren't requested yet
