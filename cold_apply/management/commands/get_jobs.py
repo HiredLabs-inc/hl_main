@@ -1,7 +1,4 @@
-from django.core.management.base import BaseCommand, CommandError
-
-
-from cold_apply.models import Applicant, Job, JobSearch, Participant
+from django.core.management.base import BaseCommand
 
 
 class Command(BaseCommand):

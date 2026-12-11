@@ -195,11 +195,13 @@ class ColdApplyBrowserTest(StaticLiveServerTestCase):
 
         # Generate PDF opens the PDF in a new tab; the preview stays put.
         # Headless Chromium downloads PDFs, so check the response, not the tab.
-        with context.expect_event(
-            "response", lambda r: "preview=False" in r.url
-        ) as response_info:
-            with page.expect_popup():
-                page.get_by_role("button", name="Generate PDF").click()
+        with (
+            context.expect_event(
+                "response", lambda r: "preview=False" in r.url
+            ) as response_info,
+            page.expect_popup(),
+        ):
+            page.get_by_role("button", name="Generate PDF").click()
         self.assertEqual(response_info.value.headers["content-type"], "application/pdf")
         self.assertIn("preview=True", page.url)
 

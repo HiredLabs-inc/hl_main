@@ -1,8 +1,8 @@
 from importlib import import_module
 
 from django.apps import apps as django_apps
-from django.contrib.auth.models import Group
 from django.conf import settings
+from django.contrib.auth.models import Group
 from django.test import TestCase
 
 from hlagents.models import AgentConfig, AgentLimits, ProviderConfig, TaskConfig

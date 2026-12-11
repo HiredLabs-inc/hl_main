@@ -25,8 +25,10 @@ from userprofile import (
     people,
     signup,
     stuck_signups,
-    views as userprofile_views,
     volunteers,
+)
+from userprofile import (
+    views as userprofile_views,
 )
 
 urlpatterns = [

@@ -1,7 +1,6 @@
-import json
+import requests
 from django.core.management import BaseCommand
 from django.core.management.base import CommandParser
-import requests
 
 from background_tasks.models import Task
 from background_tasks.queue import TASK_ID_HEADER

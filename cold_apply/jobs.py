@@ -1,16 +1,14 @@
 from datetime import timedelta
-from time import sleep
-from django.db import transaction
-from playwright.sync_api import sync_playwright
-from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
-from django.utils import timezone
 
 # from django_q.tasks import async_task
 from django.contrib.auth.models import User
+from django.db import transaction
+from django.utils import timezone
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+from playwright.sync_api import sync_playwright
 
 from cold_apply.models import Job, JobSearch, Participant
 from resume.models import Organization, Position
-
 
 chip_params = {
     "date_posted": ["3days"],

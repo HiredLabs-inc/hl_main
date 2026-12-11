@@ -139,20 +139,22 @@ class ExtractKeywordsTest(TestCase):
         )
 
     def assert_fell_back(self, *replies):
-        with mock.patch(
-            "cold_apply.keywords.analyze",
-            return_value=json.dumps(
-                {
-                    "0": {
-                        "unigram": "python",
-                        "bigram": "java python",
-                        "trigram": "c java python",
+        with (
+            mock.patch(
+                "cold_apply.keywords.analyze",
+                return_value=json.dumps(
+                    {
+                        "0": {
+                            "unigram": "python",
+                            "bigram": "java python",
+                            "trigram": "c java python",
+                        }
                     }
-                }
-            ),
-        ) as analyze:
-            with self.assertLogs("cold_apply.keywords", "WARNING"):
-                source, _ = self.extract_with(*replies)
+                ),
+            ) as analyze,
+            self.assertLogs("cold_apply.keywords", "WARNING"),
+        ):
+            source, _ = self.extract_with(*replies)
         self.assertEqual(source, "fallback")
         analyze.assert_called_once_with(DESCRIPTION)
         self.assertEqual(self.rows(), [("python", "java python", "c java python")])

@@ -321,10 +321,11 @@ class ReadPageGuardTest(SimpleTestCase):
     def test_other_schemes_and_unknown_hosts_are_refused(self):
         with self.assertRaisesMessage(ToolError, "isn't an http or https URL"):
             read_page("file:///etc/passwd")
-        with mock.patch(
-            "hlagents.tools.read_page.socket.getaddrinfo", side_effect=socket.gaierror
+        with (
+            mock.patch(
+                "hlagents.tools.read_page.socket.getaddrinfo",
+                side_effect=socket.gaierror,
+            ),
+            self.assertRaisesMessage(ToolError, "Couldn't find nowhere.example.org."),
         ):
-            with self.assertRaisesMessage(
-                ToolError, "Couldn't find nowhere.example.org."
-            ):
-                read_page("https://nowhere.example.org/")
+            read_page("https://nowhere.example.org/")

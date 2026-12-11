@@ -5,17 +5,17 @@ from django.contrib.auth import get_user_model
 from django.core.management import BaseCommand
 from django.utils import timezone
 
+from bootcamp.models import BootCampSession
 from cold_apply.models import Skill
-from pipeline import services
-from pipeline.models import Flow
 from cold_apply.tests.factories import (
     JobFactory,
     ParticipantFactory,
     SkillFactory,
     UserFactory,
 )
+from pipeline import services
+from pipeline.models import Flow
 from resume.models import Degree, Organization, Position
-from bootcamp.models import BootCampSession
 from userprofile.models import Profile, ServicePackage
 
 User = get_user_model()

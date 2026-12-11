@@ -2,16 +2,16 @@ from django.urls import path
 
 from .views import (
     AppCreateView,
-    ReleasesListView,
-    ReleaseDetailView,
-    ReleaseCreateView,
-    NoteCreateView,
     ConfirmCreateView,
     FeedbackCreateView,
-    FeedbackListView,
-    FeedbackDetailView,
-    FeedbackUpdateView,
     FeedbackDashboardView,
+    FeedbackDetailView,
+    FeedbackListView,
+    FeedbackUpdateView,
+    NoteCreateView,
+    ReleaseCreateView,
+    ReleaseDetailView,
+    ReleasesListView,
 )
 
 app_name = "releases"

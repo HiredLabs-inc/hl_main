@@ -5,8 +5,7 @@ from django.contrib.auth.models import Permission
 from django.test import TestCase
 from django.urls import reverse
 
-from pipeline import services
-from pipeline.models import Enrollment, Flow
+from pipeline.models import Enrollment
 from userprofile.intake import start_intake, verify_and_advance
 from userprofile.models import Profile
 

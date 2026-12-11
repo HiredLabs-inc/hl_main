@@ -1,29 +1,26 @@
-from datetime import datetime, timedelta
-from typing import Any, Dict
-from django import http
+from datetime import datetime
+from typing import Any
 
-from django.contrib.auth.decorators import login_required
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django import http
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import ObjectDoesNotExist, PermissionDenied
 from django.db.models import ProtectedError
 from django.forms import models as model_forms
 from django.http import HttpResponse, JsonResponse
 from django.http.response import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.template import RequestContext
+from django.template.defaultfilters import pluralize
 from django.urls import Resolver404, resolve, reverse, reverse_lazy
 from django.utils import timezone
-from django.template.defaultfilters import pluralize
-from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods, require_POST
 from django.views.generic import (
     CreateView,
     DeleteView,
     DetailView,
-    FormView,
     ListView,
     RedirectView,
     TemplateView,
@@ -48,6 +45,7 @@ from cold_apply.resume_formatting import (
     group_bullets_by_skill,
 )
 from cold_apply.text_generation import TextGenerationError, rewrite_bullet_for_job
+from hl_main.gcs import SIGNED_URL_EXPIRATION, generate_signed_url
 from hl_main.mixins import HtmxViewMixin
 from rates.models import Country
 from resume.models import (
@@ -83,7 +81,6 @@ from .models import (
     WeightedBullet,
 )
 from .static.scripts.resume_writer.bullet_weighter import hook_after_weighting, weigh
-from hl_main.gcs import SIGNED_URL_EXPIRATION, generate_signed_url
 
 
 @verified_required
@@ -413,7 +410,7 @@ class ParticipantExperienceBySkillListView(ParticipantAccessMixin, ListView):
     template_name = "cold_apply/participant_experience_by_skill_list.html"
     context_object_name = "skills"
 
-    def get_context_data(self, **kwargs: Any) -> Dict[str, Any]:
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         return {
             **super().get_context_data(**kwargs),
             "participant": Participant.objects.get(pk=self.kwargs["pk"]),
@@ -745,7 +742,7 @@ class OverviewCreateView(HtmxViewMixin, ParticipantAccessMixin, CreateView):
     job: Job = None
     refresh_on_save = True
 
-    def get_form_kwargs(self) -> Dict[str, Any]:
+    def get_form_kwargs(self) -> dict[str, Any]:
         return {
             **super().get_form_kwargs(),
             "position": self.position,
@@ -760,7 +757,7 @@ class OverviewCreateView(HtmxViewMixin, ParticipantAccessMixin, CreateView):
         )
         return super().get_form(form_class)
 
-    def get_context_data(self, **kwargs: Any) -> Dict[str, Any]:
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         return {
             **super().get_context_data(**kwargs),
             "participant": Participant.objects.get(id=self.kwargs["pk"]),
@@ -862,14 +859,14 @@ class BulletCreateView(HtmxViewMixin, ParticipantAccessMixin, CreateView):
     form_class = BulletCreateForm
     refresh_on_save = True
 
-    def get_form_kwargs(self) -> Dict[str, Any]:
+    def get_form_kwargs(self) -> dict[str, Any]:
         return {
             **super().get_form_kwargs(),
             "participant": Participant.objects.get(id=self.kwargs["pk"]),
             "user": self.request.user,
         }
 
-    def get_initial(self) -> Dict[str, Any]:
+    def get_initial(self) -> dict[str, Any]:
         experience_id = self.request.GET.get("experience")
         skills = self.request.GET.get("skills")
         return {
@@ -885,7 +882,7 @@ class BulletCreateView(HtmxViewMixin, ParticipantAccessMixin, CreateView):
             form.add_error(None, str(e))
             return self.form_invalid(form)
 
-    def get_context_data(self, **kwargs: Any) -> Dict[str, Any]:
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         return {
             **super().get_context_data(**kwargs),
             "participant": Participant.objects.get(id=self.kwargs["pk"]),
@@ -924,7 +921,7 @@ class BulletUpdateView(HtmxViewMixin, OwnedObjectMixin, UpdateView):
     refresh_on_save = True
     form_class = BulletUpdateForm
 
-    def get_form_kwargs(self) -> Dict[str, Any]:
+    def get_form_kwargs(self) -> dict[str, Any]:
         return {
             **super().get_form_kwargs(),
             "participant": self.object.experience.participant,
@@ -959,7 +956,7 @@ class BulletDetailView(HtmxViewMixin, OwnedObjectMixin, DetailView):
     template_name = "cold_apply/bullet_detail.html"
     context_object_name = "bullet"
 
-    def get_context_data(self, **kwargs: Any) -> Dict[str, Any]:
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data()
         if job_id := self.kwargs.get("job_id"):
             job = get_object_or_404(
@@ -994,7 +991,7 @@ class LocationCreateView(ReuseExistingMixin, HtmxViewMixin, CreateView):
     refresh_on_save = True
     success_url = reverse_lazy("cold_apply:reference_list", args=["locations"])
 
-    def get_initial(self) -> Dict[str, Any]:
+    def get_initial(self) -> dict[str, Any]:
         return {"country": Country.objects.get(name="United States")}
 
 

@@ -1,4 +1,3 @@
-from django.forms import BaseModelForm
 from django.http import HttpResponse
 
 

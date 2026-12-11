@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.db import models
 
-from .choices import HDI, LEVELS, SKILL_CODES, ZONES
+from .choices import HDI, LEVELS, ZONES
 
 User = settings.AUTH_USER_MODEL
 

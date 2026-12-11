@@ -34,4 +34,4 @@ select = [
 "hl_main/settings/*.py" = ["F403", "F405"]  # star imports between settings modules
 
 [tool.ruff.lint.isort]
-known-first-party = ["hl_main", "background_tasks", "cold_apply", "hlagents", "pipeline", "rates", "resume", "userprofile"]
+known-first-party = ["hl_main", "background_tasks", "bootcamp", "cold_apply", "hlagents", "pipeline", "rates", "releases", "resume", "userprofile"]

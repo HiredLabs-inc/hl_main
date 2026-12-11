@@ -1,7 +1,6 @@
-from typing import Any, Dict
+from typing import Any
 
 from django import forms
-from django.core.validators import MaxValueValidator, MinValueValidator
 
 from cold_apply.models import DatePostedFilter
 from cold_apply.text_generation import (
@@ -154,7 +153,7 @@ class BulletCreateForm(forms.ModelForm):
                 )
         return quantity
 
-    def clean(self) -> Dict[str, Any]:
+    def clean(self) -> dict[str, Any]:
         if (
             self.cleaned_data["experience"] is None
             and self.cleaned_data["skills"] is None

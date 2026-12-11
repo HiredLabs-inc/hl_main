@@ -1,11 +1,9 @@
-from urllib.parse import urlencode
 from django import template
 from django.template.context import Context as Context
-from django.urls import reverse
 from django.template.loader import render_to_string
-from django.utils.safestring import mark_safe
 from django.template.loader_tags import BlockNode
-from regex import F
+from django.urls import reverse
+from django.utils.safestring import mark_safe
 
 register = template.Library()
 

@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import RateRequest, RateResponse, Skill, Country
+from .models import Country, RateRequest, RateResponse, Skill
 
 
 class RateRequestAdmin(admin.ModelAdmin):

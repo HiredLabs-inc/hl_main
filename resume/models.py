@@ -72,7 +72,7 @@ class Degree(models.Model):
     abbr = models.CharField(max_length=20)
 
     def __str__(self):
-        return "{}: {}".format(self.abbr, self.name)
+        return f"{self.abbr}: {self.name}"
 
 
 class Concentration(models.Model):
@@ -118,7 +118,7 @@ class Bullet(models.Model):
     )
 
     def __str__(self):
-        return "{}: {}, {}".format(self.id, self.text, self.experience)
+        return f"{self.id}: {self.text}, {self.experience}"
 
 
 class Education(models.Model):
@@ -138,7 +138,7 @@ class Education(models.Model):
 
     def get_status_display(self):
         return (
-            f"(in progress)" if self.status == self.EducationStatus.IN_PROGRESS else ""
+            "(in progress)" if self.status == self.EducationStatus.IN_PROGRESS else ""
         )
 
     def __str__(self):
@@ -186,4 +186,4 @@ class LanguageFATS(models.Model):
     level = models.CharField(max_length=20, choices=LEVELS)
 
     def __str__(self):
-        return "{}: {}, {}".format(self.title, self.lang_type, self.level)
+        return f"{self.title}: {self.lang_type}, {self.level}"

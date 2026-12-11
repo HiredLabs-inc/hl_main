@@ -1,7 +1,7 @@
 from django.contrib import admin
 
 # Register your models here.
-from .models import App, Release, Note, Feedback
+from .models import App, Feedback, Note, Release
 
 
 class AppAdmin(admin.ModelAdmin):

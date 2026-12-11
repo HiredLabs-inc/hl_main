@@ -2,18 +2,19 @@ import logging
 import smtplib
 
 from allauth.account.utils import send_email_confirmation
-from django.conf import settings
 from allauth.decorators import rate_limit
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import ObjectDoesNotExist
 from django.core.mail import EmailMessage
 from django.http import FileResponse, Http404
-from django.views.decorators.http import require_POST
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.views.decorators.http import require_POST
 
 from bootcamp.models import BootCampSession
+from hl_main.gcs import SIGNED_URL_EXPIRATION, generate_signed_url
+from pipeline import services
 from userprofile.guards import (
     is_volunteer,
     status_reviewer_required,
@@ -30,22 +31,14 @@ from userprofile.intake import (
     next_applicable_step,
     verify_and_advance,
 )
-from userprofile.va_api import confirm_veteran_status
 
-from .forms import (
-    ProfileForm,
-    ProfileServicePackageForm,
-    UploadResumeForm,
-    VeteranProfileForm,
-    UploadServiceDocForm,
-    VeteranStatusUpdateForm,
-    CommentForm,
-)
 from . import testimonials
-from .models import OnboardingStep, Profile, VeteranProfile
-
-from hl_main.gcs import SIGNED_URL_EXPIRATION, generate_signed_url
-from pipeline import services
+from .forms import (
+    CommentForm,
+    ProfileForm,
+    VeteranStatusUpdateForm,
+)
+from .models import Profile
 
 logger = logging.getLogger(__name__)
 # Who opened which service document; kept at INFO in production (settings/cloud.py)

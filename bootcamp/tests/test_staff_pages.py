@@ -1,13 +1,13 @@
 import csv
-from contextlib import contextmanager
 import io
 import shutil
 import tempfile
+from contextlib import contextmanager
 
 from django.contrib.auth.models import Permission, User
 from django.core import mail as django_mail
-from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
 from django.urls import reverse
 from django.utils.html import escape

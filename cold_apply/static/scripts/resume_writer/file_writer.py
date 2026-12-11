@@ -16,10 +16,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>
 
 import os
-from cold_apply.forms import ResumeSections
 
 from django.conf import settings
 from fpdf import FPDF
+
+from cold_apply.forms import ResumeSections
 
 
 class PDF(FPDF):

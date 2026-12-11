@@ -2,9 +2,9 @@
 its filters show, and the counts in the header strip."""
 
 from collections import defaultdict
-from urllib.parse import urlsplit
 from dataclasses import dataclass, field
 from datetime import timedelta
+from urllib.parse import urlsplit
 
 from django import forms
 from django.contrib.auth import get_user_model

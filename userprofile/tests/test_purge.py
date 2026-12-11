@@ -90,12 +90,14 @@ class PurgeTest(TestCase):
         self.assertContains(response, "Set Your Password")
 
     def test_invite_send_failure_keeps_account(self):
-        with mock.patch(
-            "allauth.account.adapter.DefaultAccountAdapter.send_mail",
-            side_effect=smtplib.SMTPException("down"),
+        with (
+            mock.patch(
+                "allauth.account.adapter.DefaultAccountAdapter.send_mail",
+                side_effect=smtplib.SMTPException("down"),
+            ),
+            self.assertRaises(CommandError),
         ):
-            with self.assertRaises(CommandError):
-                run("--invite")
+            run("--invite")
         self.assertTrue(User.objects.filter(pk=self.legacy.pk).exists())
         self.assertFalse(PendingSignup.objects.exists())
 

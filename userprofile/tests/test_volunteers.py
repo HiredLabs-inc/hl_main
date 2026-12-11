@@ -1,7 +1,7 @@
 """Volunteer accounts: invites, the volunteer home, and volunteers left out of
 the participant lists."""
 
-from datetime import datetime, timezone as dt_timezone
+from datetime import UTC, datetime
 from unittest import mock
 
 from allauth.account.models import EmailAddress
@@ -17,7 +17,7 @@ from userprofile import purge, reminders, volunteers
 from userprofile.models import Profile, VolunteerInvite
 
 from .test_onboarding import PASSWORD, verified_user
-from .test_service_doc import MEDIA_ROOT, reviewer
+from .test_service_doc import MEDIA_ROOT
 
 INVITES = reverse("staff_volunteers")
 HOME = reverse("volunteer_home")
@@ -145,7 +145,7 @@ class ParticipantListsTest(TestCase):
         val.save()
         self.assertNotIn(
             val,
-            purge.legacy_unverified_users(datetime(2100, 1, 1, tzinfo=dt_timezone.utc)),
+            purge.legacy_unverified_users(datetime(2100, 1, 1, tzinfo=UTC)),
         )
 
 

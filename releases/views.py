@@ -1,17 +1,18 @@
+from django.db.models import Count, Q
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils import timezone
 from django.views.generic import (
-    ListView,
-    DetailView,
     CreateView,
+    DetailView,
+    ListView,
     TemplateView,
     UpdateView,
 )
-from django.db.models import Count, Q
+
 from userprofile.guards import AppPermissionRequiredMixin
 
-from .models import Release, App, Note, Feedback
+from .models import App, Feedback, Note, Release
 
 
 # Gated by any releases permission, managed in Django admin.

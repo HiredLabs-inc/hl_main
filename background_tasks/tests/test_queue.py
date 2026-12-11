@@ -45,6 +45,5 @@ class WorkTaskTest(TransactionTestCase):
 
     def test_unknown_or_missing_task_is_404(self):
         for task_id in ("999", "abc", ""):
-            with self.subTest(task_id=task_id):
-                with self.assertRaises(Http404):
-                    work_task(self.request(task_id), lambda: None)
+            with self.subTest(task_id=task_id), self.assertRaises(Http404):
+                work_task(self.request(task_id), lambda: None)

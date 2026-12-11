@@ -1,16 +1,14 @@
 import logging
 from typing import Any
 
-from django import forms
-from django.core.exceptions import BadRequest
-from django.utils.translation import gettext as _
-from django.conf import settings
-
 from allauth.account.adapter import get_adapter
 from allauth.account.forms import ResetPasswordForm
-from userprofile.va_api import VAApiException, confirm_veteran_status
+from django import forms
+from django.conf import settings
+from django.utils.translation import gettext as _
+
 from . import turnstile
-from .models import Profile, VeteranProfile, Comment
+from .models import Comment, Profile, VeteranProfile
 
 logger = logging.getLogger(__name__)
 
