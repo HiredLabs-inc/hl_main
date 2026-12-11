@@ -1,8 +1,8 @@
 from .base import *
 
 SECRET_KEY = "doesntmatterdfklmasdlkfmsdaf"
-GCP_PROJECT_ID = os.environ.get("GCP_PROJECT_ID", "")
-VA_API_KEY = os.environ.get("VA_API_KEY")
+GCP_PROJECT_ID = env("GCP_PROJECT_ID", default="")
+VA_API_KEY = env("VA_API_KEY", default=None)
 
 # MEDIA_ROOT = os.path.join(BASE_DIR, "media/")
 # MEDIA_URL = "media/"
@@ -22,7 +22,7 @@ DATABASES = {
         "NAME": "postgres",
         "USER": "postgres",
         "PASSWORD": "postgres",
-        "HOST": os.environ.get("POSTGRES_HOST", "db"),
+        "HOST": env("POSTGRES_HOST", default="db"),
     }
 }
 
@@ -50,8 +50,8 @@ EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 # EMAIL_PORT = 587
 # EMAIL_USE_TLS = True
 # DEFAULT_FROM_EMAIL = "info@hiredlabs.org"
-# EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER")
-# EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD")
+# EMAIL_HOST_USER = env("EMAIL_HOST_USER")
+# EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD")
 
 # CACHES = {
 #     "default": {

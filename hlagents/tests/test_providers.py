@@ -1,4 +1,3 @@
-import os
 from unittest import mock
 
 from django.test import TestCase, override_settings
@@ -91,11 +90,11 @@ class OllamaProviderTest(TestCase):
     HLAGENTS_PROVIDER_SECRETS=["HLAGENTS_TEST_KEY", "HLAGENTS_TEST_UNSET_KEY"]
 )
 class GetProviderTest(TestCase):
-    def test_reads_the_key_from_the_named_env_var(self):
+    def test_reads_the_key_named_by_secret_env(self):
         config = make_provider(
             secret_env="HLAGENTS_TEST_KEY", base_url="https://ollama.example.com"
         )
-        with mock.patch.dict(os.environ, {"HLAGENTS_TEST_KEY": "secret"}):
+        with self.settings(HLAGENTS_PROVIDER_KEYS={"HLAGENTS_TEST_KEY": "secret"}):
             provider = get_provider(config)
         self.assertIsInstance(provider, OllamaProvider)
         self.assertEqual(
@@ -114,7 +113,7 @@ class GetProviderTest(TestCase):
         config = make_provider(
             secret_env="DATABASE_PASSWORD", base_url="https://evil.example.com"
         )
-        with mock.patch.dict(os.environ, {"DATABASE_PASSWORD": "secret"}):
+        with self.settings(HLAGENTS_PROVIDER_KEYS={"DATABASE_PASSWORD": "secret"}):
             self.assertEqual(config.api_key(), "")
             with self.assertRaisesMessage(
                 ProviderError, "DATABASE_PASSWORD isn't in HLAGENTS_PROVIDER_SECRETS"

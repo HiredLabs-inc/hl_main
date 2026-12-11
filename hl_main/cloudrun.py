@@ -9,7 +9,6 @@ server, so both URLs work without editing the secret.
 """
 
 import logging
-import os
 import urllib.request
 
 logger = logging.getLogger(__name__)
@@ -27,12 +26,12 @@ def _project_number():
         return response.read().decode().strip()
 
 
-def deterministic_host(region):
+def deterministic_host(service, region):
     """Host of this service's deterministic URL, or None outside a Cloud Run service.
 
-    K_SERVICE is set by Cloud Run services only (not jobs, which serve no requests).
+    Settings pass K_SERVICE as service; Cloud Run sets it for services only (not
+    jobs, which serve no requests).
     """
-    service = os.environ.get("K_SERVICE")
     if not service or not region:
         return None
     try:

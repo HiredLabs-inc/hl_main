@@ -29,6 +29,9 @@ env.read_env(
 )
 
 SECRET_KEY = env("DJANGO_SECRET_KEY")
+HLAGENTS_PROVIDER_KEYS = {
+    name: env(name, default="") for name in HLAGENTS_PROVIDER_SECRETS
+}
 VA_API_KEY = env("VA_API_KEY")
 SITE_ID = env.int("SITE_ID", default=1)
 TURNSTILE_SITE_KEY = env("TURNSTILE_SITE_KEY")
@@ -53,7 +56,7 @@ for _url in (CLOUDRUN_SERVICE_URL, CLOUDRUN_WORKER_URL):
         ALLOWED_HOSTS.append(urlparse(_url).netloc)
         CSRF_TRUSTED_ORIGINS.append(_url.rstrip("/"))
 GCP_REGION = env("GCP_REGION")
-_host = deterministic_host(GCP_REGION)
+_host = deterministic_host(env("K_SERVICE", default=None), GCP_REGION)
 if _host and _host not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append(_host)
     CSRF_TRUSTED_ORIGINS.append(f"https://{_host}")
