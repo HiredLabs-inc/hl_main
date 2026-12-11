@@ -5,7 +5,6 @@ provider without a deploy. Agent types (how a reply is parsed into leads) are
 code, in hlagents.agents.
 """
 
-import os
 from decimal import Decimal
 
 from django.conf import settings
@@ -55,7 +54,7 @@ class ProviderConfig(TrackedModel):
     def api_key(self):
         if self.secret_env not in settings.HLAGENTS_PROVIDER_SECRETS:
             return ""
-        return os.environ.get(self.secret_env, "")
+        return settings.HLAGENTS_PROVIDER_KEYS.get(self.secret_env, "")
 
     def key_problem(self):
         """Why the provider's key can't be used, or "" if it can (or none is needed)."""

@@ -15,16 +15,6 @@ from pathlib import Path
 
 from environ import Env
 
-# Utility function to get secrets from GCP Secret Manager
-# from hl_main.secret_loader import get_secrets
-
-# Load secrets from GCP Secret Manager
-# secrets = get_secrets()
-
-# Set environment variables
-# os.environ['GCP_REGION'] = secrets.get('GCP_REGION')
-# os.environ['CLOUDRUN_WORKER_URL'] = secrets.get('CLOUDRUN_WORKER_URL')
-
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -237,6 +227,10 @@ BOOTCAMP_DISCORD_URL = "https://discord.gg/at8z4NE2ZR"
 # The env vars a ProviderConfig may name as its key. The key is sent to the
 # provider's base_url, so the settings page can't point at other secrets.
 HLAGENTS_PROVIDER_SECRETS = ["OLLAMA_API_KEY"]
+# Their values; cloud.py rebuilds this after loading the app secret.
+HLAGENTS_PROVIDER_KEYS = {
+    name: env(name, default="") for name in HLAGENTS_PROVIDER_SECRETS
+}
 # Seconds an agent run may take. Cloud Tasks waits 10 minutes before retrying a
 # task, and the worker only starts queued runs, so a retry can't run one twice.
 HLAGENTS_RUN_TIME_LIMIT = 480
