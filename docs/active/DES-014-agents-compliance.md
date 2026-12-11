@@ -100,6 +100,10 @@ If we don't do this, agents follow rules the repo contradicts. Lint errors keep 
   | 10 profile and military-service fields | `userprofile/models.py` |
 
 - **CI:** add a `Lint` step (`ruff check .`) after `Format`, and remove the "not yet enforced" comments.
+- **Test output:** a passing `manage.py test` run prints only its dots and summary.
+  - Tests that trigger an expected error or warning log wrap the call in `assertLogs(<logger>, <level>)`. That keeps the traceback out of the output and checks that the error is logged. Affected: the boot camp mail failures (`bootcamp/tests/test_partners.py`, `test_schedule.py`), the hlagents provider and tool failures (`hlagents/tests/`), the volunteer invite failure (`userprofile/tests/test_volunteers.py`), the keyword analyzer fallback (`cold_apply`), and pypdf's `EOF marker not found` from a placeholder PDF.
+  - `cold_apply/static/scripts/keyword_analyzer/keyword_analyzer.py` prints `Keyword analysis completed successfully` in app code. It becomes a `logger.debug` call.
+  - `JobFactory.posted_at` (`cold_apply/tests/factories.py`) uses `Faker("date_time_this_year")` with no timezone, so every save warns about a naive datetime. It gets `tzinfo=timezone.utc`.
 
 ### 4. ruff in the dev image (decided)
 
@@ -164,7 +168,7 @@ Each stage gets its own branch from `develop` and its own PR. Branches after C1 
 - [x] **C1 Docs system** (`docs/DES-014-docs-system`): §1 (`AGENTS.md`, with the pre-push line once C4 lands), §2 (renames, IDs, templates, indexes, bug docs, status markers, drift). Docs only.
 - [x] **C2 Hygiene** (`chore/DES-014-repo-hygiene`): §6 ignored files, `.env.example`, `main_static/`, design references; delete `cloudbuild.yaml`. Check that the image builds and serves static files.
 - [ ] **C3 Settings and tests** (`chore/DES-014-settings-and-tests`): §5 and §6 tests. Deploy to stage and smoke-test before prod.
-- [ ] **C4 Lint** (`chore/DES-014-lint`): §3 and §4, including the DJ001 migrations. Deploy to stage, check the migrations on a copy of prod data, and rebase open branches after it merges.
+- [ ] **C4 Lint** (`chore/DES-014-lint`): §3 (including test output) and §4, including the DJ001 migrations. Deploy to stage, check the migrations on a copy of prod data, and rebase open branches after it merges.
 - [ ] **C5 Docstrings** (`chore/DES-014-docstrings`): §7. After C4, so the two big cleanups don't conflict.
 - [ ] **C6 Cleanup:**
   - Delete `origin/stage`.
@@ -176,6 +180,7 @@ C1 and C2 are independent. C3 goes before C4 because C4 touches the most files.
 
 - `ruff format --check .` and `ruff check .` pass, including `D` after C5, and CI runs both.
 - `manage.py test` passes, and the test count goes up by the resume model tests.
+- After C4, a passing `manage.py test` run shows no tracebacks, log lines or warnings, only dots and the summary.
 - `grep -rnE "os\.environ|os\.getenv" --include=*.py .` (excluding `venv`) finds only the §1 exceptions.
 - `grep -rnE "(IDEA|DES|BUG)-[0-9]{3}|docs/|TARGET_DESIGN"` over code, templates and config finds nothing.
 - `git ls-files | grep -E '^\.env|sqlite3|staticfiles/|main_static/'` lists only `.env.example`.
@@ -214,3 +219,4 @@ None. One thing waits on Jeff: approving the GCP deletion list (C6).
 - 2026-12-11 — C2 built on `chore/DES-014-repo-hygiene` (PR #77):
   - Untracking `main_static/` showed that tests need the static files manifest, because they run with DEBUG off. CI now runs `collectstatic` before the tests, and the pre-push line in `AGENTS.md` and README does too.
   - Three ID mentions stay in migration data (an `Activity` note and two Nurture descriptions in `pipeline/0002`), because they're stored in prod rows. The C2 verification grep finds only these.
+- 2026-12-11 — At Jeff's request, C4 also cleans up test output: tests capture expected error logs with `assertLogs`, the keyword analyzer's `print` becomes a log call, and `JobFactory.posted_at` gets a timezone. The grpcio upgrade that `google-auth` warns about is its own item, DES-018.
