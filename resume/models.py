@@ -11,11 +11,11 @@ class Overview(models.Model):
     participant = models.ForeignKey("cold_apply.Participant", on_delete=models.CASCADE)
     auto_generated = models.BooleanField(default=False)
 
-    def get_absolute_url(self):
-        return reverse("cold_apply:overview_detail", kwargs={"pk": self.pk})
-
     def __str__(self):
         return self.title.title
+
+    def get_absolute_url(self):
+        return reverse("cold_apply:overview_detail", kwargs={"pk": self.pk})
 
 
 class Organization(models.Model):
@@ -39,12 +39,12 @@ class Organization(models.Model):
         related_name="+",
     )
 
-    def __str__(self):
-        return f"{self.name}"
-
     class Meta:
         verbose_name_plural = "Organizations"
         ordering = ["name"]
+
+    def __str__(self):
+        return f"{self.name}"
 
 
 class Position(models.Model):
@@ -59,12 +59,12 @@ class Position(models.Model):
         related_name="+",
     )
 
-    def __str__(self):
-        return f"{self.title}"
-
     class Meta:
         verbose_name_plural = "Positions"
         ordering = ["title"]
+
+    def __str__(self):
+        return f"{self.title}"
 
 
 class Degree(models.Model):
@@ -98,11 +98,11 @@ class Experience(models.Model):
     position = models.ForeignKey(Position, on_delete=models.PROTECT)
     participant = models.ForeignKey("cold_apply.Participant", on_delete=models.CASCADE)
 
-    def __str__(self):
-        return f"{self.org}: {self.position} - {self.start_date} - {self.end_date or 'Present'}"
-
     class Meta:
         ordering = ["-start_date"]
+
+    def __str__(self):
+        return f"{self.org}: {self.position} - {self.start_date} - {self.end_date or 'Present'}"
 
 
 class Bullet(models.Model):
@@ -136,13 +136,13 @@ class Education(models.Model):
         max_length=50,
     )
 
+    def __str__(self):
+        return f"{self.org}: {self.degree} in {self.concentration} {self.get_status_display()}"
+
     def get_status_display(self):
         return (
             "(in progress)" if self.status == self.EducationStatus.IN_PROGRESS else ""
         )
-
-    def __str__(self):
-        return f"{self.org}: {self.degree} in {self.concentration} {self.get_status_display()}"
 
 
 class CertProjectActivity(models.Model):

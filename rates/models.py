@@ -10,12 +10,12 @@ class Skill(models.Model):
     name = models.CharField(max_length=50)
     base = models.DecimalField(max_digits=8, decimal_places=2, default=0.00)
 
-    def __str__(self):
-        return f"{self.name}"
-
     class Meta:
         verbose_name_plural = "Skills"
         ordering = ["name"]
+
+    def __str__(self):
+        return f"{self.name}"
 
 
 class Country(models.Model):
@@ -46,15 +46,15 @@ class RateRequest(models.Model):
     rate = models.DecimalField(max_digits=8, decimal_places=2, default=0.00)
     time_stamp = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        verbose_name_plural = "Rate Requests"
+        ordering = ["-time_stamp"]
+
     def __str__(self):
         return (
             f"{self.skill}, {self.level}, {self.employer_country}, {self.worker_country}, "
             f"{self.rate}, {self.time_stamp}"
         )
-
-    class Meta:
-        verbose_name_plural = "Rate Requests"
-        ordering = ["-time_stamp"]
 
 
 class RateResponse(models.Model):
