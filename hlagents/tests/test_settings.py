@@ -128,7 +128,8 @@ class AgentSettingsTest(SettingsTestCase):
         self.assertEqual(provider.calls[0]["model"], "bigger-model")
         self.assertEqual(
             provider.calls[0]["tools"][0]["function"]["description"],
-            "Search for grants. Snippets leave out links and email addresses: read the page for those.",
+            "Search for grants. Snippets leave out links and email addresses: "
+            "read the page for those.",
         )
         old_run.refresh_from_db()
         self.assertEqual(old_run.model, "test-model")

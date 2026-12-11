@@ -17,8 +17,9 @@ from hlagents.providers import ProviderError
 from hlagents.tests.fakes import FakeProvider, answer
 
 DESCRIPTION = (
-    "We're hiring a Software Engineer. You'll write Python, Java and C++, conduct code reviews, "
-    "and keep a valid security clearance. Great benefits and an equal opportunity employer."
+    "We're hiring a Software Engineer. You'll write Python, Java and C++, conduct "
+    "code reviews, and keep a valid security clearance. Great benefits and an "
+    "equal opportunity employer."
 )
 
 

@@ -80,14 +80,21 @@ def session_view(request, pk):
         messages.success(request, "Saved the session.")
         if changes and request.POST.get("notify") == "1":
             result = sessions.send_update(session, changes, request.user)
-            text = f"Emailed {result.sent} confirmed {'person' if result.sent == 1 else 'people'} about the change."
+            text = (
+                f"Emailed {result.sent} confirmed "
+                f"{'person' if result.sent == 1 else 'people'} about the change."
+            )
             if result.skipped:
-                text += f" {result.skipped} weren't emailed (paused, do not contact, or applicant emails are off)."
+                text += (
+                    f" {result.skipped} weren't emailed (paused, do not contact, "
+                    "or applicant emails are off)."
+                )
             if result.failed:
                 messages.error(
                     request,
-                    f"{result.failed} update email{'s' if result.failed != 1 else ''} didn't send. "
-                    "Try Send now on their person page.",
+                    f"{result.failed} update "
+                    f"email{'s' if result.failed != 1 else ''} didn't send. Try "
+                    "Send now on their person page.",
                 )
             messages.success(request, text)
         return redirect("bootcamp:session", session.pk)
@@ -137,7 +144,10 @@ def give_seats_view(request, pk):
     if seated:
         messages.success(
             request,
-            f"Gave {seated} seat{'s' if seated != 1 else ''}. Their commitment requests follow"
+            (
+                f"Gave {seated} seat{'s' if seated != 1 else ''}. Their commitment "
+                "requests follow"
+            )
             + (
                 " now."
                 if session.applicant_emails_enabled

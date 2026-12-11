@@ -303,7 +303,10 @@ class Activity(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.person or self.lead}: {self.get_kind_display()} ({self.created_at:%Y-%m-%d})"
+        return (
+            f"{self.person or self.lead}: {self.get_kind_display()} "
+            f"({self.created_at:%Y-%m-%d})"
+        )
 
     @property
     def is_contact(self):

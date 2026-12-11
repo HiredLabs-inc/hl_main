@@ -102,7 +102,10 @@ class Experience(models.Model):
         ordering = ["-start_date"]
 
     def __str__(self):
-        return f"{self.org}: {self.position} - {self.start_date} - {self.end_date or 'Present'}"
+        return (
+            f"{self.org}: {self.position} - {self.start_date} - "
+            f"{self.end_date or 'Present'}"
+        )
 
 
 class Bullet(models.Model):
@@ -137,7 +140,10 @@ class Education(models.Model):
     )
 
     def __str__(self):
-        return f"{self.org}: {self.degree} in {self.concentration} {self.get_status_display()}"
+        return (
+            f"{self.org}: {self.degree} in {self.concentration} "
+            f"{self.get_status_display()}"
+        )
 
     def get_status_display(self):
         return (

@@ -91,7 +91,8 @@ class Command(BaseCommand):
                 )
 
         self.stdout.write(
-            "\nmodel | status | steps | tool calls | searches | tokens | seconds | result"
+            "\nmodel | status | steps | tool calls | searches | tokens | seconds "
+            "| result"
         )
         for row in rows:
             self.stdout.write(" | ".join(str(value) for value in row))
@@ -112,8 +113,9 @@ class Command(BaseCommand):
                 seconds = round(time.monotonic() - started)
                 for lead in run.leads.order_by("pk"):
                     self.stdout.write(
-                        f"  {lead} | {lead.contact_email or lead.url} | {lead.funding_amount} | "
-                        f"{lead.application_deadline} | {lead.justification}"
+                        f"  {lead} | {lead.contact_email or lead.url} | "
+                        f"{lead.funding_amount} | {lead.application_deadline} | "
+                        f"{lead.justification}"
                     )
                 if run.error:
                     self.stdout.write(f"  error: {run.error}")

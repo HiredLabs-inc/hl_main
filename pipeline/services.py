@@ -280,7 +280,8 @@ def reopen(enrollment: Enrollment, actor, reason="") -> Enrollment:
             enrollment.save(update_fields=["status", "ended_at", "updated_at"])
     except IntegrityError as e:
         raise AlreadyEnrolled(
-            f"{enrollment.label} already has an open {enrollment.flow} enrollment, so this one can't be reopened."
+            f"{enrollment.label} already has an open {enrollment.flow} enrollment, "
+            "so this one can't be reopened."
         ) from e
     _record(
         enrollment,
@@ -344,7 +345,8 @@ def complete_triage(intake: Enrollment, flows, actor, assignee=None):
     _check_open(intake)
     if not can_leave_step(actor, intake.current_step):
         raise PermissionDenied(
-            f"Moving someone off {intake.current_step.title} needs {intake.current_step.required_permission}."
+            f"Moving someone off {intake.current_step.title} needs "
+            f"{intake.current_step.required_permission}."
         )
     if assignee is None:
         raise ValidationError("Choose who to assign.")

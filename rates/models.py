@@ -52,8 +52,8 @@ class RateRequest(models.Model):
 
     def __str__(self):
         return (
-            f"{self.skill}, {self.level}, {self.employer_country}, {self.worker_country}, "
-            f"{self.rate}, {self.time_stamp}"
+            f"{self.skill}, {self.level}, {self.employer_country}, "
+            f"{self.worker_country}, {self.rate}, {self.time_stamp}"
         )
 
 

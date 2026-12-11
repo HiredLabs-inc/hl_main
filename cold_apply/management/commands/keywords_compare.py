@@ -28,7 +28,10 @@ class Rollback(Exception):
 
 
 class Command(BaseCommand):
-    help = "Print the old and LLM keywords side by side for some jobs, without saving either."
+    help = (
+        "Print the old and LLM keywords side by side for some jobs, without "
+        "saving either."
+    )
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -73,14 +76,16 @@ class Command(BaseCommand):
             pass
 
         self.stdout.write(
-            "\njob | words | returned (1/2/3 words) | kept | rows | seconds | tokens in, out | result"
+            "\njob | words | returned (1/2/3 words) | kept | rows | seconds | "
+            "tokens in, out | result"
         )
         for row in rows:
             self.stdout.write(" | ".join(str(value) for value in row))
 
     def _compare(self, job, task):
         self.stdout.write(
-            f"\n== Job {job.pk}: {job.title} at {job.company} ({len(job.description.split())} words)"
+            f"\n== Job {job.pk}: {job.title} at {job.company} "
+            f"({len(job.description.split())} words)"
         )
         old = fallback_keywords(job.description)
         started = time.monotonic()

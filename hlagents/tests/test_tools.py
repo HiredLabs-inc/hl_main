@@ -190,8 +190,9 @@ class ReadPageTest(SimpleTestCase):
         self.assertEqual(
             page["content"],
             (
-                "Grants\nHome (https://a.org/)\nApply by June 1 on our form (https://a.org/apply) .\nhttps://a.org/x\n"
-                "Write to Jo (mailto:jo@a.org)\nor call."
+                "Grants\nHome (https://a.org/)\nApply by June 1 on our form "
+                "(https://a.org/apply) .\nhttps://a.org/x\nWrite to Jo "
+                "(mailto:jo@a.org)\nor call."
             ),
         )
         self.assertFalse(page["truncated"])

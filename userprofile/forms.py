@@ -189,7 +189,10 @@ class ProfileForm(forms.ModelForm):
                 attrs={
                     "rows": 3,
                     "class": "form-control",
-                    "placeholder": "Please list any special training or certifications that you have or are working towards.",
+                    "placeholder": (
+                        "Please list any special training or certifications that "
+                        "you have or are working towards."
+                    ),
                 }
             ),
             "location": forms.TextInput(
@@ -213,7 +216,10 @@ class ProfileForm(forms.ModelForm):
                 attrs={
                     "rows": 3,
                     "class": "form-control",
-                    "placeholder": "Please list any preferences you have for your next job (e.g. location, industry, hours, level, etc.).",
+                    "placeholder": (
+                        "Please list any preferences you have for your next job "
+                        "(e.g. location, industry, hours, level, etc.)."
+                    ),
                 }
             ),
         }

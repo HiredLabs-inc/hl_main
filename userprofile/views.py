@@ -138,7 +138,10 @@ def notify_comment(request, comment):
     message = EmailMessage(
         # A newline in a header is rejected, so flatten the name
         subject=f"New comment from {' '.join(comment.name.split())}",
-        body=f"{comment.name} <{comment.email}> wrote:\n\n{comment.comment}\n\nIn admin: {admin_url}\n",
+        body=(
+            f"{comment.name} <{comment.email}> wrote:\n\n{comment.comment}\n\nIn "
+            f"admin: {admin_url}\n"
+        ),
         to=settings.COMMENT_NOTIFICATION_EMAILS,
         reply_to=[comment.email],
     )
@@ -191,7 +194,8 @@ def formerly_incarcerated_verify_view(request, participant_id):
     if enrollment is None:
         messages.error(
             request,
-            "They aren't waiting for formerly incarcerated status review, so nothing was moved.",
+            "They aren't waiting for formerly incarcerated status review, so "
+            "nothing was moved.",
         )
     else:
         messages.success(

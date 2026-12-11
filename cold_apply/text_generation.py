@@ -55,14 +55,20 @@ def generate_overview(position: Position, job: Job = None, user=None) -> str:
 def generate_bullets(
     experience: Experience, skills: list[Skill] = None, quantity=1, user=None
 ) -> list[str]:
-    message = f"Write {quantity} bullet point{'s' if quantity != 1 else ''} for this work experience heading:\n{experience.position.title}"
+    message = (
+        f"Write {quantity} bullet point{'s' if quantity != 1 else ''} for this "
+        f"work experience heading:\n{experience.position.title}"
+    )
     if skills:
         skills_list = "\n".join(skill.title for skill in skills)
         message += f"\n\nFocus on these skills:\n{skills_list}"
     existing = [bullet.text for bullet in experience.bullet_set.all()]
     if existing:
         existing_list = "\n".join(existing)
-        message += f"\n\nBullet points already written for this experience (don't repeat them):\n{existing_list}"
+        message += (
+            "\n\nBullet points already written for this experience (don't repeat "
+            f"them):\n{existing_list}"
+        )
 
     bullets = parse_bullets(generate_text("resume_bullets", message, user))
     if not bullets:

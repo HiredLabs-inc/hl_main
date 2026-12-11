@@ -56,8 +56,9 @@ if __name__ == "__main__":
 
     spacer = "*" * 50
     cli_statement = (
-        f"\n{spacer}\nRecommended rate for a level {reco['level']} {reco['title']} in zone {reco['zone']} is"
-        f":\n\nhigh: {reco['high']}\nmid: {reco['mid']}\nlow: {reco['low']}\n\nGenerated: {reco['now']}\n{spacer}"
+        f"\n{spacer}\nRecommended rate for a level {reco['level']} {reco['title']} "
+        f"in zone {reco['zone']} is:\n\nhigh: {reco['high']}\nmid: {reco['mid']}\n"
+        f"low: {reco['low']}\n\nGenerated: {reco['now']}\n{spacer}"
     )
 
     print(cli_statement)

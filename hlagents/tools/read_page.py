@@ -21,7 +21,10 @@ MAX_BYTES = 3_000_000
 TIMEOUT = 20
 MAX_REDIRECTS = 5
 # Many sites refuse requests that don't look like a browser's
-USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+USER_AGENT = (
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
+    "Chrome/130.0 Safari/537.36"
+)
 HTML_TYPES = ("text/html", "application/xhtml+xml")
 # Tags with no readable text
 DROPPED_TAGS = ("script", "style", "noscript", "template", "svg", "iframe")
@@ -191,8 +194,8 @@ def read_page(url: str) -> dict:
 READ_PAGE = Tool(
     name="read_page",
     description=(
-        "Read a web page's or PDF's text, with its links and email addresses, to check details a search snippet "
-        "doesn't show."
+        "Read a web page's or PDF's text, with its links and email addresses, to "
+        "check details a search snippet doesn't show."
     ),
     parameters={
         "type": "object",

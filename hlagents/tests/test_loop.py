@@ -91,7 +91,8 @@ class RunAgentTest(TestCase):
         )
         self.assertEqual(
             call["tools"][0]["function"]["description"],
-            "Search for grants. Snippets leave out links and email addresses: read the page for those.",
+            "Search for grants. Snippets leave out links and email addresses: "
+            "read the page for those.",
         )
         self.assertEqual(
             call["messages"][1], {"role": "user", "content": "Find 2 things."}
@@ -494,7 +495,8 @@ class CreateRunTest(TestCase):
         self.assertEqual(note["note"], "Already known")
         self.assertEqual(
             note["content"],
-            "We already know these funders. Don't return them again:\n- Bolt Giving\n- Acme Foundation",
+            "We already know these funders. Don't return them again:\n- Bolt "
+            "Giving\n- Acme Foundation",
         )
 
     def test_outreach_known_leads_list_emails(self):
@@ -511,7 +513,8 @@ class CreateRunTest(TestCase):
         )
         self.assertEqual(
             services.known_leads_hint(Lead.Kind.OUTREACH),
-            "We already know these people. Don't return them again:\n- pat@dav.org (Pat Rivera, DAV)\n- x@vso.org",
+            "We already know these people. Don't return them again:\n- "
+            "pat@dav.org (Pat Rivera, DAV)\n- x@vso.org",
         )
 
     def test_no_known_leads_no_note(self):

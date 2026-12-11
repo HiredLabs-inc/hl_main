@@ -148,7 +148,8 @@ class BulletCreateForm(forms.ModelForm):
         quantity = self.cleaned_data["quantity"]
         if self.fields["quantity"].required and quantity > self.remaning_bullet_count:
             raise forms.ValidationError(
-                f"Only {self.remaning_bullet_count} bullets remaining of {Bullet.MAX_PER_PARTICIPANT} limit."
+                f"Only {self.remaning_bullet_count} bullets remaining of "
+                f"{Bullet.MAX_PER_PARTICIPANT} limit."
             )
         return quantity
 

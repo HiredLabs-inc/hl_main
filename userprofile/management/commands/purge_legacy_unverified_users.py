@@ -55,12 +55,14 @@ class Command(BaseCommand):
         if export:
             self.export(users, export)
         self.stdout.write(
-            f"{total} legacy account(s) joined before {before}; handling {len(users)} this run."
+            f"{total} legacy account(s) joined before {before}; handling "
+            f"{len(users)} this run."
         )
         if dry_run:
             for user in users:
                 self.stdout.write(
-                    f"would {'invite and ' if invite else ''}delete {user.email} (joined {user.date_joined:%Y-%m-%d})"
+                    f"would {'invite and ' if invite else ''}delete {user.email} "
+                    f"(joined {user.date_joined:%Y-%m-%d})"
                 )
             return
 

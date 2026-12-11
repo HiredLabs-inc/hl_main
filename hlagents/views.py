@@ -293,8 +293,8 @@ def import_view(request):
             counts = services.import_partners(partners, request.user)
             messages.success(
                 request,
-                f"Imported {len(partners)} partners: {counts['created']} new, {counts['updated']} updated, "
-                f"{counts['unchanged']} unchanged.",
+                f"Imported {len(partners)} partners: {counts['created']} new, "
+                f"{counts['updated']} updated, {counts['unchanged']} unchanged.",
             )
             return redirect(f"{reverse('hlagents:leads')}?kind=outreach&source=import")
     return render(request, "hlagents/import.html", {"form": form})

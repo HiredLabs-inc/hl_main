@@ -20,7 +20,10 @@ from hlagents.tools import SUGGESTIONS, TOOLS, tool_schema
 logger = logging.getLogger(__name__)
 
 
-WRAP_UP = "You're at the step limit. Give your final answer now, with what you've found so far."
+WRAP_UP = (
+    "You're at the step limit. Give your final answer now, with what you've found "
+    "so far."
+)
 RETRY = "Your reply wasn't a valid JSON list ({error}). Reply with only the JSON list."
 CORRECT = (
     "These candidates weren't saved:\n{rejected}\n\n"

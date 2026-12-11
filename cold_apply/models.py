@@ -125,7 +125,10 @@ class WeightedBullet(models.Model):
         ordering = ["-weight"]
 
     def __str__(self):
-        return f"{self.participant.name}: {self.position.title} {self.bullet.text} ({self.weight})"
+        return (
+            f"{self.participant.name}: {self.position.title} {self.bullet.text} "
+            f"({self.weight})"
+        )
 
     @property
     def weight_display(self):

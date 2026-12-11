@@ -427,7 +427,8 @@ class MoveCardTest(BoardTestCase):
         self.assertEqual(response["HX-Board-Card"], "true")
         self.assertContains(
             response,
-            f'id="card-{self.mine.pk}" data-board-card data-step="{self.third.pk}" data-board-moved',
+            f'id="card-{self.mine.pk}" data-board-card data-step="{self.third.pk}" '
+            "data-board-moved",
         )
         self.assertEqual(
             response.context["step_counts"], {self.first.pk: 2, self.third.pk: 1}

@@ -128,7 +128,8 @@ class GeminiProviderTest(TestCase):
         self.assertEqual([d.name for d in declarations], ["web_search", "read_page"])
         self.assertEqual(
             declarations[0].description,
-            "Search for grants. Snippets leave out links and email addresses: read the page for those.",
+            "Search for grants. Snippets leave out links and email addresses: "
+            "read the page for those.",
         )
         self.assertEqual(
             declarations[0].parameters_json_schema, tools[0]["function"]["parameters"]

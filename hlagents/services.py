@@ -142,7 +142,10 @@ def cap_problem(run=None):
     """Why no run can start, or this run can't continue, under the cost caps; or ""."""
     limits = AgentLimits.get()
     if spent_today() >= limits.daily_cost_cap:
-        return f"Today's agent runs and tasks have reached the ${limits.daily_cost_cap} daily cap."
+        return (
+            "Today's agent runs and tasks have reached the "
+            f"${limits.daily_cost_cap} daily cap."
+        )
     if run is not None and run.cost >= limits.run_cost_cap:
         return f"This run has reached the ${limits.run_cost_cap} run cap."
     return ""

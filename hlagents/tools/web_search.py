@@ -69,7 +69,10 @@ def web_search(query: str, max_results: int = MAX_RESULTS) -> dict:
 
 WEB_SEARCH = Tool(
     name="web_search",
-    description="Search the web with Google. Returns each result's title, URL and what it says about the query.",
+    description=(
+        "Search the web with Google. Returns each result's title, URL and what it "
+        "says about the query."
+    ),
     note="Snippets leave out links and email addresses: read the page for those.",
     parameters={
         "type": "object",

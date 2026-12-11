@@ -198,7 +198,8 @@ class InviteTest(InviteTestCase):
             self.invite(groups=[reviewers.pk]).context["form"],
             "groups",
             [
-                f"Select a valid choice. {reviewers.pk} is not one of the available choices."
+                f"Select a valid choice. {reviewers.pk} is not one of the "
+                "available choices."
             ],
         )
 

@@ -102,9 +102,17 @@ class AgentConfigForm(forms.ModelForm):
             "max_iterations": "Most steps per run",
         }
         help_texts = {
-            "model": "As the provider names it, e.g. gemma4:31b. Takes effect on the next run.",
-            "system_prompt": "Tells the agent what to find and to reply with only a JSON list of the type's fields.",
-            "max_iterations": "Model calls per run or follow-up before it stops without an answer.",
+            "model": (
+                "As the provider names it, e.g. gemma4:31b. Takes effect on the "
+                "next run."
+            ),
+            "system_prompt": (
+                "Tells the agent what to find and to reply with only a JSON list "
+                "of the type's fields."
+            ),
+            "max_iterations": (
+                "Model calls per run or follow-up before it stops without an answer."
+            ),
             "active": "Inactive agents aren't shown on the Agents page.",
         }
         widgets = {
@@ -175,8 +183,11 @@ class ProviderConfigForm(forms.ModelForm):
     secret_env = forms.ChoiceField(
         label="API key",
         required=False,
-        help_text="The env var (a Secret Manager secret on Cloud Run) that holds the key. Add names in "
-        "HLAGENTS_PROVIDER_SECRETS. Keys are never stored here.",
+        help_text=(
+            "The env var (a Secret Manager secret on Cloud Run) that holds the "
+            "key. Add names in HLAGENTS_PROVIDER_SECRETS. Keys are never stored "
+            "here."
+        ),
     )
     input_cost_per_mtok = forms.DecimalField(
         label="Input $ per million tokens", min_value=0, decimal_places=4
@@ -187,7 +198,10 @@ class ProviderConfigForm(forms.ModelForm):
     models = forms.CharField(
         required=False,
         widget=forms.Textarea(attrs={"rows": 4}),
-        help_text="One per line, as the provider names it. People who run agents can pick these on the Agents page.",
+        help_text=(
+            "One per line, as the provider names it. People who run agents can "
+            "pick these on the Agents page."
+        ),
     )
 
     class Meta:
@@ -205,9 +219,14 @@ class ProviderConfigForm(forms.ModelForm):
         ]
         labels = {"base_url": "Base URL"}
         help_texts = {
-            "base_url": "Ollama only. Leave blank for Ollama Cloud. The API key is sent here.",
-            "location": f"Gemini only: the Vertex AI location. Leave blank for {settings.GEMINI_LOCATION}. "
-            "Gemini uses the server's Google credentials, so it needs no API key.",
+            "base_url": (
+                "Ollama only. Leave blank for Ollama Cloud. The API key is sent here."
+            ),
+            "location": (
+                "Gemini only: the Vertex AI location. Leave blank for "
+                f"{settings.GEMINI_LOCATION}. Gemini uses the server's Google "
+                "credentials, so it needs no API key."
+            ),
             "active": "Agents can't start runs on an inactive provider.",
         }
 
@@ -239,11 +258,20 @@ class TaskConfigForm(forms.ModelForm):
         model = TaskConfig
         fields = ["provider", "model", "instructions", "options", "active"]
         help_texts = {
-            "model": "As the provider names it, e.g. gemini-3.8-flash or gemma4:31b. Takes effect on the next call.",
-            "instructions": "The system prompt. The app adds what to write about (a job title, skills, keywords).",
+            "model": (
+                "As the provider names it, e.g. gemini-3.8-flash or gemma4:31b. "
+                "Takes effect on the next call."
+            ),
+            "instructions": (
+                "The system prompt. The app adds what to write about (a job "
+                "title, skills, keywords)."
+            ),
             "options": "JSON. Any of temperature, top_p, top_k, max_output_tokens and thinking_budget (Gemini), "
             'e.g. {"temperature": 0.5, "max_output_tokens": 1024}.',
-            "active": "An inactive task fails every call with a message, instead of calling the provider.",
+            "active": (
+                "An inactive task fails every call with a message, instead of "
+                "calling the provider."
+            ),
         }
         widgets = {
             "instructions": forms.Textarea(
@@ -296,9 +324,10 @@ class LimitsForm(forms.ModelForm):
         ].help_text = (
             "A run, with its follow-ups, stops when its estimated cost gets here."
         )
-        self.fields[
-            "daily_cost_cap"
-        ].help_text = "No run starts or continues, and no task runs, once today's runs and tasks add up to this."
+        self.fields["daily_cost_cap"].help_text = (
+            "No run starts or continues, and no task runs, once today's runs and "
+            "tasks add up to this."
+        )
         for name in TOOLS:
             self.fields[_tool_cost_field(name)] = forms.DecimalField(
                 label=f"{name} $ per call",

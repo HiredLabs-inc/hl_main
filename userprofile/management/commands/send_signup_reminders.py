@@ -38,7 +38,8 @@ class Command(BaseCommand):
                 reminders.logger.exception("Reminder to %s failed", email)
                 failed.append(email)
         self.stdout.write(
-            f"{len(jobs) - len(failed)} reminder(s) {'due' if dry_run else 'sent'}, {len(failed)} failed"
+            f"{len(jobs) - len(failed)} reminder(s) "
+            f"{'due' if dry_run else 'sent'}, {len(failed)} failed"
         )
         expired = reminders.expired_pending()
         if dry_run:
