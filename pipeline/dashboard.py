@@ -83,8 +83,8 @@ class DashboardFilters(forms.Form):
         else:
             del self.fields["session"]
             del self.fields["attention"]
-        for field in self.visible_fields():
-            field.field.widget.attrs["class"] = "staff-field"
+        for bound in self.visible_fields():
+            bound.field.widget.attrs["class"] = "staff-field"
         if "attention" in self.fields:
             self.fields["attention"].widget.attrs["class"] = (
                 "my-2 rounded border-hl-line text-hl-blue focus:ring-hl-blue"

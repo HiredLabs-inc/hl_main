@@ -4,6 +4,7 @@ from unittest import mock
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
+from django.db.models import ProtectedError
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -84,7 +85,7 @@ class AssignSessionTest(BootCampTestCase):
 
     def test_sessions_with_people_cant_be_deleted(self):
         bootcamp.assign_session(self.enrollment, self.march, self.staff)
-        with self.assertRaises(Exception), transaction.atomic():
+        with self.assertRaises(ProtectedError), transaction.atomic():
             self.march.delete()
 
 

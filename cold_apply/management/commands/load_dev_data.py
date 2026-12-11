@@ -66,5 +66,5 @@ class Command(BaseCommand):
             user = UserFactory(email=f"user{i}@email.com", password="password")
             participant = ParticipantFactory(user=user)
             print(participant.user.profile)
-            job = JobFactory(participant=participant)
+            JobFactory(participant=participant)
             services.enroll(user, Flow.objects.get(slug=flows[i]), actor=admin_user)

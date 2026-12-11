@@ -582,7 +582,7 @@ def weigh_bullets(bullets, job, keywords):
     for bullet in bullets:
         weight = weigh(bullet=bullet, jd_keywords=keywords)
 
-        weighted_bullet = hook_after_weighting(
+        hook_after_weighting(
             weight,
             participant_id=job.participant.id,
             position_id=job.title.id,
@@ -815,7 +815,7 @@ class ExperienceCreateView(ParticipantAccessMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.participant_id = self.kwargs["pk"]
-        experience = form.save()
+        form.save()
 
         return redirect(
             reverse(

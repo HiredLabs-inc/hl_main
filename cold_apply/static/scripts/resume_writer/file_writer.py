@@ -100,7 +100,6 @@ class PDF(FPDF):
             self.multi_cell(190, 5, overview, 0, "J")
             self.ln(4)
         elif section_title == "Professional Experience":
-            exp_count = len(context["experiences"])
             exp_counter = 0
             for exp in context["experiences"]:
                 exp_counter += 1

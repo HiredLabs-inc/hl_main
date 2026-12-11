@@ -66,7 +66,7 @@ class RunAgentTest(TestCase):
 
         leads = Lead.objects.order_by("dedupe_key")
         self.assertEqual(
-            [l.dedupe_key for l in leads], ["acme foundation", "bolt giving"]
+            [lead.dedupe_key for lead in leads], ["acme foundation", "bolt giving"]
         )
         acme = leads[0]
         self.assertEqual(

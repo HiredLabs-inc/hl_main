@@ -143,7 +143,7 @@ class _Turn:
                 settings.HLAGENTS_CALL_TIME_LIMIT, self.deadline - time.monotonic()
             )
             result = call_with_limit(
-                lambda: self.provider.chat(
+                lambda tools=tools: self.provider.chat(
                     model=run.model, messages=run.messages, tools=tools
                 ),
                 seconds,

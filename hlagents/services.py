@@ -453,14 +453,14 @@ def update_lead(lead: Lead, values: dict, actor) -> Lead:
     """Save edited fields and re-key the lead. Raises ValidationError if the
     edit makes it a duplicate or removes what it's keyed on."""
     changes = []
-    for field in EDITABLE_FIELDS[lead.kind]:
-        new = (values.get(field) or "").strip()
-        old = getattr(lead, field)
+    for name in EDITABLE_FIELDS[lead.kind]:
+        new = (values.get(name) or "").strip()
+        old = getattr(lead, name)
         if new != old:
             changes.append(
-                f"{field_label(field)}: {old or '(blank)'} → {new or '(blank)'}"
+                f"{field_label(name)}: {old or '(blank)'} → {new or '(blank)'}"
             )
-            setattr(lead, field, new)
+            setattr(lead, name, new)
     if not changes:
         return lead
 

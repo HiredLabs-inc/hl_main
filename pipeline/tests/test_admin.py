@@ -12,7 +12,7 @@ class PipelineAdminTest(TestCase):
             "super@example.com", "super@example.com", "password"
         )
         flow = Flow.objects.create(name="Intake", slug="test-intake")
-        step = Step.objects.create(
+        Step.objects.create(
             phase=Phase.objects.create(flow=flow, title="Applicants"), title="Triage"
         )
         self.enrollment = services.enroll(
