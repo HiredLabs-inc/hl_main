@@ -4,6 +4,8 @@ from .base import SUGGESTIONS, Tool, ToolError
 from .read_page import READ_PAGE
 from .web_search import WEB_SEARCH
 
+__all__ = ["SUGGESTIONS", "TOOLS", "Tool", "ToolError", "tool_schema"]
+
 TOOLS = {tool.name: tool for tool in (WEB_SEARCH, READ_PAGE)}
 
 

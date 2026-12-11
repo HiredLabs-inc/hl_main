@@ -1,6 +1,5 @@
 from datetime import timedelta
 
-# from django_q.tasks import async_task
 from django.contrib.auth.models import User
 from django.db import transaction
 from django.utils import timezone
@@ -288,21 +287,8 @@ def get_jobs_for_participant(
     except PlaywrightTimeoutError as ex:
         # scrape has unexpectedly failed
         # save the empty job search and re-raise the exception
-        # so django-q marks the task as failed
+        # so the task is marked as failed
         save_job_search(
             user_id, participant_id, [], search_query, keywords, date_posted
         )
         raise ex
-
-
-def q_get_jobs_for_participant(
-    *args,
-    **kwargs,
-):
-    # send task to cloud tasks
-    return async_task(
-        "cold_apply.jobs.get_jobs_for_participant",
-        *args,
-        **kwargs,
-        q_options={"max_retries": 1},
-    )

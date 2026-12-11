@@ -8,6 +8,14 @@ from .base import ChatProvider, ChatResult, ProviderError, call_with_limit
 from .gemini import GeminiProvider
 from .ollama import OllamaProvider
 
+__all__ = [
+    "ChatProvider",
+    "ChatResult",
+    "ProviderError",
+    "call_with_limit",
+    "get_provider",
+]
+
 PROVIDERS = {
     "ollama": OllamaProvider,
     "gemini": GeminiProvider,
