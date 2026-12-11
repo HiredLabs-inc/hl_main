@@ -12,8 +12,9 @@ license = { text = "GPL-3.0" }
 "Homepage" = "https://hiredlabs.org/"
 
 [tool.ruff]
-# The pinned requirements install on Python 3.10 and 3.11 (not 3.8, 3.9 or 3.12).
-target-version = "py311"
+# The pinned requirements install on Python 3.10 and 3.11 (not 3.8, 3.9 or 3.12);
+# the Docker image runs 3.10.
+target-version = "py310"
 line-length = 88
 extend-exclude = ["venv", "*.md"]  # ruff formats code blocks in Markdown; leave docs alone
 

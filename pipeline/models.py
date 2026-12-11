@@ -97,6 +97,7 @@ class Step(models.Model):
     required_permission = models.CharField(max_length=100, blank=True)
     # Who the step applies to, as a key the owning app interprets ("veteran",
     # "formerly_incarcerated", see userprofile/intake.py). Blank means everyone.
+    # The column defaults to "" in the database too, for migrations that predate it.
     applies_to = models.CharField(max_length=50, blank=True, default="")
     # A final step: enrollments can only be completed from one (e.g. Graduated)
     completes_flow = models.BooleanField(default=False)
