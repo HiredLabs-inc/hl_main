@@ -208,6 +208,6 @@ None. One thing waits on Jeff: approving the GCP deletion list (C6).
 - 2026-12-11 — C1 built on `docs/DES-014-docs-system`:
   - hotfix-01 became BUG-051, because BUG-050 was already taken.
   - The three done designs with no ID got DES-015 (signup and login), DES-016 (Cold Apply staff redesign) and DES-017 (HL Agents).
-  - DES-012 (boot camp automation) is In Progress but still marked draft 2; its doc doesn't record an agreement.
+  - DES-012 (boot camp automation) was In Progress but still marked draft 2. Jeff agreed it on 2026-12-11.
   - Bug docs keep the old entry's text under Symptoms (Problem), Root Cause (Where), Fix and Verification. Each one's original status line is quoted in its Changelog.
   - `AGENTS.md`'s pre-push line leaves out the ruff commands until C4 puts ruff in the dev image.

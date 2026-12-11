@@ -1,9 +1,9 @@
 # DES-012: Boot Camp Automation
 
-- **Status:** In Progress · draft 2, 2026-12-04
+- **Status:** In Progress · agreed 2026-12-11 (draft 2, 2026-12-04; recorded in DES-014)
 - **Area:** bootcamp
 - **Created:** 2026-12-03
-- **Updated:** 2026-12-09
+- **Updated:** 2026-12-11
 - **Related:** formerly IDEA-012
 
 Branch `feature/idea-012-bootcamp-automation` (from `develop`). BA1 (foundations) and BA2 (forms) built, 2026-12-04; BA3 (applicant emails) and BA4 (partner outreach) built, 2026-12-08; BA5 (staff pages) built, 2026-12-09; BA6 step 1 (infra) built, 2026-12-09, with stage and prod rollout next.
@@ -430,6 +430,10 @@ Each stage ends with passing tests. BA2–BA5 depend on BA1, and BA3 depends on 
   - The session models move into `bootcamp` now instead of later.
   - The drop-out email was added.
   - The automation switch was split into applicant and partner switches.
+
+## Changelog
+
+- 2026-12-11 — Jeff agreed the doc (draft 2) in chat; recorded in DES-014 C1.
 
 ## Backlog entry
 
