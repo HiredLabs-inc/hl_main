@@ -22,8 +22,8 @@ class Country(models.Model):
     rank = models.IntegerField(default=None, null=True)
     name = models.CharField(max_length=50)
     value = models.DecimalField(max_digits=8, decimal_places=3, default=0.00)
-    hdi = models.CharField(max_length=10, default=None, null=True, choices=HDI)
-    zone = models.CharField(max_length=1, default=None, null=True, choices=ZONES)
+    hdi = models.CharField(max_length=10, blank=True, default="", choices=HDI)
+    zone = models.CharField(max_length=1, blank=True, default="", choices=ZONES)
 
     class Meta:
         verbose_name_plural = "Countries"

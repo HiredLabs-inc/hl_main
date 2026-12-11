@@ -32,7 +32,7 @@ class VeteranLabelTest(TestCase):
     def test_participant_page(self):
         participant = ParticipantFactory(jobs=[], experiences=[])
         Profile.objects.filter(user=participant.user).update(
-            is_veteran=True, service_branch=None, rank_at_separation=None
+            is_veteran=True, service_branch="", rank_at_separation=""
         )
         self.client.force_login(participant.user)
         response = self.client.get(

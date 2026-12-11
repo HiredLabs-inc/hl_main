@@ -77,7 +77,6 @@ def awaiting_any_verification(user):
             person=user, flow__slug=INTAKE_SLUG, ended_at__isnull=True
         )
         .exclude(current_step__applies_to="")
-        .exclude(current_step__applies_to__isnull=True)
         .exists()
     )
 

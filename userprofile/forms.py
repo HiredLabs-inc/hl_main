@@ -243,7 +243,8 @@ class ProfileForm(forms.ModelForm):
             if not self.instance.is_veteran:
                 # No veteran details or DD214 for people who aren't veterans
                 for name in self.VETERAN_FIELDS:
-                    setattr(self.instance, name, None)
+                    field = self.instance._meta.get_field(name)
+                    setattr(self.instance, name, None if field.null else "")
         instance = super().save(commit)
         instance.user.first_name = self.cleaned_data["first_name"]
         instance.user.last_name = self.cleaned_data["last_name"]
