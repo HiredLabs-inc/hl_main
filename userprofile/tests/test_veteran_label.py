@@ -11,7 +11,7 @@ migration = import_module("userprofile.migrations.0025_service_branch_default_no
 
 
 class VeteranLabelTest(TestCase):
-    """BUG-032: a veteran with no branch or rank read "Not a Veteran Veteran (None)" """
+    """A veteran with no branch or rank read "Not a Veteran Veteran (None)" """
 
     def test_label_leaves_out_what_is_unset(self):
         cases = [

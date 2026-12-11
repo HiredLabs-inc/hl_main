@@ -1,5 +1,5 @@
 """Where new signups enter the pipeline: the Intake flow. Each verification step
-applies only to people with that status (Step.applies_to, IDEA-011). A
+applies only to people with that status (Step.applies_to). A
 person enters at the first step that applies to them and moves step by step,
 skipping the steps that don't apply, until Triage."""
 
@@ -85,7 +85,7 @@ def awaiting_any_verification(user):
 
 def start_intake(user, profile=None):
     """Enroll user in Intake unless they're already in any flow (onboarding can
-    run more than once, BUG-003). Starts at the first step that applies to them.
+    run more than once). Starts at the first step that applies to them.
     Returns the new enrollment or None."""
     if Enrollment.objects.filter(person=user).exists():
         return None

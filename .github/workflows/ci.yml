@@ -2,7 +2,7 @@
 # and main. No path filter: a required check that a filter skips stays pending
 # forever and blocks the merge.
 #
-# Lint (`ruff check`) is not run yet; the lint cleanup work effort adds it.
+# Lint (`ruff check`) is not run yet.
 name: CI
 
 on:

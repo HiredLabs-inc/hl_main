@@ -1,4 +1,4 @@
-"""IDEA-011: bootcamp is replaced by wants_boot_camp (copied in 0026)."""
+"""bootcamp is replaced by wants_boot_camp (copied in 0026)."""
 
 from django.db import migrations
 

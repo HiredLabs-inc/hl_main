@@ -1,6 +1,5 @@
-"""Every boot camp email, with the placeholders its copy may use
-(IDEA-012). When each one is sent
-is decided in bootcamp/schedule.py; this module only names them, so the copy
+"""Every boot camp email, with the placeholders its copy may use.
+When each one is sent is decided in bootcamp/schedule.py; this module only names them, so the copy
 can be edited and checked in admin."""
 
 from dataclasses import dataclass

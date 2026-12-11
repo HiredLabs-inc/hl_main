@@ -80,7 +80,7 @@ class ButtonRadioSelectWidget(forms.RadioSelect):
 
 class ProfileForm(forms.ModelForm):
     """Signup (onboarding) and profile update. Signup asks for status and
-    services; the update page doesn't change status (IDEA-011: staff only)."""
+    services; the update page doesn't change status (staff only)."""
 
     use_required_attribute = False
 

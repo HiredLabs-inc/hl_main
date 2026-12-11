@@ -200,7 +200,7 @@ class ColdApplyAccessTest(TestCase):
         )
 
     def test_old_resume_index_is_gone(self):
-        # BUG-040: it listed every participant's resume data with no auth
+        # It once listed every participant's resume data with no auth
         self.client.force_login(self.staff)
         self.assertEqual(
             self.client.get(f"/resume/resumes/{self.job.title.pk}").status_code, 404

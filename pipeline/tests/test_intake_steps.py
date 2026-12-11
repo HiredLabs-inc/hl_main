@@ -5,7 +5,7 @@ from pipeline.models import Flow
 
 
 class IntakeStepOrderTest(TestCase):
-    """IDEA-011: Intake runs veteran review, then formerly incarcerated
+    """Intake runs veteran review, then formerly incarcerated
     review, then Triage. Each review step carries the key that routes people to it."""
 
     def setUp(self):

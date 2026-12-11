@@ -1,5 +1,5 @@
 """service_branch defaults to None, not "Not a Veteran", which isn't one of its
-choices and duplicated is_veteran (BUG-032). Rows still holding the old
+choices and duplicated is_veteran. Rows still holding the old
 default have no branch, so they become None."""
 
 from django.db import migrations, models

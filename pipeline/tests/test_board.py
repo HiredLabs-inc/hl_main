@@ -275,7 +275,7 @@ class BigColumnTest(TestCase):
         }
 
     def test_show_more_pages_after_the_last_card_shown(self):
-        # BUG-035: p03 moving off the step after the board loaded doesn't make the page skip p25
+        # p03 moving off the step after the board loaded doesn't make the page skip p25
         add_steps(self.flow, 1)
         services.move_to_step(
             Enrollment.objects.get(person__email="p03@example.com"),
@@ -505,7 +505,7 @@ class MoveCardTest(BoardTestCase):
         self.assertEqual(self.step_changes(done), 0)
 
     def test_card_the_filters_now_hide_leaves_the_board(self):
-        # BUG-034: with "Days in step over 14", a card's days reset when it moves
+        # With "Days in step over 14", a card's days reset when it moves
         Enrollment.objects.filter(pk=self.mine.pk).update(
             step_entered_at=timezone.now() - timedelta(days=20)
         )

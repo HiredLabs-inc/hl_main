@@ -1,4 +1,4 @@
-"""Move the seeded agents to Gemini on Vertex (IDEA-008),
+"""Move the seeded agents to Gemini on Vertex,
 price the tools for Google Search grounding, put the web_search
 task on a faster model, and pace the funding prompt for Gemini.
 

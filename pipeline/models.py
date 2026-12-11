@@ -95,7 +95,7 @@ class Step(models.Model):
     # "app_label.codename". Only users with this permission can move an
     # enrollment off this step (e.g. Verify Veteran Status).
     required_permission = models.CharField(max_length=100, blank=True)
-    # Who the step applies to, as a key the owning app interprets (IDEA-011: "veteran",
+    # Who the step applies to, as a key the owning app interprets ("veteran",
     # "formerly_incarcerated", see userprofile/intake.py). Blank or NULL means everyone.
     # Nullable so rows inserted by migrations that predate this column still save.
     applies_to = models.CharField(max_length=50, blank=True, null=True)
@@ -118,7 +118,7 @@ class Step(models.Model):
         return f"{self.phase.title}: {self.title}"
 
     def natural_key(self):
-        """Fixtures refer to steps by flow slug and title (IDEA-012)"""
+        """Fixtures refer to steps by flow slug and title"""
         return (self.phase.flow.slug, self.title)
 
     natural_key.dependencies = ["pipeline.flow"]
