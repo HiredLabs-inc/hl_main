@@ -1,4 +1,4 @@
-"""Seed the web_search task (IDEA-008): the Gemini
+"""Seed the web_search task: the Gemini
 call with Google Search grounding behind the agents' web_search tool, on the
 Gemini provider 0009 seeded.
 """

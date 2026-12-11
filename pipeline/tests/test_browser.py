@@ -289,7 +289,7 @@ class DashboardBrowserTest(StaticLiveServerTestCase):
         return flow, first, second
 
     def test_board_show_more_after_a_card_moves_in(self):
-        # BUG-035: the card is the newest in step, so the last page returns it again
+        # The card is the newest in step, so the last page returns it again
         page = self.page
         flow, first, second = self.big_column()
         enrollment = services.enroll(self.person, flow, None, step=second)
@@ -309,7 +309,7 @@ class DashboardBrowserTest(StaticLiveServerTestCase):
         expect(page.locator(f'[id="card-{enrollment.pk}"]')).to_have_count(1)
 
     def test_board_compact_card_preview_hides_while_its_menu_is_open(self):
-        # BUG-036
+        # The preview stays above the open Move menu
         page = self.page
         self.big_column()
         page.goto(

@@ -1,6 +1,6 @@
 """Boot Camp enrollments and the sessions (cohorts) they're placed in. A Boot
 Camp enrollment without a session is on the waitlist. Moved from
-userprofile/bootcamp.py (IDEA-012)."""
+userprofile/bootcamp.py."""
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -13,7 +13,7 @@ from .models import BootCampSeat, BootCampSession, FormRequest, FormTemplate
 
 FLOW_SLUG = "boot-camp"
 WAITLIST = "Waitlist"
-# Where a seat moves people (IDEA-012): to get the commitment form, or
+# Where a seat moves people: to get the commitment form, or
 # straight to Confirmed if they've already committed to that session
 COMMITMENT_STEP = "Send Commitment Form"
 # Where emailing the commitment form moves them, to wait for their answers
@@ -62,7 +62,7 @@ def has_started(enrollment: Enrollment) -> bool:
 
 
 def status_rule(enrollment: Enrollment, refusals):
-    """pipeline.services STATUS_RULES entry (BUG-037): once their session has
+    """pipeline.services STATUS_RULES entry: once their session has
     started they can be dropped or (from Graduated) completed, not withdrawn.
     Before that they can only be withdrawn, or put back on the waitlist."""
     if not is_boot_camp(enrollment):

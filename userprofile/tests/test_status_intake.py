@@ -1,4 +1,4 @@
-"""IDEA-011 S3: status verification in Intake, auto-enrollment in services, and
+"""Status verification in Intake, auto-enrollment in services, and
 adding a service after signup."""
 
 from django.contrib.auth.models import Permission

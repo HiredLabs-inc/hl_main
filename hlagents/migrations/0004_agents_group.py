@@ -1,5 +1,5 @@
 """The Agents group: run agents, review and edit leads, import partners. Staff get
-it now; volunteers once they have logins (IDEA-005). Agent settings aren't included.
+it now; volunteers once they have logins. Agent settings aren't included.
 """
 
 from django.contrib.auth.management import create_permissions

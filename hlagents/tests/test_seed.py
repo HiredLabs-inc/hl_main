@@ -72,7 +72,7 @@ class SeedTest(TestCase):
                 (task.provider, task.model, task.active), (gemini, model, True)
             )
             self.assertEqual(task.options["thinking_budget"], 0)
-            # Room for the thinking Gemini does anyway (BUG-049)
+            # Room for the thinking Gemini does anyway
             self.assertEqual(task.options["max_output_tokens"], 8192)
         self.assertIn("JSON list of strings", tasks["resume_bullets"].instructions)
         # 0010: keywords run cooler, so refreshing mostly gives the same ones

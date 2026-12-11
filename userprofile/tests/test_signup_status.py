@@ -1,4 +1,4 @@
-"""IDEA-011 S2: the signup form's status and services, and the rules that go
+"""The signup form's status and services, and the rules that go
 with them."""
 
 from django.core.files.uploadedfile import SimpleUploadedFile

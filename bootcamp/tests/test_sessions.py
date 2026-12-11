@@ -90,7 +90,7 @@ class AssignSessionTest(BootCampTestCase):
 
 class SeatStepTest(BootCampTestCase):
     """A seat moves people to Send Commitment Form, or to Confirmed if they've
-    committed to that session, unless they're at or past Confirmed (IDEA-012)"""
+    committed to that session, unless they're at or past Confirmed"""
 
     def setUp(self):
         super().setUp()
@@ -161,7 +161,7 @@ class SeatStepTest(BootCampTestCase):
         self.assertEqual(self.step_after_assigning(None), self.priority)
 
     def test_ended_enrollment_gets_a_session_without_moving(self):
-        """To record which cohort someone was in after the fact (BUG-037)"""
+        """To record which cohort someone was in after the fact"""
         self.on(self.priority)
         services.set_status(self.enrollment, "withdrawn", self.staff)
         self.assertIsNone(
@@ -264,7 +264,7 @@ class DashboardTest(BootCampTestCase):
 
 class EndingTest(BootCampTestCase):
     """Completed needs Graduated and a session that has started; Dropped needs
-    a started session; Withdrawn is for people whose session hasn't (BUG-037)"""
+    a started session; Withdrawn is for people whose session hasn't"""
 
     def setUp(self):
         super().setUp()

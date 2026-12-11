@@ -32,7 +32,7 @@ FLOWS = [
     ),
 ]
 PARTNER_STEP = "Partner"
-# Steps an enrollment can be completed from (pipeline Step.completes_flow, BUG-037)
+# Steps an enrollment can be completed from (pipeline Step.completes_flow)
 FINAL_STEPS = {"Awarded", "Declined", "Partner"}
 
 

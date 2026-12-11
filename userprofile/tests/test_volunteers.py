@@ -398,7 +398,7 @@ class NavTest(TestCase):
             self.assertNotContains(response, f'href="{hidden}"')
 
     def test_release_notes_follow_the_permission(self):
-        """BUG-042: plain staff no longer see release links they can't open"""
+        """Plain staff no longer see release links they can't open"""
         from releases.models import App
 
         app = App.objects.create(name="hl_main")

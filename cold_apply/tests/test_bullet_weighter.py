@@ -10,7 +10,7 @@ class WeighTest(SimpleTestCase):
     """weigh() only stems words, so it runs with the NLTK data the image has (stopwords)."""
 
     def test_counts_bullet_stems_found_in_the_keywords(self):
-        # BUG-043: the tokenizer/tagger code that needed more NLTK data is gone
+        # The tokenizer/tagger code that needed more NLTK data is gone
         keywords = [
             SimpleNamespace(
                 unigram="managing",

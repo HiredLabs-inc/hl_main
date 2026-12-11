@@ -52,11 +52,11 @@ class Profile(TrackedModel):
     rank_at_separation = models.CharField(max_length=200, null=True)
     resume = models.FileField(upload_to="uploads/", default=None, null=True)
     service_doc = models.FileField(upload_to="service_docs/", default=None, null=True)
-    # Self-identified status (IDEA-011). Set from the signup status choice; the
+    # Self-identified status. Set from the signup status choice; the
     # verified flag is set by a status reviewer, like veteran_verified.
     is_formerly_incarcerated = models.BooleanField(default=False)
     formerly_incarcerated_verified = models.BooleanField(default=False)
-    # Services the applicant opted in to at signup (IDEA-011)
+    # Services the applicant opted in to at signup
     wants_resume_job_search = models.BooleanField(default=False)
     wants_boot_camp = models.BooleanField(default=False)
 

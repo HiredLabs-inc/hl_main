@@ -1,4 +1,4 @@
-"""IDEA-011: self-identified status and opted-in services on Profile.
+"""Self-identified status and opted-in services on Profile.
 
 Adds the new fields and the review_formerly_incarcerated_status permission, and
 gives it to the Veteran reviewers group (same program admins). The

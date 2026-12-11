@@ -53,7 +53,7 @@ module "lb" {
   project_id = "hl-main-prod"
   name       = "hl-prod"
   domains    = ["hiredlabs.org", "www.hiredlabs.org"]
-  # DR: add us-east1 = "hl-prod-web" once a us-east1 service exists (docs/runbook).
+  # DR: add us-east1 = "hl-prod-web" once a us-east1 service exists (see infra/README.md).
   backends = { "us-west1" = module.env.web_service_name }
 
   # module.env enables the project APIs (compute, etc.) the LB needs.

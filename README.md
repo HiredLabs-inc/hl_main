@@ -7,18 +7,10 @@ our mission of ending veteran underemployment.
 ## 1. Installation
 
 #### 1.1. Preliminary Setup
-Create a .env.dev file containing the environment variables below in the hl_main/ subdirectory
+Copy `.env.example` to `.env.local` in the repo root. It's gitignored, and docker compose loads it into the django
+containers. Every value is optional; fill in the ones you need, such as `OLLAMA_API_KEY` for the AI agents at /agents/.
 ```bash
-# hl_main/.env.dev
-DJANGO_SECRET_KEY=long-string-of-characters
-GCP_PROJECT_ID=whatever-project-id-you-want
-GOOGLE_APPLICATION_CREDENTIALS=gcloud/application_default_credentials.json
-```
-
-Optional: for the AI agents at /agents/, create `.env.local` in the repo root. It's gitignored, and docker compose loads it into the django containers.
-```bash
-# .env.local
-OLLAMA_API_KEY=...
+cp .env.example .env.local
 ```
 
 Create /hl_main/creds subdirectory
@@ -91,6 +83,7 @@ Postgres database (the dev settings read its host from `POSTGRES_HOST`, default 
 ```bash
 ruff format .
 docker compose run --rm django python manage.py check --fail-level WARNING
+docker compose run --rm django python manage.py collectstatic --no-input
 docker compose run --rm django python manage.py makemigrations --check --dry-run
 docker compose run --rm django python manage.py test --noinput
 ```

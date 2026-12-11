@@ -13,7 +13,6 @@ RUN npm run build
 
 FROM ubuntu:jammy
 # Environment variable declaration for Google Cloud Build.
-# see cloudbuild.yaml for usage in this project
 # Reference to this solution:
 # https://stackoverflow.com/questions/39597925/how-do-i-set-environment-variables-during-the-build-in-docker
 ARG DEBIAN_FRONTEND=noninteractive

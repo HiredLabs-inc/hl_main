@@ -306,7 +306,7 @@ urlpatterns += [
     ),
 ]
 
-# Shared reference data: list, update and delete what you added (BUG-030)
+# Shared reference data: list, update and delete what you added
 urlpatterns += [
     path("reference/<slug:kind>/", ReferenceListView.as_view(), name="reference_list"),
     path(

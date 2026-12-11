@@ -1,4 +1,4 @@
-"""IDEA-011 S4: staff badges, the person page services and status, and the people
+"""Staff badges, the person page services and status, and the people
 table."""
 
 from django.test import TestCase

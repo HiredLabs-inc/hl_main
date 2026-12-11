@@ -22,7 +22,7 @@ def make_participant():
 
 
 class ReferenceDataTest(TestCase):
-    """BUG-030: participants add companies, titles, concentrations and locations,
+    """Participants add companies, titles, concentrations and locations,
     and manage what they added; staff manage everything; nothing in use is deleted."""
 
     @classmethod
