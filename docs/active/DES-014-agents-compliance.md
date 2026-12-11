@@ -162,7 +162,7 @@ If we don't do this, agents follow rules the repo contradicts. Lint errors keep 
 Each stage gets its own branch from `develop` and its own PR. Branches after C1 use `DES-014`.
 
 - [x] **C1 Docs system** (`docs/DES-014-docs-system`): §1 (`AGENTS.md`, with the pre-push line once C4 lands), §2 (renames, IDs, templates, indexes, bug docs, status markers, drift). Docs only.
-- [ ] **C2 Hygiene** (`chore/DES-014-repo-hygiene`): §6 ignored files, `.env.example`, `main_static/`, design references; delete `cloudbuild.yaml`. Check that the image builds and serves static files.
+- [x] **C2 Hygiene** (`chore/DES-014-repo-hygiene`): §6 ignored files, `.env.example`, `main_static/`, design references; delete `cloudbuild.yaml`. Check that the image builds and serves static files.
 - [ ] **C3 Settings and tests** (`chore/DES-014-settings-and-tests`): §5 and §6 tests. Deploy to stage and smoke-test before prod.
 - [ ] **C4 Lint** (`chore/DES-014-lint`): §3 and §4, including the DJ001 migrations. Deploy to stage, check the migrations on a copy of prod data, and rebase open branches after it merges.
 - [ ] **C5 Docstrings** (`chore/DES-014-docstrings`): §7. After C4, so the two big cleanups don't conflict.
@@ -211,3 +211,6 @@ None. One thing waits on Jeff: approving the GCP deletion list (C6).
   - DES-012 (boot camp automation) was In Progress but still marked draft 2. Jeff agreed it on 2026-12-11.
   - Bug docs keep the old entry's text under Symptoms (Problem), Root Cause (Where), Fix and Verification. Each one's original status line is quoted in its Changelog.
   - `AGENTS.md`'s pre-push line leaves out the ruff commands until C4 puts ruff in the dev image.
+- 2026-12-11 — C2 built on `chore/DES-014-repo-hygiene` (PR #77):
+  - Untracking `main_static/` showed that tests need the static files manifest, because they run with DEBUG off. CI now runs `collectstatic` before the tests, and the pre-push line in `AGENTS.md` and README does too.
+  - Three ID mentions stay in migration data (an `Activity` note and two Nurture descriptions in `pipeline/0002`), because they're stored in prod rows. The C2 verification grep finds only these.
