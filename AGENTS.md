@@ -5,14 +5,52 @@ and SHOULD NOT are used in the RFC 2119 sense.
 
 ## Project
 
-Short project description
+Hired Labs' main site and staff tools: signup and onboarding, participant
+pipelines, resume tools, boot camps and AI search agents. Django on Cloud Run,
+Postgres in every environment, Docker Compose locally. `staging` deploys to
+stage and `main` deploys to prod.
 
 | Path | What's there |
 |---|---|
+| `hl_main/` | Project package: URLs, WSGI/ASGI, Cloud Run helpers |
+| `hl_main/settings/` | `base`, `dev`, `cloud`, `stage`, `prod`, `build`; `env` lives in `base.py` |
+| `userprofile/` | Accounts, signup, onboarding, profiles, staff People pages |
+| `cold_apply/` | Participants, jobs, experience, resume generation |
+| `pipeline/` | Flows, steps, enrollments, the staff board |
+| `bootcamp/` | Boot camp sessions, forms and emails |
+| `hlagents/` | AI search agents and their providers |
+| `background_tasks/` | Background task queue |
+| `resume/` | Resume models: organizations, positions, overviews |
+| `rates/` | Rate requests by skill and country |
+| `releases/` | Release notes and feedback |
+| `templates/`, `static/`, `frontend/` | Site templates, static files, Vite/Tailwind build |
+| `infra/` | Terraform and Cloud Build for stage and prod |
+| `docs/` | Backlog, buglog, design and bugfix docs |
+
+Exceptions to the env rule under Code Style:
+
+- `manage.py`, `hl_main/wsgi.py` and `hl_main/asgi.py` call
+  `os.environ.setdefault("DJANGO_SETTINGS_MODULE", ...)`, because it runs
+  before settings exist.
+- Tests MAY patch `os.environ`, and MAY set `DJANGO_ALLOW_ASYNC_UNSAFE` for
+  Playwright.
 
 ## Commands
 
-Project-specific commands for containers, environments, testing, etc.
+```bash
+docker compose build                                    # build the images
+docker compose up                                       # run the dev server
+docker compose run --rm django python manage.py migrate
+docker compose run --rm django python manage.py loaddata dev_seed
+docker compose down                                     # tear down
+```
+
+Before pushing, run the checks CI runs:
+
+```bash
+ruff format .
+docker compose run --rm django sh -c "python manage.py check --fail-level WARNING && python manage.py makemigrations --check --dry-run && python manage.py test --noinput"
+```
 
 
 ## Code Style
@@ -21,7 +59,7 @@ Project-specific commands for containers, environments, testing, etc.
   `pyproject.toml` (line length 88).
 - App code MUST read configuration from `django.conf.settings`, never from the
   environment. Settings modules read the environment only through the `env`
-  object in `{PROJECT}/settings/base.py`. Project-specific exceptions are
+  object in `hl_main/settings/base.py`. Project-specific exceptions are
   listed under Project.
 - Model changes MUST be committed together with their migrations.
 - New behaviour SHOULD come with tests, in `test_*.py` files in the app's
