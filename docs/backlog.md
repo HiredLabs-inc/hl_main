@@ -16,7 +16,7 @@ infrastructure task, or refactor gets a row here. Bugs are tracked separately in
 
 **Conventions**
 
-- **IDs:** `DES-001`, `DES-002`, … — sequential, never reused. Next free ID: **DES-018**.
+- **IDs:** `DES-001`, `DES-002`, … — sequential, never reused. Next free ID: **DES-019**.
   IDs up to DES-014 were `IDEA-NNN` with the same number; each doc's `Related:` line says so.
 - **File names:** `<ID>-<kebab-slug>.md`, e.g. `designed/DES-010-dark-mode.md`.
 - **Promoting an idea:** copy [`templates/design-template.md`](templates/design-template.md)
@@ -57,3 +57,4 @@ infrastructure task, or refactor gets a row here. Bugs are tracked separately in
 | DES-015 | Signup and login redesign: verify email before creating the user, Turnstile, stuck-signup reminders | accounts | [doc](archive/DES-015-signup-login-redesign.md) | 2026-10-29 | Done · agreed 2026-12-11 (recorded in DES-014) |
 | DES-016 | Cold Apply staff redesign: people list, flows and enrollments, staff workspace | cold_apply | [doc](archive/DES-016-cold-apply-staff-redesign.md) | 2026-10-29 | Done · agreed 2026-12-11 (recorded in DES-014) |
 | DES-017 | HL Agents: a staff UI for AI search agents | hlagents | [doc](archive/DES-017-hlagents.md) | 2026-12-05 | Done · agreed 2026-10-22 (recorded in DES-014) |
+| DES-018 | Upgrade grpcio (pinned at 1.56.0) to 1.83 or later, with the Google client libraries that need it: `google-auth` warns now and requires it from April 2027 | whole_site | — | 2026-12-11 | Idea |
