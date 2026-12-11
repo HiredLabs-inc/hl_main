@@ -546,7 +546,7 @@ class MoveCardTest(BoardTestCase):
         self.assertContains(response, f"Move {self.mine.person.get_full_name()}")
         self.assertContains(response, "Resume &amp; Job Search (current)", count=3)
         self.assertContains(
-            response, '"from_step": "%d", "render": "card"' % self.first.pk
+            response, f'"from_step": "{self.first.pk}", "render": "card"'
         )
 
     def test_table_refuses_a_stale_move(self):

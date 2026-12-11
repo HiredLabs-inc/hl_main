@@ -44,8 +44,8 @@ class Command(BaseCommand):
     def handle(self, *args, before, dry_run, export, invite, batch_size, **options):
         try:
             cutover = timezone.make_aware(datetime.strptime(before, "%Y-%m-%d"))
-        except ValueError:
-            raise CommandError("--before must be YYYY-MM-DD")
+        except ValueError as e:
+            raise CommandError("--before must be YYYY-MM-DD") from e
         users = purge.legacy_unverified_users(cutover)
         total = users.count()
         if batch_size:
@@ -83,19 +83,21 @@ class Command(BaseCommand):
             raise CommandError(f"Invites failed for: {', '.join(failed)}")
 
     def export(self, users, path):
-        out = sys.stdout if path == "-" else open(path, "w", newline="")
-        try:
-            writer = csv.writer(out)
-            writer.writerow(["id", "email", "date_joined", "last_login"])
-            for user in users:
-                writer.writerow(
-                    [
-                        user.pk,
-                        user.email,
-                        user.date_joined.isoformat(),
-                        user.last_login.isoformat() if user.last_login else "",
-                    ]
-                )
-        finally:
-            if out is not sys.stdout:
-                out.close()
+        if path == "-":
+            self.write_csv(users, sys.stdout)
+        else:
+            with open(path, "w", newline="") as out:
+                self.write_csv(users, out)
+
+    def write_csv(self, users, out):
+        writer = csv.writer(out)
+        writer.writerow(["id", "email", "date_joined", "last_login"])
+        for user in users:
+            writer.writerow(
+                [
+                    user.pk,
+                    user.email,
+                    user.date_joined.isoformat(),
+                    user.last_login.isoformat() if user.last_login else "",
+                ]
+            )

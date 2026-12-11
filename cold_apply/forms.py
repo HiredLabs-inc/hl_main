@@ -146,11 +146,10 @@ class BulletCreateForm(forms.ModelForm):
 
     def clean_quantity(self):
         quantity = self.cleaned_data["quantity"]
-        if self.fields["quantity"].required:
-            if quantity > self.remaning_bullet_count:
-                raise forms.ValidationError(
-                    f"Only {self.remaning_bullet_count} bullets remaining of {Bullet.MAX_PER_PARTICIPANT} limit."
-                )
+        if self.fields["quantity"].required and quantity > self.remaning_bullet_count:
+            raise forms.ValidationError(
+                f"Only {self.remaning_bullet_count} bullets remaining of {Bullet.MAX_PER_PARTICIPANT} limit."
+            )
         return quantity
 
     def clean(self) -> dict[str, Any]:

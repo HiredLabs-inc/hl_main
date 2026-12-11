@@ -192,7 +192,7 @@ class Location(models.Model):
     )
 
     def __str__(self):
-        if not self.country.name == "United States":
+        if self.country.name != "United States":
             return f"{self.city}, {self.state.name} - {self.country.name}"
         return f"{self.city}, {self.state.abbreviation}"
 
@@ -229,3 +229,6 @@ class JobSearch(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     jobs = models.ManyToManyField(Job)
+
+    def __str__(self):
+        return f"{self.search_query} (participant {self.participant_id})"

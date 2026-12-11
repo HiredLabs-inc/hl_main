@@ -4,6 +4,7 @@ person enters at the first step that applies to them and moves step by step,
 skipping the steps that don't apply, until Triage."""
 
 import logging
+from contextlib import suppress
 
 from django.db import transaction
 
@@ -64,10 +65,8 @@ def enroll_services(profile, actor):
         if flow is None:
             logger.error("No %s flow; %s was not enrolled", slug, profile.user_id)
             continue
-        try:
+        with suppress(services.AlreadyEnrolled):
             created.append(services.enroll(profile.user, flow, actor=actor))
-        except services.AlreadyEnrolled:
-            pass
     return created
 
 

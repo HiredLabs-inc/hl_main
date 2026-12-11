@@ -68,9 +68,11 @@ class CompleteTest(TestCase):
         self.assertIsNone(TaskCall.objects.get().user)
 
     def assert_fails_without_calling(self, reason):
-        with mock.patch("hlagents.completion.get_provider") as get_provider:
-            with self.assertRaises(CompletionFailed) as failed:
-                complete("resume_overview", "Job title: Welder")
+        with (
+            mock.patch("hlagents.completion.get_provider") as get_provider,
+            self.assertRaises(CompletionFailed) as failed,
+        ):
+            complete("resume_overview", "Job title: Welder")
         get_provider.assert_not_called()
         self.assertEqual(failed.exception.model, "test-model")
         self.assertIn(reason, failed.exception.reason)
@@ -102,9 +104,11 @@ class CompleteTest(TestCase):
         TaskCall.objects.create(
             config=self.task, model="test-model", cost=Decimal("0.02")
         )
-        with mock.patch("hlagents.completion.get_provider") as get_provider:
-            with self.assertRaisesMessage(CompletionFailed, "daily cap"):
-                complete("resume_overview", "Job title: Welder")
+        with (
+            mock.patch("hlagents.completion.get_provider") as get_provider,
+            self.assertRaisesMessage(CompletionFailed, "daily cap"),
+        ):
+            complete("resume_overview", "Job title: Welder")
         get_provider.assert_not_called()
 
     def test_provider_error(self):
@@ -148,9 +152,9 @@ class CompleteTest(TestCase):
                 "hlagents.completion.call_with_limit",
                 side_effect=ProviderError("test-model didn't answer within 5 s."),
             ) as limit,
+            self.assertRaisesMessage(CompletionFailed, "didn't answer within 5 s"),
         ):
-            with self.assertRaisesMessage(CompletionFailed, "didn't answer within 5 s"):
-                complete_result("resume_overview", "q", limit=5)
+            complete_result("resume_overview", "q", limit=5)
         self.assertEqual(limit.call_args.args[1:], (5, "test-model"))
         self.assertFalse(TaskCall.objects.get().ok)
 

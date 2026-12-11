@@ -147,7 +147,7 @@ def seed_flows(apps, schema_editor=None):
         order=applicants.steps.count(),
     )
     # Fresh databases have no old phases; give every flow a step so people can be enrolled
-    for slug, flow in flows.items():
+    for flow in flows.values():
         if not Step.objects.filter(phase__flow=flow).exists():
             phase = flow.phases.first() or Phase.objects.create(
                 flow=flow, title=flow.name

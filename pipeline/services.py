@@ -113,10 +113,10 @@ def enroll(
                 assignee=assignee,
                 step_entered_at=timezone.now(),
             )
-    except IntegrityError:
+    except IntegrityError as e:
         raise AlreadyEnrolled(
             f"{_user_label(person) if person else lead} is already enrolled in {flow}."
-        )
+        ) from e
     _record(enrollment, actor, Activity.Kind.ENROLLED, to_value=step.title)
     if assignee is not None:
         _record(
@@ -278,10 +278,10 @@ def reopen(enrollment: Enrollment, actor, reason="") -> Enrollment:
     try:
         with transaction.atomic():
             enrollment.save(update_fields=["status", "ended_at", "updated_at"])
-    except IntegrityError:
+    except IntegrityError as e:
         raise AlreadyEnrolled(
             f"{enrollment.label} already has an open {enrollment.flow} enrollment, so this one can't be reopened."
-        )
+        ) from e
     _record(
         enrollment,
         actor,

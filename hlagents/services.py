@@ -517,8 +517,8 @@ def read_partners_csv(file) -> dict[str, int]:
     row, so nothing is imported from a file with problems."""
     try:
         text = file.read().decode("utf-8-sig")
-    except UnicodeDecodeError:
-        raise ValidationError("The file isn't a UTF-8 CSV.")
+    except UnicodeDecodeError as e:
+        raise ValidationError("The file isn't a UTF-8 CSV.") from e
     reader = csv.DictReader(io.StringIO(text))
     headers = {(h or "").strip().lower(): h for h in reader.fieldnames or []}
     if "email" not in headers:

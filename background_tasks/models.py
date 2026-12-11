@@ -17,6 +17,9 @@ class Task(models.Model):
     payload = models.JSONField(null=True)
     result = models.TextField()
 
+    def __str__(self):
+        return f"{self.target_path} ({self.status or 'queued'})"
+
     def has_failed(self):
         return self.status == TaskStatusChoices.FAILURE
 

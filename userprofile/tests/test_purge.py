@@ -70,7 +70,8 @@ class PurgeTest(TestCase):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "out.csv")
             out = run("--dry-run", f"--export={path}")
-            rows = list(csv.DictReader(open(path)))
+            with open(path) as f:
+                rows = list(csv.DictReader(f))
         self.assertIn("would delete legacy@example.com", out)
         self.assertEqual([r["email"] for r in rows], ["legacy@example.com"])
         self.assertEqual(User.objects.count(), 7)
