@@ -247,7 +247,8 @@ class BigColumnTest(TestCase):
         last = Enrollment.objects.get(person__email="p24@example.com")
         self.assertContains(
             response,
-            f"&after={quote(last.step_entered_at.isoformat(), safe='/')}&after_pk={last.pk}",
+            f"&after={quote(last.step_entered_at.isoformat(), safe='/')}"
+            f"&after_pk={last.pk}",
         )
 
     def test_not_compact_at_thirty(self):

@@ -197,7 +197,7 @@ def _invalid(request, **context):
 
 
 def _locked(invite):
-    """Re-read a pending invite under a row lock, so a double submit can't accept it twice"""
+    """Re-read a pending invite under a row lock, so it can't be accepted twice"""
     return (
         VolunteerInvite.objects.select_for_update()
         .filter(pk=invite.pk, accepted_at__isnull=True)

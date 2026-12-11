@@ -15,7 +15,7 @@ VIEW_SESSION_KEY = "staff_dashboard_view"
 
 
 def _query(params):
-    """The dashboard's GET params, without the view and paging, for links that add their own"""
+    """The dashboard's GET params minus view and paging, for links that add them"""
     params = params.copy()
     for key in ("view", "offset", "after", "after_pk", "part"):
         params.pop(key, None)
@@ -82,7 +82,11 @@ def dashboard_view(request):
         "rows": rows,
         "phases": phases,
         "board_start": dashboard.board_start(phases),
-        "results_template": f"pipeline/partials/{'board' if view == dashboard.BOARD else 'enrollment_table'}.html",
+        "results_template": (
+            "pipeline/partials/board.html"
+            if view == dashboard.BOARD
+            else "pipeline/partials/enrollment_table.html"
+        ),
         "counts": dashboard.header_counts() if staff else None,
         "stale_days": dashboard.DEFAULT_STALE_DAYS,
         "staff_users": dashboard.staff_users(flow),
@@ -126,7 +130,7 @@ def board_column_view(request, slug, step_pk):
 
 
 def _after(params):
-    """The last card a column shows, (step_entered_at, pk), from "Show more"; None if missing or bad"""
+    """The (step_entered_at, pk) a "Show more" link starts after; None if bad"""
     try:
         entered = parse_datetime(params.get("after", ""))
         pk = int(params.get("after_pk", ""))
@@ -137,7 +141,7 @@ def _after(params):
 
 @staff_required
 def flows_view(request):
-    """What each flow's phases and steps are for, with how many people are on each step"""
+    """What each flow's phases and steps are for, with how many people are on each"""
     # Meta.ordering doesn't apply to GROUP BY queries, so order explicitly
     steps = Step.objects.annotate(
         open=Count("enrollments", filter=Q(enrollments__ended_at__isnull=True))

@@ -118,7 +118,8 @@ class ColdApplyBrowserTest(StaticLiveServerTestCase):
         page = context.new_page()
         dashboard = f"{reverse('staff')}?tab=resume-job-search"
         page.goto(
-            f"{self.live_server_url}{reverse('account_login')}?{urlencode({'next': dashboard})}"
+            f"{self.live_server_url}{reverse('account_login')}?"
+            f"{urlencode({'next': dashboard})}"
         )
         page.locator("#id_login").fill("admin@example.com")
         page.locator("#id_password").fill("admin")
@@ -163,7 +164,8 @@ class ColdApplyBrowserTest(StaticLiveServerTestCase):
         context = self.browser.new_context()
         page = context.new_page()
         page.goto(
-            f"{self.live_server_url}{reverse('account_login')}?{urlencode({'next': preview_url})}"
+            f"{self.live_server_url}{reverse('account_login')}?"
+            f"{urlencode({'next': preview_url})}"
         )
         page.locator("#id_login").fill("admin@example.com")
         page.locator("#id_password").fill("admin")

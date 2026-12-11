@@ -155,7 +155,7 @@ class ParseBulletsTest(SimpleTestCase):
 
 
 class GenerationFailureViewTest(GenerationTestCase):
-    """A failed generation shows the shame message instead of a 500, and saves nothing."""
+    """A failed generation shows the shame message, not a 500, and saves nothing."""
 
     def setUp(self):
         self.client.force_login(self.user)

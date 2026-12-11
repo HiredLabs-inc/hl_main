@@ -11,7 +11,8 @@ keep the runs and review their leads in /agents/runs/.
 the web_search task's model for these runs only:
 
     python manage.py hlagents_compare --agent "Funding opportunities" \\
-        --provider "Gemini on Vertex" --models gemini-3.8-flash --search-model gemini-3.5-flash-lite
+        --provider "Gemini on Vertex" --models gemini-3.8-flash \\
+        --search-model gemini-3.5-flash-lite
 """
 
 import time

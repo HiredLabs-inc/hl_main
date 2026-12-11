@@ -21,7 +21,8 @@ def make_pdf(*lines):
     objects = [
         b"<< /Type /Catalog /Pages 2 0 R >>",
         b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R "
+        b"/Resources << /Font << /F1 5 0 R >> >> >>",
         b"<< /Length %d >>\nstream\n%s\nendstream" % (len(stream), stream),
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
     ]
@@ -180,8 +181,10 @@ class ReadPageTest(SimpleTestCase):
             "https://a.org/grants",
             """<html><head><title>Grants</title><style>p {color: red}</style>
             <script>var x = 1;</script></head><body><nav><a href="/">Home</a></nav>
-            <p>Apply by <b>June 1</b> on <a href="/apply">our form</a>.</p><a href="/x"><img src="i.png"></a>
-            <footer>Write to <a href="mailto:jo@a.org">Jo</a><br>or call.</footer></body></html>""",
+            <p>Apply by <b>June 1</b> on <a href="/apply">our form</a>.</p>
+            <a href="/x"><img src="i.png"></a>
+            <footer>Write to <a href="mailto:jo@a.org">Jo</a><br>or call.</footer>
+            </body></html>""",
         )
 
         page = read_page("https://a.org/grants")

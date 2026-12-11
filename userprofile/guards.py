@@ -167,7 +167,7 @@ def is_participant(user):
 
 
 def volunteers_only():
-    """Volunteers who aren't also participants, for leaving them out of lists of participants"""
+    """Volunteers who aren't also participants, to leave out of participant lists"""
     from django.contrib.auth.models import User
 
     return User.objects.filter(groups__name=VOLUNTEERS_GROUP).exclude(

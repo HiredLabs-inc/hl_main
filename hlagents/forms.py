@@ -266,8 +266,11 @@ class TaskConfigForm(forms.ModelForm):
                 "The system prompt. The app adds what to write about (a job "
                 "title, skills, keywords)."
             ),
-            "options": "JSON. Any of temperature, top_p, top_k, max_output_tokens and thinking_budget (Gemini), "
-            'e.g. {"temperature": 0.5, "max_output_tokens": 1024}.',
+            "options": (
+                "JSON. Any of temperature, top_p, top_k, max_output_tokens and "
+                'thinking_budget (Gemini), e.g. {"temperature": 0.5, '
+                '"max_output_tokens": 1024}.'
+            ),
             "active": (
                 "An inactive task fails every call with a message, instead of "
                 "calling the provider."

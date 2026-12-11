@@ -274,7 +274,7 @@ class DashboardBrowserTest(StaticLiveServerTestCase):
         self.assertEqual(enrollment.current_step, second)
 
     def big_column(self):
-        """The job search flow's first step with 31 people (a compact column, 25 shown), and a second step"""
+        """Job search's first step with 31 people (compact, 25 shown), and a second"""
         flow = Flow.objects.get(slug="resume-job-search")
         first = flow.first_step()
         second = Step.objects.create(phase=first.phase, title="Write bullets", order=1)

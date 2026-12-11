@@ -139,7 +139,7 @@ def _last_activity(field):
 
 
 def row_queryset():
-    """Enrollments with what a dashboard row shows (assignee groups for the Volunteer badge)"""
+    """Enrollments with what a dashboard row shows, incl. the Volunteer badge"""
     return (
         Enrollment.objects.select_related(
             "person__profile", "lead", "flow", "current_step__phase", "assignee"
@@ -219,7 +219,7 @@ def enrollments(user, tab, filters):
 
 
 def filtered(qs, user, tab, filters):
-    """qs narrowed to a tab and a valid DashboardFilters, in table order (by step, oldest in step first)"""
+    """qs narrowed to a tab and DashboardFilters, by step, oldest in step first"""
     if tab == MINE:
         qs = qs.filter(assignee=user, flow__subject=Flow.Subject.PERSON)
     elif tab == ALL:

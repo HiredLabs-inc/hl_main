@@ -165,7 +165,8 @@ def get_job_url(
     main_query: str,
     chip_filters=None,
 ):
-    base_url = f"https://www.google.com/search?q={'+'.join(main_query.split(' '))}&ibp=htl;jobs"
+    query = "+".join(main_query.split(" "))
+    base_url = f"https://www.google.com/search?q={query}&ibp=htl;jobs"
     if chip_filters:
         base_url += get_chip_url_params(chip_filters)
 
@@ -176,8 +177,8 @@ def get_chip_url_params(chip_filters: dict) -> str:
     """Chips are the extra filters applied on the Google jobs page.
     This function takes a dictionary of chip filters and returns the url params
 
-    htichips format = {chip_name}:{chip_value},{chip_name}:{chip_value}
-    htiscips format = {chip_name};{chip_value};{chip_value},{chip_name};{chip_value};{chip_value}
+    htichips format = {name}:{value},{name}:{value}
+    htiscips format = {name};{value};{value},{name};{value};{value}
     """
     chip_hti_url_params = ",".join(
         [
@@ -193,7 +194,10 @@ def get_chip_url_params(chip_filters: dict) -> str:
     )
     # search_radius_km = 48.2802
     # {search_radius_km}&
-    return f"#htivrt=jobs&htilrad=htichips={chip_hti_url_params}&htischips={chip_htis_url_params}"
+    return (
+        f"#htivrt=jobs&htilrad=htichips={chip_hti_url_params}"
+        f"&htischips={chip_htis_url_params}"
+    )
 
 
 def get_relative_time(time_posted_str):

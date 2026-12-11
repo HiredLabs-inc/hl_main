@@ -180,7 +180,9 @@ class ProfileForm(forms.ModelForm):
         labels = {
             "phone": "Phone Number",
             "linkedin": "LinkedIn",
-            "service_doc": "DD214 or other service documentation REDACT SSN BEFORE UPLOADING",
+            "service_doc": (
+                "DD214 or other service documentation REDACT SSN BEFORE UPLOADING"
+            ),
             "wants_resume_job_search": "Resume & job search",
             "wants_boot_camp": "Coding boot camp",
         }
@@ -209,7 +211,9 @@ class ProfileForm(forms.ModelForm):
                 attrs={
                     "rows": 3,
                     "class": "form-control",
-                    "placeholder": "Please list links to 2-3 job posts that interest you.",
+                    "placeholder": (
+                        "Please list links to 2-3 job posts that interest you."
+                    ),
                 }
             ),
             "work_preferences": forms.Textarea(

@@ -414,7 +414,7 @@ def panel_view(request, user_pk):
 @require_POST
 @staff_required
 def person_note_view(request, user_pk):
-    """A note about the person, not tied to one enrollment; answers with their timeline"""
+    """A note about the person, not one enrollment; answers with their timeline"""
     person = get_object_or_404(User, pk=user_pk)
     try:
         services.add_note(
@@ -434,7 +434,7 @@ def person_note_view(request, user_pk):
 @require_POST
 @staff_required
 def person_enroll_view(request, user_pk):
-    """Enroll someone in flows from their workspace (any active flow, Intake included)"""
+    """Enroll someone in flows from their workspace (any active flow, even Intake)"""
     person = get_object_or_404(User, pk=user_pk)
     try:
         created = _enroll_all(person, _flows(request), request.user)

@@ -1141,7 +1141,8 @@ def find_new_jobs_view(request, participant_id):
             request.session["task_id"] = task.id
 
             return redirect(
-                f"{reverse('cold_apply:participant_detail', args=[participant_id])}#jobs-panel-new-jobs-heading"
+                reverse("cold_apply:participant_detail", args=[participant_id])
+                + "#jobs-panel-new-jobs-heading"
             )
     else:
         if last_search:

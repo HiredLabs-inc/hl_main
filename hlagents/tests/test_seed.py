@@ -93,7 +93,7 @@ class SeedTest(TestCase):
 
 
 class PromptUpdateTest(TestCase):
-    """0005 and 0007 only replace prompts, tools and rates that are still the seeded ones."""
+    """0005 and 0007 only replace prompts, tools and rates still as seeded."""
 
     migration = import_module("hlagents.migrations.0005_agent_admins_and_prompts")
     migration_0007 = import_module("hlagents.migrations.0007_lead_quality")

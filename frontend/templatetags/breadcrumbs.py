@@ -26,9 +26,9 @@ def wrapper_if_block_has_content(parser, token):
     It allows child templates to add just the content of a block without having
     to worry about the surrounding html layout. In the example below, a child template
     only has to define the "breadcrumbs" block without having to worry about
-    the the nav, ol and hr tags that are required around the breadcrumbs. By rendering
-    nothing if the block content is empty, you don't end up with an empty breadcrumbs bar
-    on pages that do not have breadcrumbs defined.
+    the nav, ol and hr tags that are required around the breadcrumbs. Rendering
+    nothing when the block is empty means pages without breadcrumbs don't get an
+    empty breadcrumbs bar.
 
     Using block.super wont work because the parent template can't conditionally
     render based on the content of the child templates, and you can't put content

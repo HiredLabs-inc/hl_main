@@ -30,7 +30,7 @@ class AgentType:
     grounded_field = ""
 
     def parse(self, text) -> list[dict]:
-        """Candidates from the agent's final reply: a JSON list, possibly in a code fence."""
+        """Candidates from the final reply: a JSON list, maybe in a code fence."""
         match = re.search(r"```(?:json)?\s*(.*?)```", text or "", re.DOTALL)
         cleaned = (match.group(1) if match else text or "").strip()
         try:

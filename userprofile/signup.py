@@ -60,7 +60,7 @@ def read_token(token, salt=TOKEN_SALT):
 
 
 def absolute_url(path, request=None):
-    """Full URL for links in emails; without a request (commands) uses PUBLIC_BASE_URL."""
+    """Full URL for links in emails; without a request, uses PUBLIC_BASE_URL."""
     if request is not None:
         return request.build_absolute_uri(path)
     return settings.PUBLIC_BASE_URL + path
@@ -99,7 +99,7 @@ def send_signup_email(request, email):
         template = "account/email/signup_link"
         pending, _ = PendingSignup.objects.get_or_create(email=email)
         if pending.completed_at:
-            # Completed before, but the account was since deleted (e.g. in admin): start over
+            # Completed, but the account was since deleted (e.g. in admin): start over
             pending.delete()
             pending = PendingSignup.objects.create(email=email)
         context["signup_url"] = signup_link(pending, request)
