@@ -5,14 +5,14 @@ register = template.Library()
 
 def get_tw_button_classes(variant):
     base_classes = """
-                    text-base py-[9px] 
-                    transition-all 
-                    active:scale-90 
-                    px-5 
-                    rounded-lg 
-                    inline-flex 
-                    items-center 
-                    justify-center 
+                    text-base py-[9px]
+                    transition-all
+                    active:scale-90
+                    px-5
+                    rounded-lg
+                    inline-flex
+                    items-center
+                    justify-center
                     hover:brightness-110
                     relative"""
 
