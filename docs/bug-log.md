@@ -17,6 +17,7 @@ Bugs found during other work and **not fixed at the time**. This file is shared 
 
 | ID | Severity | Status | Area | Summary |
 |---|---|---|---|---|
+| BUG-050 | Medium | Open | userprofile | Opening the onboarding form saves an empty Profile, so abandoned signups show in People with only an email |
 
 ---
 ## Fixed and Skipped
@@ -73,6 +74,12 @@ Bugs found during other work and **not fixed at the time**. This file is shared 
 | BUG-049 | Medium | Fixed | cold_apply | Some generated bullets and rewrites are cut off, because Gemini's thinking uses up the 1024-token output limit |
 
 ---
+## BUG-050 — Abandoned signups show up as participants with only an email
+- **Severity:** Medium · **Status:** Open · **Found:** 2026-12-11, on prod
+- **Where:** `userprofile/views.py` `onboarding_view` (`get_or_create` on GET); `userprofile/people.py` `people_view` (lists anyone with a Profile)
+- **Problem:** a verified user who opens onboarding and leaves gets an empty `Profile` (defaults, `is_veteran=True`) and is listed in People as "Veteran unverified", with only an email.
+- **Writeup:** [`bug-fixes/planned/BUG-050-onboarding-empty-profile.md`](bug-fixes/planned/BUG-050-onboarding-empty-profile.md) (draft, not agreed)
+
 ## BUG-001 — Deletes and keyword refresh run on GET links (CSRF)
 - **Severity:** High · **Status:** Fixed (`fix/bug-001-csrf-get-deletes`, 1d04bee; merged into `feature/signup-login-redesign`) · **Found:** 2026-10-16, signup redesign Step 1
 - **Where:**
