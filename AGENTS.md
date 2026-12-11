@@ -48,8 +48,7 @@ docker compose down                                     # tear down
 Before pushing, run the checks CI runs:
 
 ```bash
-ruff format .
-docker compose run --rm django sh -c "python manage.py check --fail-level WARNING && python manage.py collectstatic --no-input && python manage.py makemigrations --check --dry-run && python manage.py test --noinput"
+docker compose run --rm django sh -c "ruff format . && ruff check . && python manage.py check --fail-level WARNING && python manage.py collectstatic --no-input && python manage.py makemigrations --check --dry-run && python manage.py test --noinput"
 ```
 
 

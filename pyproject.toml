@@ -18,7 +18,6 @@ line-length = 88
 extend-exclude = ["venv", "*.md"]  # ruff formats code blocks in Markdown; leave docs alone
 
 [tool.ruff.lint]
-# Not yet enforced in CI.
 select = [
   "E", "W",   # pycodestyle
   "F",        # pyflakes
