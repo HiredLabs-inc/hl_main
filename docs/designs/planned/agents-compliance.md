@@ -3,7 +3,7 @@
 - **Status:** Planned · draft 2, 2026-12-10, not agreed
 - **Area:** Process, Infrastructure (whole site)
 - **Created:** 2026-12-10
-- **Updated:** 2026-12-10
+- **Updated:** 2026-12-11
 - **Related:** PR #72 (`AGENTS.md`); hl_vae's `docs/` system; IDEA-013 (image slimming, dev requirements); branch `design/IDEA-014-agents-compliance`
 
 This doc is laid out like hl_vae's design template. Stage C1 moves it to `docs/designed/DES-014-agents-compliance.md`, and IDEA-014 becomes DES-014.
@@ -144,7 +144,7 @@ If we don't do this, agents follow rules the repo contradicts. Lint errors keep 
   - Inventory anything left of that stack in GCP (the hl-main-dev stack: Cloud Run services, Artifact Registry images, Cloud SQL, secrets, service accounts, buckets, Cloud Build triggers) and list it in this doc.
   - Jeff confirms the list, and then it's deleted.
   - Nothing in `infra/terraform` refers to it, so no Terraform changes.
-- **Branch protection:** Jeff confirms `CI / checks` is required on `develop`, `staging` and `main`. The new `Lint` step is part of that job, so the required check doesn't change.
+- **Branch protection (confirmed 2026-12-11):** hl_main's rulesets were imported from hl_vae's export, so the two match. `checks` (the `CI / checks` job) is a required status check on `develop`, `main` and `staging`, and `develop` and `main` also require a PR. The new `Lint` step is part of that job, so the required check doesn't change.
 
 ## Alternatives Considered
 
@@ -169,7 +169,6 @@ Each stage gets its own branch from `develop` and its own PR. Branches after C1 
 - [ ] **C6 Cleanup:**
   - Delete `origin/stage`.
   - Make the GCP inventory, and delete the old stack's resources once Jeff confirms the list.
-  - Jeff confirms branch protection.
 
 C1 and C2 are independent. C3 goes before C4 because C4 touches the most files.
 
@@ -190,7 +189,7 @@ C1 and C2 are independent. C3 goes before C4 because C4 touches the most files.
 
 ## Open Questions
 
-None. Two things wait on Jeff: confirming branch protection, and approving the GCP deletion list (C6).
+None. One thing waits on Jeff: approving the GCP deletion list (C6).
 
 ## Changelog
 
@@ -204,3 +203,4 @@ None. Two things wait on Jeff: confirming branch protection, and approving the G
   - Delete `origin/stage`, `cloudbuild.yaml` and what's left of the old stack.
   - Migrate the DJ001 fields.
   - Backfill approval from commits or as of this update.
+- 2026-12-11 — Jeff confirmed branch protection matches hl_vae (rulesets imported from hl_vae's export); checked `checks` is required on `develop`, `main` and `staging`.
