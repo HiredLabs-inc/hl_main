@@ -90,6 +90,12 @@ jobs:
         if: (success() || failure()) && steps.install.outcome == 'success'
         run: python -m nltk.downloader stopwords
 
+      # Tests run with DEBUG off, so templates need the static files manifest.
+      - name: Collect static
+        id: static
+        if: (success() || failure()) && steps.install.outcome == 'success'
+        run: python manage.py collectstatic --no-input
+
       # The checks below all run if install succeeded, so one run reports
       # every failing check, not just the first.
       - name: Format
@@ -105,5 +111,5 @@ jobs:
         run: python manage.py makemigrations --check --dry-run
 
       - name: Tests
-        if: (success() || failure()) && steps.install.outcome == 'success'
+        if: (success() || failure()) && steps.static.outcome == 'success'
         run: python manage.py test --noinput

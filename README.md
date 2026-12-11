@@ -83,6 +83,7 @@ Postgres database (the dev settings read its host from `POSTGRES_HOST`, default 
 ```bash
 ruff format .
 docker compose run --rm django python manage.py check --fail-level WARNING
+docker compose run --rm django python manage.py collectstatic --no-input
 docker compose run --rm django python manage.py makemigrations --check --dry-run
 docker compose run --rm django python manage.py test --noinput
 ```
