@@ -1,7 +1,7 @@
 """Rules for shared reference data: companies, titles, concentrations and locations.
 
 Participants pick these on their own Experience, Education and Job forms, and add
-new ones when theirs is missing (BUG-030). The person who added a row can edit or
+new ones when theirs is missing. The person who added a row can edit or
 delete it while nobody else's records use it; staff can edit any row and delete
 any unused one. Deleting a row in use is never allowed: the resume foreign keys
 are PROTECT, and the pages refuse first with a count.

@@ -1,4 +1,4 @@
-"""IDEA-011: Step.applies_to, and the Intake step that verifies formerly
+"""Step.applies_to, and the Intake step that verifies formerly
 incarcerated status. It sits between Verify Veteran Status and Triage. Existing
 steps get their applies_to keys here; people already past the veteran step are
 not moved."""

@@ -59,8 +59,9 @@ coverage.xml
 # Django stuff:
 *.log
 local_settings.py
-db.sqlite3
-db.sqlite3-journal
+*.sqlite3
+*.sqlite3-journal
+staticfiles/
 
 # Flask stuff:
 instance/
@@ -102,10 +103,10 @@ celerybeat.pid
 # SageMath parsed files
 *.sage.py
 
-# Environments
+# Environments (.env.example is the committed template)
 .env
-.env.dev
-.env.local
+.env.*
+!.env.example
 .venv
 env/
 venv/

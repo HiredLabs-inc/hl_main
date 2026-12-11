@@ -196,7 +196,7 @@ class ParticipantDetailView(OwnedObjectMixin, FormMixin, DetailView):
 
 
 class ReuseExistingMixin(ParticipantOrStaffMixin):
-    """For HtmxViewMixin create views of shared reference data (BUG-030): a value
+    """For HtmxViewMixin create views of shared reference data: a value
     that already exists, in any case, is reused instead of added again."""
 
     def get_form(self, form_class=None):
@@ -1077,7 +1077,7 @@ class ReferenceUpdateView(ReferenceMixin, UpdateView):
             self.ref.model, form.cleaned_data, exclude_pk=self.object.pk
         )
         if existing:
-            # Merging duplicates is IDEA-003
+            # Merging duplicates isn't supported yet
             form.add_error(
                 self.ref.text_field, f'"{existing}" already exists. Pick it instead.'
             )

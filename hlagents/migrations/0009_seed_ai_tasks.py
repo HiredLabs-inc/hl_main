@@ -11,7 +11,7 @@ from django.db import migrations
 GEMINI_PROVIDER = "Gemini on Vertex"
 # The tuning resume generation used before it moved here, except the output limit.
 # gemini-3.8-flash often thinks anyway (650-950 tokens) despite thinking_budget 0, and
-# thinking counts against max_output_tokens, so 1024 cut replies off (BUG-049).
+# thinking counts against max_output_tokens, so 1024 cut replies off.
 OPTIONS = {
     "temperature": 0.5,
     "top_p": 0.8,

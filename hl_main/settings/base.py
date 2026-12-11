@@ -157,7 +157,7 @@ USE_I18N = True
 USE_TZ = True
 
 # Off: raw ids in templates (option values, hx-vals, element ids) must not
-# render as "1,234" (IDEA-012 BA1).
+# render as "1,234".
 USE_THOUSAND_SEPARATOR = False
 
 # Static files (CSS, JavaScript, Images)

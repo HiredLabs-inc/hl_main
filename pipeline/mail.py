@@ -1,6 +1,5 @@
 """Emails the site sends to people on its own, recorded on their timeline.
-Shared by the boot camp automation (IDEA-012) and the nurture flow
-(IDEA-006)."""
+Shared by the boot camp emails and the nurture flow."""
 
 from django.conf import settings
 from django.core.exceptions import ObjectDoesNotExist

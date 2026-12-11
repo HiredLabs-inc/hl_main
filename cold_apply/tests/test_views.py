@@ -142,7 +142,7 @@ class ColdApplyBrowserTest(StaticLiveServerTestCase):
         context.close()
 
     def test_preview_controls(self):
-        """BUG-044 to BUG-048: the preview's inline edits, delete and buttons work."""
+        """The preview's inline edits, delete and buttons work."""
         job = self.participant.job_set.first()
         Overview.objects.create(
             participant=self.participant, title=job.title, text="Old overview"
@@ -425,7 +425,7 @@ class TailoredResumeViewTestCase(TestCase):
             )
 
     def test_preview_loads_htmx_and_alpine(self):
-        # BUG-044 to BUG-048: the preview's edit, delete and button controls need them
+        # The preview's edit, delete and button controls need them
         self.client.force_login(self.user)
         response = self.client.get(self.url, self.resume_params(preview=True))
         self.assertContains(response, "static/resume_preview-")
@@ -443,7 +443,7 @@ class TailoredResumeViewTestCase(TestCase):
         self.assertNotIn("resume_preview", rendered["html"])
 
     def test_preview_buttons_work_without_js(self):
-        # BUG-047 and BUG-048
+        # Back to configuration and Generate PDF
         self.client.force_login(self.user)
         response = self.client.get(self.url, self.resume_params(preview=True))
         config_url = reverse("cold_apply:configure_tailored_resume", args=[self.job.pk])
@@ -466,7 +466,7 @@ class TailoredResumeViewTestCase(TestCase):
 
 
 class ResumePreviewEditViewsTest(TestCase):
-    """The overview and bullet views the resume preview links to (BUG-044 to BUG-046)."""
+    """The overview and bullet views the resume preview links to."""
 
     HTMX = {"HTTP_HX_REQUEST": "true"}
 

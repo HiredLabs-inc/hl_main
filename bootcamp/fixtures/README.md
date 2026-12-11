@@ -1,8 +1,7 @@
 # Boot camp test data
 
 `bootcamp_test_data.json` holds test applicants, community partners and one
-session, for walking the boot camp process by hand on dev or stage
-(docs/designs/planned/bootcamp-automation.md §3.10):
+session, for walking the boot camp process by hand on dev or stage:
 
     python manage.py loaddata bootcamp_test_data
 

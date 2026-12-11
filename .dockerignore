@@ -6,3 +6,5 @@ gcloud
 frontend/node_modules
 **/node_modules
 infra
+main_static
+staticfiles
