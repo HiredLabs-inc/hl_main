@@ -33,7 +33,7 @@ class DashboardBrowserTest(StaticLiveServerTestCase):
         cls.playwright.stop()
 
     def setUp(self):
-        # TransactionTestCases flush the database, including the flows seeded by migrations
+        # TransactionTestCases flush the database, including the seeded flows
         if not Flow.objects.exists():
             seed_fresh_flows()
         User.objects.create_user(
@@ -68,7 +68,7 @@ class DashboardBrowserTest(StaticLiveServerTestCase):
         )
         page.get_by_role("button", name="Complete triage").click()
         expect(page.get_by_text("Triaged into Boot Camp.")).to_be_visible()
-        # The table refreshed: the completed Intake enrollment is gone from the Intake tab
+        # The table refreshed: the completed enrollment left the Intake tab
         expect(page.get_by_role("link", name="Nia New")).to_have_count(0)
         self.intake.refresh_from_db()
         self.assertEqual(self.intake.status, Enrollment.Status.COMPLETED)

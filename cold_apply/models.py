@@ -100,8 +100,7 @@ class Job(models.Model):
         return bytes(self.description).decode("utf-8")
 
 
-# Results of keyword analysis algorithm. There is one per job, and it is overwritten whenever a new keyword analysis
-# is run.
+# Keyword analysis results for a job, replaced on each new analysis
 class KeywordAnalysis(models.Model):
     job = models.ForeignKey(Job, on_delete=models.CASCADE)
     unigram = models.CharField(max_length=200)

@@ -203,7 +203,7 @@ class ResumeConfigForm(forms.Form):
         self.fields["extra_skills"].queryset = skills
         self.fields["certifications"].queryset = certifications
 
-    # queryset for choices passed into constructor eg ResumeConfigForm(experiences=Experiences.objects.filter(...))
+    # Querysets for these choices are passed to the constructor
     experiences = forms.ModelMultipleChoiceField(
         queryset=Experience.objects.none(),
         widget=forms.CheckboxSelectMultiple,

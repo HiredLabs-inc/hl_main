@@ -40,7 +40,7 @@ TURNSTILE_SECRET_KEY = env("TURNSTILE_SECRET_KEY")
 # Set BOOTCAMP_AUTOMATION_ENABLED=false in the secret to stop every boot camp email.
 BOOTCAMP_AUTOMATION_ENABLED = env.bool("BOOTCAMP_AUTOMATION_ENABLED", default=True)
 
-# Hosts: custom domains (comma-separated) plus both Cloud Run URLs (see hl_main/cloudrun.py).
+# Hosts: custom domains (comma-separated) plus both Cloud Run URLs (cloudrun.py).
 ALLOWED_HOSTS = [
     h
     for h in env.list("ALLOWED_HOSTS", default=["www.hiredlabs.org", "hiredlabs.org"])

@@ -94,14 +94,14 @@ class ColdApplyBrowserTest(StaticLiveServerTestCase):
         cls.playwright.stop()
 
     def setUp(self):
-        # TransactionTestCases flush the database, including the flows seeded by migrations
+        # TransactionTestCases flush the database, including the seeded flows
         if not Flow.objects.exists():
             seed_fresh_flows()
         User.objects.create_superuser(
             username="admin@example.com", email="admin@example.com", password="admin"
         )
         self.participant = make_resume_participant()
-        # The job page loads its keywords, which would call the real LLM; use the fallback
+        # The job page loads its keywords; use the fallback, not the real LLM
         patcher = mock.patch(
             "cold_apply.keywords.complete",
             side_effect=CompletionFailed("test-model", "No LLM in tests"),

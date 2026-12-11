@@ -53,11 +53,11 @@ class UsablePhrasesTest(SimpleTestCase):
         self.assertEqual(
             usable_phrases(data, DESCRIPTION),
             {
-                # Rust isn't in the description, a repeat is dropped, and case is ignored
+                # Rust isn't in the description; repeats and case are ignored
                 "unigram": ["Python", "C++", "java"],
                 # Reordered words and the wrong word count are dropped
                 "bigram": ["code reviews", "Software Engineer"],
-                # Commas separate words, so "Python, Java and" is three words found in the text
+                # Commas separate words: "Python, Java and" is three words
                 "trigram": [
                     "valid security clearance",
                     "Python Java and",

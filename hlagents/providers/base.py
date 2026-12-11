@@ -9,7 +9,8 @@ class ProviderError(Exception):
 
 @dataclass
 class ChatResult:
-    # {"role": "assistant", "content": ..., "tool_calls": [{"function": {"name", "arguments"}}]}
+    # {"role": "assistant", "content": ...,
+    #  "tool_calls": [{"function": {"name", "arguments"}}]}
     message: dict
     input_tokens: int = 0
     output_tokens: int = 0

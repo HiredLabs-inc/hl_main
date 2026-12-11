@@ -1,2 +1,2 @@
-# Kept so existing DJANGO_SETTINGS_MODULE=hl_main.settings.prod deployments keep working.
+# Kept for deployments that still set DJANGO_SETTINGS_MODULE to this module.
 from .cloud import *

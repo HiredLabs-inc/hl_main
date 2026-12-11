@@ -99,7 +99,7 @@ def send_signup_email(request, email):
         template = "account/email/signup_link"
         pending, _ = PendingSignup.objects.get_or_create(email=email)
         if pending.completed_at:
-            # Completed before, but the account was deleted since (e.g. in admin): start over.
+            # Completed before, but the account was since deleted (e.g. in admin): start over
             pending.delete()
             pending = PendingSignup.objects.create(email=email)
         context["signup_url"] = signup_link(pending, request)

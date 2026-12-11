@@ -160,7 +160,7 @@ class _Turn:
 
             calls = result.message.get("tool_calls")
             if calls and wrap_up:
-                # Some models call tools even when none are offered; take the reply as its answer
+                # Some models call tools even when none are offered: take the answer
                 result.message.pop("tool_calls")
                 calls = None
             if not calls:

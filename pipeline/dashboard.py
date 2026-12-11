@@ -361,7 +361,7 @@ def cards(rows, user):
             if row.last_activity_kind
             else ""
         )
-        # A soft rejection shows its reason ("Unclear DD214") while it's the latest activity
+        # A soft rejection shows its reason ("Unclear DD214") while it's the latest
         rejected = (
             row.status == Enrollment.Status.REJECTED
             and row.last_activity_kind == Activity.Kind.STATUS_CHANGE

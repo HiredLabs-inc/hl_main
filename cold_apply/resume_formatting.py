@@ -28,7 +28,7 @@ def group_bullets_by_skill(weighted_bullets, skills, cutoff=5):
 
 
 def group_bullets_by_experience(weighted_bullets, cutoff=5):
-    # build a list of dicts like this: [{"obj": Experience, "bullets": [WeightedBullets]}]
+    # A list of {"obj": Experience, "bullets": [WeightedBullet, ...]}
     # to iterate over in the resume template.
 
     experiences = {}

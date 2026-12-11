@@ -60,7 +60,7 @@ class Command(BaseCommand):
                 start_date=timezone.localdate() + timedelta(days=45)
             )
 
-        # One participant per flow, plus a second applicant, so every dashboard tab has someone
+        # One participant per flow, plus a second applicant, so every tab has someone
         flows = ["intake", "intake", "resume-job-search", "boot-camp", "nurture"]
         for i in range(5):
             user = UserFactory(email=f"user{i}@email.com", password="password")

@@ -277,7 +277,7 @@ class JobDetailView(OwnedObjectMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        # Empty until job_keywords_view finds them, which the page asks for once it loads
+        # Empty until the page asks job_keywords_view for them
         context["keywords"] = KeywordAnalysis.objects.filter(job=self.object)
 
         context["now"] = timezone.now()

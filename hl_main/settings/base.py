@@ -200,7 +200,7 @@ LOGIN_REDIRECT_URL = "userprofile:user_home"
 ACCOUNT_ADAPTER = "hl_main.adapter.CustomAccountAdapter"
 
 # Cloudflare Turnstile (bot check on signup, password reset and contact forms).
-# The defaults are Cloudflare's test keys, which always pass; cloud.py requires real ones.
+# Defaults are Cloudflare's always-pass test keys; cloud.py requires real ones.
 # Base of links in emails sent outside a request (the send_signup_reminders command).
 PUBLIC_BASE_URL = env("PUBLIC_BASE_URL", default="http://localhost:8000")
 
