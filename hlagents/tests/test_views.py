@@ -88,7 +88,7 @@ class PermissionTest(ViewTestCase):
                 "codename", flat=True
             )
         )
-        # work_lead_flows (pipeline/0007) opens the Funding and Outreach boards to volunteers
+        # pipeline/0007 opens the Funding and Outreach boards to volunteers
         self.assertEqual(
             perms,
             {

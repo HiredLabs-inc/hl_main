@@ -77,7 +77,8 @@ def status_rule(enrollment: Enrollment, refusals):
         refusals[dropped] = ""
     else:
         refusals[dropped] = (
-            "Only students whose session has started can be dropped; withdraw them instead."
+            "Only students whose session has started can be dropped; withdraw "
+            "them instead."
         )
         refusals[completed] = (
             refusals[completed] or "Give them a session that has started first."

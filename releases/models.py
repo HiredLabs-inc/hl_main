@@ -1,4 +1,3 @@
-from allauth.utils import get_user_model
 from django.conf import settings
 from django.db import models
 

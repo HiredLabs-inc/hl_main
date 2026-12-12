@@ -2,9 +2,9 @@
 its filters show, and the counts in the header strip."""
 
 from collections import defaultdict
-from urllib.parse import urlsplit
 from dataclasses import dataclass, field
 from datetime import timedelta
+from urllib.parse import urlsplit
 
 from django import forms
 from django.contrib.auth import get_user_model
@@ -83,8 +83,8 @@ class DashboardFilters(forms.Form):
         else:
             del self.fields["session"]
             del self.fields["attention"]
-        for field in self.visible_fields():
-            field.field.widget.attrs["class"] = "staff-field"
+        for bound in self.visible_fields():
+            bound.field.widget.attrs["class"] = "staff-field"
         if "attention" in self.fields:
             self.fields["attention"].widget.attrs["class"] = (
                 "my-2 rounded border-hl-line text-hl-blue focus:ring-hl-blue"
@@ -139,7 +139,7 @@ def _last_activity(field):
 
 
 def row_queryset():
-    """Enrollments with what a dashboard row shows (assignee groups for the Volunteer badge)"""
+    """Enrollments with what a dashboard row shows, incl. the Volunteer badge"""
     return (
         Enrollment.objects.select_related(
             "person__profile", "lead", "flow", "current_step__phase", "assignee"
@@ -219,7 +219,7 @@ def enrollments(user, tab, filters):
 
 
 def filtered(qs, user, tab, filters):
-    """qs narrowed to a tab and a valid DashboardFilters, in table order (by step, oldest in step first)"""
+    """qs narrowed to a tab and DashboardFilters, by step, oldest in step first"""
     if tab == MINE:
         qs = qs.filter(assignee=user, flow__subject=Flow.Subject.PERSON)
     elif tab == ALL:
@@ -361,7 +361,7 @@ def cards(rows, user):
             if row.last_activity_kind
             else ""
         )
-        # A soft rejection shows its reason ("Unclear DD214") while it's the latest activity
+        # A soft rejection shows its reason ("Unclear DD214") while it's the latest
         rejected = (
             row.status == Enrollment.Status.REJECTED
             and row.last_activity_kind == Activity.Kind.STATUS_CHANGE

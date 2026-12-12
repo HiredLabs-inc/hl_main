@@ -113,10 +113,10 @@ def enroll(
                 assignee=assignee,
                 step_entered_at=timezone.now(),
             )
-    except IntegrityError:
+    except IntegrityError as e:
         raise AlreadyEnrolled(
             f"{_user_label(person) if person else lead} is already enrolled in {flow}."
-        )
+        ) from e
     _record(enrollment, actor, Activity.Kind.ENROLLED, to_value=step.title)
     if assignee is not None:
         _record(
@@ -278,10 +278,11 @@ def reopen(enrollment: Enrollment, actor, reason="") -> Enrollment:
     try:
         with transaction.atomic():
             enrollment.save(update_fields=["status", "ended_at", "updated_at"])
-    except IntegrityError:
+    except IntegrityError as e:
         raise AlreadyEnrolled(
-            f"{enrollment.label} already has an open {enrollment.flow} enrollment, so this one can't be reopened."
-        )
+            f"{enrollment.label} already has an open {enrollment.flow} enrollment, "
+            "so this one can't be reopened."
+        ) from e
     _record(
         enrollment,
         actor,
@@ -344,7 +345,8 @@ def complete_triage(intake: Enrollment, flows, actor, assignee=None):
     _check_open(intake)
     if not can_leave_step(actor, intake.current_step):
         raise PermissionDenied(
-            f"Moving someone off {intake.current_step.title} needs {intake.current_step.required_permission}."
+            f"Moving someone off {intake.current_step.title} needs "
+            f"{intake.current_step.required_permission}."
         )
     if assignee is None:
         raise ValidationError("Choose who to assign.")

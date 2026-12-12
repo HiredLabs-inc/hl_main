@@ -39,7 +39,6 @@ class JobQuerySet(models.QuerySet):
 
 # This refers to open jobs, not to jobs a participant has already had in the past
 class Job(models.Model):
-    objects = JobQuerySet.as_manager()
     STATUSES = [
         ("New", "New"),
         ("Open", "Open"),
@@ -59,9 +58,9 @@ class Job(models.Model):
     description = models.TextField()
     status = models.CharField(max_length=20, choices=STATUSES, default="Open")
     status_reason = models.CharField(
-        max_length=100, choices=REASONS, blank=True, null=True
+        max_length=100, choices=REASONS, blank=True, default=""
     )
-    application_link = models.URLField(blank=True, null=True, max_length=500)
+    application_link = models.URLField(blank=True, default="", max_length=500)
     application_agent = models.CharField(max_length=100, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     created_by = models.ForeignKey(
@@ -88,30 +87,31 @@ class Job(models.Model):
     source_id = models.CharField(max_length=200, blank=True)
     auto_generated = models.BooleanField(default=False)
 
-    @property
-    def decoded(self):
-        return bytes(self.description).decode("utf-8")
-
-    def __str__(self):
-        return f"{self.company}: {self.title}, {self.status}"
+    objects = JobQuerySet.as_manager()
 
     class Meta:
         verbose_name_plural = "Jobs"
 
+    def __str__(self):
+        return f"{self.company}: {self.title}, {self.status}"
 
-# Results of keyword analysis algorithm. There is one per job, and it is overwritten whenever a new keyword analysis
-# is run.
+    @property
+    def decoded(self):
+        return bytes(self.description).decode("utf-8")
+
+
+# Keyword analysis results for a job, replaced on each new analysis
 class KeywordAnalysis(models.Model):
     job = models.ForeignKey(Job, on_delete=models.CASCADE)
     unigram = models.CharField(max_length=200)
     bigram = models.CharField(max_length=200)
     trigram = models.CharField(max_length=200)
 
-    def __str__(self):
-        return f"{self.job}"
-
     class Meta:
         verbose_name_plural = "Keyword Analyses"
+
+    def __str__(self):
+        return f"{self.job}"
 
 
 class WeightedBullet(models.Model):
@@ -120,16 +120,19 @@ class WeightedBullet(models.Model):
     bullet = models.ForeignKey(Bullet, on_delete=models.CASCADE)
     weight = models.FloatField()
 
+    class Meta:
+        verbose_name_plural = "Weighted Bullets"
+        ordering = ["-weight"]
+
     def __str__(self):
-        return f"{self.participant.name}: {self.position.title} {self.bullet.text} ({self.weight})"
+        return (
+            f"{self.participant.name}: {self.position.title} {self.bullet.text} "
+            f"({self.weight})"
+        )
 
     @property
     def weight_display(self):
         return f"({self.weight})"
-
-    class Meta:
-        verbose_name_plural = "Weighted Bullets"
-        ordering = ["-weight"]
 
 
 class BulletKeyword(models.Model):
@@ -138,11 +141,11 @@ class BulletKeyword(models.Model):
     bigram = models.CharField(max_length=200)
     trigram = models.CharField(max_length=200)
 
-    def __str__(self):
-        return f"{self.bullet.text}: {self.unigram}, {self.bigram}, {self.trigram}"
-
     class Meta:
         verbose_name_plural = "Bullet Keywords"
+
+    def __str__(self):
+        return f"{self.bullet.text}: {self.unigram}, {self.bigram}, {self.trigram}"
 
 
 class Skill(models.Model):
@@ -153,33 +156,33 @@ class Skill(models.Model):
     title = models.CharField(max_length=200)
     type = models.CharField(max_length=200, choices=TYPES, default="Hard")
 
-    def __str__(self):
-        return self.title
-
     class Meta:
         verbose_name_plural = "Skills"
+
+    def __str__(self):
+        return self.title
 
 
 class SkillBullet(models.Model):
     skill = models.ForeignKey(Skill, on_delete=models.CASCADE)
     bullet = models.ForeignKey(Bullet, on_delete=models.CASCADE)
 
-    def __str__(self):
-        return f"{self.skill.title}: {self.bullet.text}"
-
     class Meta:
         verbose_name_plural = "Skill Bullets"
+
+    def __str__(self):
+        return f"{self.skill.title}: {self.bullet.text}"
 
 
 class State(models.Model):
     name = models.CharField(max_length=200)
     abbreviation = models.CharField(max_length=2)
 
-    def __str__(self):
-        return f"{self.name}, {self.abbreviation}"
-
     class Meta:
         verbose_name_plural = "States"
+
+    def __str__(self):
+        return f"{self.name}, {self.abbreviation}"
 
 
 class Location(models.Model):
@@ -191,14 +194,14 @@ class Location(models.Model):
         User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
     )
 
-    def __str__(self):
-        if not self.country.name == "United States":
-            return f"{self.city}, {self.state.name} - {self.country.name}"
-        return f"{self.city}, {self.state.abbreviation}"
-
     class Meta:
         verbose_name_plural = "Locations"
         unique_together = ["city", "state", "country"]
+
+    def __str__(self):
+        if self.country.name != "United States":
+            return f"{self.city}, {self.state.name} - {self.country.name}"
+        return f"{self.city}, {self.state.abbreviation}"
 
     def get_absolute_url(self):
         return reverse("cold_apply:location_detail", kwargs={"pk": self.pk})
@@ -229,3 +232,6 @@ class JobSearch(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     jobs = models.ManyToManyField(Job)
+
+    def __str__(self):
+        return f"{self.search_query} (participant {self.participant_id})"

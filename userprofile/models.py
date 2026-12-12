@@ -1,4 +1,3 @@
-from django import forms
 from django.contrib.auth.models import User
 from django.db import models
 
@@ -36,20 +35,20 @@ class Profile(TrackedModel):
     is_veteran = models.BooleanField(null=True, default=True)
     veteran_verified = models.BooleanField(default=False)
     is_onboarded = models.BooleanField(default=False)
-    special_training = models.TextField(blank=True, null=True)
-    special_skills = models.TextField(blank=True, null=True)
-    job_links = models.TextField(blank=True, null=True)
-    work_preferences = models.TextField(blank=True, null=True)
+    special_training = models.TextField(blank=True, default="")
+    special_skills = models.TextField(blank=True, default="")
+    job_links = models.TextField(blank=True, default="")
+    work_preferences = models.TextField(blank=True, default="")
     dnc = models.BooleanField(default=False)
     service_branch = models.CharField(
         max_length=200,
         choices=SERVICE_BRANCHES,
-        null=True,
-        default=None,
+        blank=True,
+        default="",
     )
-    military_specialiaty = models.CharField(max_length=200, null=True)
+    military_specialiaty = models.CharField(max_length=200, blank=True, default="")
     years_of_service = models.IntegerField(null=True)
-    rank_at_separation = models.CharField(max_length=200, null=True)
+    rank_at_separation = models.CharField(max_length=200, blank=True, default="")
     resume = models.FileField(upload_to="uploads/", default=None, null=True)
     service_doc = models.FileField(upload_to="service_docs/", default=None, null=True)
     # Self-identified status. Set from the signup status choice; the
@@ -105,12 +104,12 @@ class VeteranProfile(TrackedModel):
     service_branch = models.CharField(
         max_length=200,
         choices=ServiceBranches.choices,
-        null=True,
-        default=None,
+        blank=True,
+        default="",
     )
-    military_specialiaty = models.CharField(max_length=200, null=True)
+    military_specialiaty = models.CharField(max_length=200, blank=True, default="")
     years_of_service = models.IntegerField(null=True)
-    rank_at_separation = models.CharField(max_length=200, null=True)
+    rank_at_separation = models.CharField(max_length=200, blank=True, default="")
     service_doc = models.FileField(upload_to="service_docs/", null=True)
 
 

@@ -17,8 +17,9 @@ from hlagents.providers import ProviderError
 from hlagents.tests.fakes import FakeProvider, answer
 
 DESCRIPTION = (
-    "We're hiring a Software Engineer. You'll write Python, Java and C++, conduct code reviews, "
-    "and keep a valid security clearance. Great benefits and an equal opportunity employer."
+    "We're hiring a Software Engineer. You'll write Python, Java and C++, conduct "
+    "code reviews, and keep a valid security clearance. Great benefits and an "
+    "equal opportunity employer."
 )
 
 
@@ -53,11 +54,11 @@ class UsablePhrasesTest(SimpleTestCase):
         self.assertEqual(
             usable_phrases(data, DESCRIPTION),
             {
-                # Rust isn't in the description, a repeat is dropped, and case is ignored
+                # Rust isn't in the description; repeats and case are ignored
                 "unigram": ["Python", "C++", "java"],
                 # Reordered words and the wrong word count are dropped
                 "bigram": ["code reviews", "Software Engineer"],
-                # Commas separate words, so "Python, Java and" is three words found in the text
+                # Commas separate words: "Python, Java and" is three words
                 "trigram": [
                     "valid security clearance",
                     "Python Java and",
@@ -139,20 +140,22 @@ class ExtractKeywordsTest(TestCase):
         )
 
     def assert_fell_back(self, *replies):
-        with mock.patch(
-            "cold_apply.keywords.analyze",
-            return_value=json.dumps(
-                {
-                    "0": {
-                        "unigram": "python",
-                        "bigram": "java python",
-                        "trigram": "c java python",
+        with (
+            mock.patch(
+                "cold_apply.keywords.analyze",
+                return_value=json.dumps(
+                    {
+                        "0": {
+                            "unigram": "python",
+                            "bigram": "java python",
+                            "trigram": "c java python",
+                        }
                     }
-                }
-            ),
-        ) as analyze:
-            with self.assertLogs("cold_apply.keywords", "WARNING"):
-                source, _ = self.extract_with(*replies)
+                ),
+            ) as analyze,
+            self.assertLogs("cold_apply.keywords", "WARNING"),
+        ):
+            source, _ = self.extract_with(*replies)
         self.assertEqual(source, "fallback")
         analyze.assert_called_once_with(DESCRIPTION)
         self.assertEqual(self.rows(), [("python", "java python", "c java python")])

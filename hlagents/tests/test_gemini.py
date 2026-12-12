@@ -61,7 +61,7 @@ class GeminiProviderTest(TestCase):
 
     def test_client_uses_vertex_with_the_default_location_and_no_deadline(self):
         GeminiProvider(timeout=45)
-        # A timeout is sent to Vertex as a deadline, which made calls hang until it expired
+        # Vertex treats a timeout as a deadline, and calls hung until it expired
         self.client_class.assert_called_once_with(
             vertexai=True, project="test-project", location="global"
         )
@@ -128,7 +128,8 @@ class GeminiProviderTest(TestCase):
         self.assertEqual([d.name for d in declarations], ["web_search", "read_page"])
         self.assertEqual(
             declarations[0].description,
-            "Search for grants. Snippets leave out links and email addresses: read the page for those.",
+            "Search for grants. Snippets leave out links and email addresses: "
+            "read the page for those.",
         )
         self.assertEqual(
             declarations[0].parameters_json_schema, tools[0]["function"]["parameters"]
@@ -243,7 +244,7 @@ class GeminiProviderTest(TestCase):
         # Only the first call of a step carries a signature
         self.assertIsNone(model[2].thought_signature)
 
-        # Both replies are one turn, and the note another: Vertex refuses a turn with both
+        # Both replies are one turn and the note another; Vertex refuses mixing them
         replies = contents[2].parts
         self.assertEqual(
             [

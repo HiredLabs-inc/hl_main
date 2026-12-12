@@ -247,7 +247,8 @@ class BigColumnTest(TestCase):
         last = Enrollment.objects.get(person__email="p24@example.com")
         self.assertContains(
             response,
-            f"&after={quote(last.step_entered_at.isoformat(), safe='/')}&after_pk={last.pk}",
+            f"&after={quote(last.step_entered_at.isoformat(), safe='/')}"
+            f"&after_pk={last.pk}",
         )
 
     def test_not_compact_at_thirty(self):
@@ -427,7 +428,8 @@ class MoveCardTest(BoardTestCase):
         self.assertEqual(response["HX-Board-Card"], "true")
         self.assertContains(
             response,
-            f'id="card-{self.mine.pk}" data-board-card data-step="{self.third.pk}" data-board-moved',
+            f'id="card-{self.mine.pk}" data-board-card data-step="{self.third.pk}" '
+            "data-board-moved",
         )
         self.assertEqual(
             response.context["step_counts"], {self.first.pk: 2, self.third.pk: 1}
@@ -546,7 +548,7 @@ class MoveCardTest(BoardTestCase):
         self.assertContains(response, f"Move {self.mine.person.get_full_name()}")
         self.assertContains(response, "Resume &amp; Job Search (current)", count=3)
         self.assertContains(
-            response, '"from_step": "%d", "render": "card"' % self.first.pk
+            response, f'"from_step": "{self.first.pk}", "render": "card"'
         )
 
     def test_table_refuses_a_stale_move(self):

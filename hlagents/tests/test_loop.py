@@ -66,7 +66,7 @@ class RunAgentTest(TestCase):
 
         leads = Lead.objects.order_by("dedupe_key")
         self.assertEqual(
-            [l.dedupe_key for l in leads], ["acme foundation", "bolt giving"]
+            [lead.dedupe_key for lead in leads], ["acme foundation", "bolt giving"]
         )
         acme = leads[0]
         self.assertEqual(
@@ -91,7 +91,8 @@ class RunAgentTest(TestCase):
         )
         self.assertEqual(
             call["tools"][0]["function"]["description"],
-            "Search for grants. Snippets leave out links and email addresses: read the page for those.",
+            "Search for grants. Snippets leave out links and email addresses: "
+            "read the page for those.",
         )
         self.assertEqual(
             call["messages"][1], {"role": "user", "content": "Find 2 things."}
@@ -125,7 +126,8 @@ class RunAgentTest(TestCase):
     def test_tool_exception_returns_an_error_to_the_model(self, search):
         search.side_effect = RuntimeError("rate limited")
         run = make_run()
-        run_agent(run, FakeProvider(tool_call(), answer([])))
+        with self.assertLogs("hlagents.loop", "WARNING"):
+            run_agent(run, FakeProvider(tool_call(), answer([])))
 
         self.assertEqual(
             json.loads(run.messages[3]["content"]), {"error": "rate limited"}
@@ -265,7 +267,8 @@ class RunAgentTest(TestCase):
                     raise ConnectionError("provider down")
                 return super().chat(model, messages, tools)
 
-        run_agent(run, Broken(tool_call()))
+        with self.assertLogs("hlagents.loop", "ERROR"):
+            run_agent(run, Broken(tool_call()))
 
         run.refresh_from_db()
         self.assertEqual(run.status, AgentRun.Status.FAILED)
@@ -279,7 +282,8 @@ class RunAgentTest(TestCase):
         provider = make_provider(secret_env="HLAGENTS_TEST_UNSET_KEY")
         run = make_run(make_config(provider=provider))
 
-        run_agent(run)
+        with self.assertLogs("hlagents.loop", "ERROR"):
+            run_agent(run)
 
         self.assertEqual(run.status, AgentRun.Status.FAILED)
         self.assertEqual(
@@ -494,7 +498,8 @@ class CreateRunTest(TestCase):
         self.assertEqual(note["note"], "Already known")
         self.assertEqual(
             note["content"],
-            "We already know these funders. Don't return them again:\n- Bolt Giving\n- Acme Foundation",
+            "We already know these funders. Don't return them again:\n- Bolt "
+            "Giving\n- Acme Foundation",
         )
 
     def test_outreach_known_leads_list_emails(self):
@@ -511,7 +516,8 @@ class CreateRunTest(TestCase):
         )
         self.assertEqual(
             services.known_leads_hint(Lead.Kind.OUTREACH),
-            "We already know these people. Don't return them again:\n- pat@dav.org (Pat Rivera, DAV)\n- x@vso.org",
+            "We already know these people. Don't return them again:\n- "
+            "pat@dav.org (Pat Rivera, DAV)\n- x@vso.org",
         )
 
     def test_no_known_leads_no_note(self):

@@ -20,15 +20,20 @@ from hlagents.tools import SUGGESTIONS, TOOLS, tool_schema
 logger = logging.getLogger(__name__)
 
 
-WRAP_UP = "You're at the step limit. Give your final answer now, with what you've found so far."
+WRAP_UP = (
+    "You're at the step limit. Give your final answer now, with what you've found "
+    "so far."
+)
 RETRY = "Your reply wasn't a valid JSON list ({error}). Reply with only the JSON list."
 CORRECT = (
     "These candidates weren't saved:\n{rejected}\n\n"
-    '"not in sources" means the URL or email isn\'t in anything your tools returned, so it may be wrong; '
-    '"home page" means the URL isn\'t a specific program\'s page; "listing or news site" means the URL is a grant '
-    'listing, news story or press release, not the funder\'s own program page; "shared mailbox" means the address '
-    "isn't a person's. Fix or replace them using your tools, and answer with only the fixed or new candidates, "
-    "in the same JSON format. Return [] if you can't."
+    '"not in sources" means the URL or email isn\'t in anything your tools '
+    'returned, so it may be wrong; "home page" means the URL isn\'t a specific '
+    'program\'s page; "listing or news site" means the URL is a grant listing, '
+    "news story or press release, not the funder's own program page; \"shared "
+    "mailbox\" means the address isn't a person's. Fix or replace them using "
+    "your tools, and answer with only the fixed or new candidates, in the same "
+    "JSON format. Return [] if you can't."
 )
 TOOL_STOPPED = "The run was stopped before this tool ran."
 
@@ -143,7 +148,7 @@ class _Turn:
                 settings.HLAGENTS_CALL_TIME_LIMIT, self.deadline - time.monotonic()
             )
             result = call_with_limit(
-                lambda: self.provider.chat(
+                lambda tools=tools: self.provider.chat(
                     model=run.model, messages=run.messages, tools=tools
                 ),
                 seconds,
@@ -160,7 +165,7 @@ class _Turn:
 
             calls = result.message.get("tool_calls")
             if calls and wrap_up:
-                # Some models call tools even when none are offered; take the reply as its answer
+                # Some models call tools even when none are offered: take the answer
                 result.message.pop("tool_calls")
                 calls = None
             if not calls:

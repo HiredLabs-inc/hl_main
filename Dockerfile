@@ -34,8 +34,12 @@ RUN apt-get -y update && apt-get -y upgrade && apt-get install -y software-prope
 # alias python to python3
 RUN ln -s /usr/bin/python3 /usr/bin/python
 
-COPY ./requirements.txt ./
+COPY ./requirements.txt ./requirements-dev.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
+# Dev images also get the dev tools (ruff); stage and prod images don't.
+RUN if [ "$DJANGO_SETTINGS_MODULE" = "hl_main.settings.dev" ]; then \
+        pip install --no-cache-dir -r requirements-dev.txt; \
+    fi
 
 # === INSTALL Node.js ===
 

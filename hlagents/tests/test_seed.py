@@ -1,8 +1,8 @@
 from importlib import import_module
 
 from django.apps import apps as django_apps
-from django.contrib.auth.models import Group
 from django.conf import settings
+from django.contrib.auth.models import Group
 from django.test import TestCase
 
 from hlagents.models import AgentConfig, AgentLimits, ProviderConfig, TaskConfig
@@ -93,7 +93,7 @@ class SeedTest(TestCase):
 
 
 class PromptUpdateTest(TestCase):
-    """0005 and 0007 only replace prompts, tools and rates that are still the seeded ones."""
+    """0005 and 0007 only replace prompts, tools and rates still as seeded."""
 
     migration = import_module("hlagents.migrations.0005_agent_admins_and_prompts")
     migration_0007 = import_module("hlagents.migrations.0007_lead_quality")

@@ -1,9 +1,9 @@
 """The Volunteers group, which marks volunteers and holds no permissions, and
 VolunteerInvite."""
 
+import django.db.models.deletion
 from django.conf import settings
 from django.db import migrations, models
-import django.db.models.deletion
 
 VOLUNTEERS_GROUP = "Volunteers"
 

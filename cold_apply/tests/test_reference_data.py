@@ -256,7 +256,7 @@ class ReferenceDataTest(TestCase):
         self.assertNotContains(response, self.delete_url(self.theirs))
 
     def test_deleting_a_company_in_use_is_protected(self):
-        # Experience.org was CASCADE: one delete would remove every participant's experience there
+        # Experience.org was CASCADE, so one delete removed everyone's experience there
         self.use(self.theirs, self.other)
         with self.assertRaises(ProtectedError):
             self.theirs.delete()

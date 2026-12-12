@@ -1,16 +1,13 @@
 from datetime import timedelta
-from time import sleep
-from django.db import transaction
-from playwright.sync_api import sync_playwright
-from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
-from django.utils import timezone
 
-# from django_q.tasks import async_task
 from django.contrib.auth.models import User
+from django.db import transaction
+from django.utils import timezone
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+from playwright.sync_api import sync_playwright
 
 from cold_apply.models import Job, JobSearch, Participant
 from resume.models import Organization, Position
-
 
 chip_params = {
     "date_posted": ["3days"],
@@ -23,9 +20,19 @@ JOB_LIST_ITEM_SELECTOR = ".iFjolb"
 JOB_TEXT_SELECTOR = "span.HBvzbc"
 
 # SVG paths used to identify a tag's details
-SALARY_SVG_PATH = "M2 5v14h20V5H2zm18 12H4V7h16v10zm-5-5.25c1.03 0 1.87-.84 1.87-1.88S16.03 8 15 8s-1.88.84-1.88 1.88.85 1.87 1.88 1.87zm0 .5c-1.34 0-4 .69-4 2.06V16h8v-1.69c0-1.37-2.66-2.06-4-2.06z"
-HOURS_SVG_PATH = "M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z"
-TIME_POSTED_SVG_PATH = "M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"
+SALARY_SVG_PATH = (
+    "M2 5v14h20V5H2zm18 12H4V7h16v10zm-5-5.25c1.03 0 1.87-.84 1.87-1.88S16.03 8 "
+    "15 8s-1.88.84-1.88 1.88.85 1.87 1.88 1.87zm0 .5c-1.34 0-4 .69-4 "
+    "2.06V16h8v-1.69c0-1.37-2.66-2.06-4-2.06z"
+)
+HOURS_SVG_PATH = (
+    "M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 "
+    "2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z"
+)
+TIME_POSTED_SVG_PATH = (
+    "M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 "
+    "11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"
+)
 WORK_FROM_HOME_PATH = "M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"
 
 
@@ -38,7 +45,10 @@ def get_jobs_from_google(main_query: str, chip_filters=None, limit=15):
         browser = playwright.chromium.launch()
 
         context = browser.new_context(
-            user_agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36"
+            user_agent=(
+                "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like "
+                "Gecko) Chrome/114.0.0.0 Safari/537.36"
+            )
         )
         context.add_cookies(
             [
@@ -155,7 +165,8 @@ def get_job_url(
     main_query: str,
     chip_filters=None,
 ):
-    base_url = f"https://www.google.com/search?q={'+'.join(main_query.split(' '))}&ibp=htl;jobs"
+    query = "+".join(main_query.split(" "))
+    base_url = f"https://www.google.com/search?q={query}&ibp=htl;jobs"
     if chip_filters:
         base_url += get_chip_url_params(chip_filters)
 
@@ -166,8 +177,8 @@ def get_chip_url_params(chip_filters: dict) -> str:
     """Chips are the extra filters applied on the Google jobs page.
     This function takes a dictionary of chip filters and returns the url params
 
-    htichips format = {chip_name}:{chip_value},{chip_name}:{chip_value}
-    htiscips format = {chip_name};{chip_value};{chip_value},{chip_name};{chip_value};{chip_value}
+    htichips format = {name}:{value},{name}:{value}
+    htiscips format = {name};{value};{value},{name};{value};{value}
     """
     chip_hti_url_params = ",".join(
         [
@@ -183,7 +194,10 @@ def get_chip_url_params(chip_filters: dict) -> str:
     )
     # search_radius_km = 48.2802
     # {search_radius_km}&
-    return f"#htivrt=jobs&htilrad=htichips={chip_hti_url_params}&htischips={chip_htis_url_params}"
+    return (
+        f"#htivrt=jobs&htilrad=htichips={chip_hti_url_params}"
+        f"&htischips={chip_htis_url_params}"
+    )
 
 
 def get_relative_time(time_posted_str):
@@ -290,21 +304,8 @@ def get_jobs_for_participant(
     except PlaywrightTimeoutError as ex:
         # scrape has unexpectedly failed
         # save the empty job search and re-raise the exception
-        # so django-q marks the task as failed
+        # so the task is marked as failed
         save_job_search(
             user_id, participant_id, [], search_query, keywords, date_posted
         )
         raise ex
-
-
-def q_get_jobs_for_participant(
-    *args,
-    **kwargs,
-):
-    # send task to cloud tasks
-    return async_task(
-        "cold_apply.jobs.get_jobs_for_participant",
-        *args,
-        **kwargs,
-        q_options={"max_retries": 1},
-    )

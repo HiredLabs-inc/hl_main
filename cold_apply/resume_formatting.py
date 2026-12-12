@@ -1,4 +1,5 @@
 from datetime import timedelta
+
 from django.utils import timezone
 
 
@@ -27,7 +28,7 @@ def group_bullets_by_skill(weighted_bullets, skills, cutoff=5):
 
 
 def group_bullets_by_experience(weighted_bullets, cutoff=5):
-    # build a list of dicts like this: [{"obj": Experience, "bullets": [WeightedBullets]}]
+    # A list of {"obj": Experience, "bullets": [WeightedBullet, ...]}
     # to iterate over in the resume template.
 
     experiences = {}
@@ -44,9 +45,7 @@ def group_bullets_by_experience(weighted_bullets, cutoff=5):
     for exp in experiences.values():
         cutoff = 1
 
-        if exp["obj"].end_date is None:
-            cutoff = 5
-        elif exp["obj"].end_date > five_years_ago:
+        if exp["obj"].end_date is None or exp["obj"].end_date > five_years_ago:
             cutoff = 5
         elif exp["obj"].end_date > ten_years_ago:
             cutoff = 3

@@ -9,7 +9,8 @@ class ProviderError(Exception):
 
 @dataclass
 class ChatResult:
-    # {"role": "assistant", "content": ..., "tool_calls": [{"function": {"name", "arguments"}}]}
+    # {"role": "assistant", "content": ...,
+    #  "tool_calls": [{"function": {"name", "arguments"}}]}
     message: dict
     input_tokens: int = 0
     output_tokens: int = 0
@@ -44,8 +45,9 @@ class ChatProvider:
 def call_with_limit(func, seconds, model=""):
     """func() if it returns within `seconds`, else ProviderError. Gemini's own
     timeout can't be used (GeminiProvider), so the call runs in a thread that's
-    abandoned at the limit; its reply is thrown away when it arrives. func mustn't use the database: the thread has
-    its own connection, which can't see the caller's transaction."""
+    abandoned at the limit; its reply is thrown away when it arrives. func mustn't
+    use the database: the thread has its own connection, which can't see the
+    caller's transaction."""
     executor = ThreadPoolExecutor(max_workers=1)
     future = executor.submit(func)
     try:

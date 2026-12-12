@@ -6,7 +6,6 @@ instructions, provider and model are edited in /agents/settings/.
 
 import json
 import re
-from typing import List
 
 from cold_apply.models import Job, Skill
 from hlagents.completion import CompletionFailed, complete
@@ -54,16 +53,22 @@ def generate_overview(position: Position, job: Job = None, user=None) -> str:
 
 
 def generate_bullets(
-    experience: Experience, skills: List[Skill] = None, quantity=1, user=None
-) -> List[str]:
-    message = f"Write {quantity} bullet point{'s' if quantity != 1 else ''} for this work experience heading:\n{experience.position.title}"
+    experience: Experience, skills: list[Skill] = None, quantity=1, user=None
+) -> list[str]:
+    message = (
+        f"Write {quantity} bullet point{'s' if quantity != 1 else ''} for this "
+        f"work experience heading:\n{experience.position.title}"
+    )
     if skills:
         skills_list = "\n".join(skill.title for skill in skills)
         message += f"\n\nFocus on these skills:\n{skills_list}"
     existing = [bullet.text for bullet in experience.bullet_set.all()]
     if existing:
         existing_list = "\n".join(existing)
-        message += f"\n\nBullet points already written for this experience (don't repeat them):\n{existing_list}"
+        message += (
+            "\n\nBullet points already written for this experience (don't repeat "
+            f"them):\n{existing_list}"
+        )
 
     bullets = parse_bullets(generate_text("resume_bullets", message, user))
     if not bullets:
@@ -71,7 +76,7 @@ def generate_bullets(
     return bullets[:quantity]
 
 
-def parse_bullets(text: str) -> List[str]:
+def parse_bullets(text: str) -> list[str]:
     """Bullet points from a reply: a JSON list of strings (possibly in a code
     fence), or failing that one per line, without bullet characters or numbers."""
     match = re.search(r"```(?:json)?\s*(.*?)```", text, re.DOTALL)

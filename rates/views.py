@@ -1,25 +1,18 @@
-from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, redirect, reverse
+from django.shortcuts import redirect, render, reverse
 from django.utils import timezone
 from django.views.generic import (
-    ListView,
-    DetailView,
     CreateView,
-    UpdateView,
-    DeleteView,
+    ListView,
 )
-
-from userprofile.guards import AppPermissionRequiredMixin, app_permission_required
-
-from .forms import RateRequestForm
-
-from .models import RateRequest, RateResponse
 
 from rates.static.scripts.rate_core.main import (
-    recommend,
     hook_after_recommendation,
+    recommend,
     ref_rate_recommend,
 )
+from userprofile.guards import AppPermissionRequiredMixin, app_permission_required
+
+from .models import RateRequest, RateResponse
 
 
 class RateRequestListView(AppPermissionRequiredMixin, ListView):

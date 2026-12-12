@@ -9,7 +9,7 @@ LONGEST_FAKER_COUNTRY = "British Indian Ocean Territory (Chagos Archipelago)"
 
 
 class FactoryDataTest(TestCase):
-    """Factory values always fit the schema, so tests and load_dev_data don't fail at random."""
+    """Factory values always fit the schema, so tests and load_dev_data don't flake."""
 
     def test_country_name_fits_its_column(self):
         # This name is 51 characters; Country.name allows 50

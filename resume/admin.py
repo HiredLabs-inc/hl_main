@@ -1,16 +1,16 @@
 from django.contrib import admin
 
 from .models import (
-    Overview,
-    Organization,
-    Position,
-    Degree,
-    Concentration,
-    Experience,
     Bullet,
-    Education,
     CertProjectActivity,
+    Concentration,
+    Degree,
+    Education,
+    Experience,
     LanguageFATS,
+    Organization,
+    Overview,
+    Position,
 )
 
 

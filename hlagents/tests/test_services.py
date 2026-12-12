@@ -103,7 +103,8 @@ class UpdateLeadTest(LeadTestCase):
         self.assertEqual(entry.kind, "lead_edited")
         self.assertEqual(
             entry.text,
-            "Organization: Acme Foundation → Acme Fund\nAmount: $50k → (blank)\nURL: (blank) → https://acme.example.org",
+            "Organization: Acme Foundation → Acme Fund\nAmount: $50k → (blank)\n"
+            "URL: (blank) → https://acme.example.org",
         )
 
     def test_no_change_is_not_logged(self):

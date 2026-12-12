@@ -2,7 +2,6 @@ from django.contrib import admin
 
 from background_tasks.models import Task
 
-
 # Register your models here.
 
 

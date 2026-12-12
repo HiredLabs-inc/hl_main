@@ -8,6 +8,17 @@ from .base import CORRECTABLE, DUPLICATE, INCOMPLETE, AgentType, ParseError
 from .funding import FundingAgent
 from .outreach import OutreachAgent
 
+__all__ = [
+    "CORRECTABLE",
+    "DUPLICATE",
+    "INCOMPLETE",
+    "AgentType",
+    "ParseError",
+    "agent_for_lead_kind",
+    "agent_type_choices",
+    "get_agent_type",
+]
+
 AGENT_TYPES = {agent.key: agent for agent in (FundingAgent(), OutreachAgent())}
 
 

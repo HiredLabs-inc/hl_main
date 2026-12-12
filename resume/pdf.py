@@ -100,10 +100,8 @@ def write_html_to_pdf(base_url, html_content):
         browser = playwright.chromium.launch()
         page = browser.new_page()
 
-        # in order to let chromimum make requests for css e.g
-        # <link href={% static 'styles/style.css' %}>
-        # need to add a <base href={request.build_absolute_uri("/")} /> element in the html
-        # playwright seems to ignore any relative links otherwise
+        # Chromium needs a <base href> to fetch relative links such as the
+        # stylesheet; Playwright ignores them otherwise
 
         base_tag = f'<base href="{base_url}">'
 

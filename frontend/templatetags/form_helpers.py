@@ -21,10 +21,9 @@ def error_class(bound_field, class_names):
 def bootstrap_input(bound_field):
     if isinstance(bound_field.field.widget, forms.Select):
         bound_field.field.widget.attrs["class"] = "form-select"
-    elif (
-        isinstance(bound_field.field.widget, forms.CheckboxInput)
-        or isinstance(bound_field.field.widget, forms.CheckboxSelectMultiple)
-        or isinstance(bound_field.field.widget, forms.RadioSelect)
+    elif isinstance(
+        bound_field.field.widget,
+        forms.CheckboxInput | forms.CheckboxSelectMultiple | forms.RadioSelect,
     ):
         pass
 

@@ -61,7 +61,10 @@ class ProviderConfig(TrackedModel):
         if not self.secret_env:
             return ""
         if self.secret_env not in settings.HLAGENTS_PROVIDER_SECRETS:
-            return f"{self.secret_env} isn't in HLAGENTS_PROVIDER_SECRETS, so {self} can't be used."
+            return (
+                f"{self.secret_env} isn't in HLAGENTS_PROVIDER_SECRETS, so {self} "
+                "can't be used."
+            )
         if not self.api_key():
             return f"{self.secret_env} isn't set, so {self} can't be used."
         return ""

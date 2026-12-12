@@ -7,7 +7,7 @@ from cold_apply.static.scripts.resume_writer.bullet_weighter import weigh
 
 
 class WeighTest(SimpleTestCase):
-    """weigh() only stems words, so it runs with the NLTK data the image has (stopwords)."""
+    """weigh() only stems words, so the image's NLTK data (stopwords) is enough."""
 
     def test_counts_bullet_stems_found_in_the_keywords(self):
         # The tokenizer/tagger code that needed more NLTK data is gone

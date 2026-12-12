@@ -7,7 +7,10 @@ TASK = "resume_overview"
 
 
 class Command(BaseCommand):
-    help = "Smoke test for resume text generation: one call to the resume overview task's provider and model."
+    help = (
+        "Smoke test for resume text generation: one call to the resume overview "
+        "task's provider and model."
+    )
 
     def handle(self, *args, **options):
         task = TaskConfig.objects.select_related("provider").get(key=TASK)

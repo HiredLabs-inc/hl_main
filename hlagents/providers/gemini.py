@@ -63,7 +63,7 @@ class GeminiProvider(ChatProvider):
         parts = (candidate and candidate.content and candidate.content.parts) or []
         text = "".join(part.text for part in parts if part.text and not part.thought)
         calls = [_tool_call(part) for part in parts if part.function_call]
-        # A reply cut off by the token limit or a safety filter would be saved half-written
+        # Don't save a reply cut off by the token limit or a safety filter
         finish = candidate.finish_reason if candidate else None
         if finish not in (None, types.FinishReason.STOP):
             raise ProviderError(f"{model} stopped early ({finish}).")

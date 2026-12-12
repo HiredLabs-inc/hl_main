@@ -5,17 +5,17 @@ from django.contrib.auth import get_user_model
 from django.core.management import BaseCommand
 from django.utils import timezone
 
+from bootcamp.models import BootCampSession
 from cold_apply.models import Skill
-from pipeline import services
-from pipeline.models import Flow
 from cold_apply.tests.factories import (
     JobFactory,
     ParticipantFactory,
     SkillFactory,
     UserFactory,
 )
+from pipeline import services
+from pipeline.models import Flow
 from resume.models import Degree, Organization, Position
-from bootcamp.models import BootCampSession
 from userprofile.models import Profile, ServicePackage
 
 User = get_user_model()
@@ -60,11 +60,11 @@ class Command(BaseCommand):
                 start_date=timezone.localdate() + timedelta(days=45)
             )
 
-        # One participant per flow, plus a second applicant, so every dashboard tab has someone
+        # One participant per flow, plus a second applicant, so every tab has someone
         flows = ["intake", "intake", "resume-job-search", "boot-camp", "nurture"]
         for i in range(5):
             user = UserFactory(email=f"user{i}@email.com", password="password")
             participant = ParticipantFactory(user=user)
             print(participant.user.profile)
-            job = JobFactory(participant=participant)
+            JobFactory(participant=participant)
             services.enroll(user, Flow.objects.get(slug=flows[i]), actor=admin_user)

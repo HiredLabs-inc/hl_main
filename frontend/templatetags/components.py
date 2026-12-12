@@ -1,6 +1,5 @@
 from django import template
 from django.template.base import VariableNode, token_kwargs
-from django.template.context import Context
 from django.template.loader_tags import BlockNode, IncludeNode, construct_relative_path
 
 register = template.Library()

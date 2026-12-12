@@ -4,8 +4,8 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from userprofile.context_processors import DONATE_URL
 from bootcamp.models import BootCampSession
+from userprofile.context_processors import DONATE_URL
 
 PUBLIC_PAGES = [
     "home",

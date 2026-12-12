@@ -257,7 +257,10 @@ class BatchTest(PartnerTestCase):
                 raise smtplib.SMTPException("refused")
             return real(message, *args, **kwargs)
 
-        with mock.patch.object(django_mail.EmailMessage, "send", send):
+        with (
+            mock.patch.object(django_mail.EmailMessage, "send", send),
+            self.assertLogs("bootcamp.runner", "ERROR"),
+        ):
             result = self.run_at(at(START - days(30)))
         self.assertEqual(len(result.sent), 1)
         self.assertEqual(len(result.failed), 1)
@@ -336,6 +339,7 @@ class SwitchTest(PartnerTestCase):
                 partners, "flyer", side_effect=FileNotFoundError("no flyer")
             ),
             self.assertRaisesMessage(CommandError, "no flyer"),
+            self.assertLogs("bootcamp.runner", "ERROR"),
         ):
             call_command("send_bootcamp_messages", stdout=StringIO())
         self.assertFalse(Message.objects.exists())

@@ -81,13 +81,15 @@ CODE_OF_CONDUCT.md for details on our code of conduct.
 CI (`CI / checks`) is required on `develop`, `staging` and `main`. Run the same checks locally first, against a
 Postgres database (the dev settings read its host from `POSTGRES_HOST`, default `db`):
 ```bash
-ruff format .
+docker compose run --rm django ruff format .
+docker compose run --rm django ruff check .
 docker compose run --rm django python manage.py check --fail-level WARNING
 docker compose run --rm django python manage.py collectstatic --no-input
 docker compose run --rm django python manage.py makemigrations --check --dry-run
 docker compose run --rm django python manage.py test --noinput
 ```
-Run `ruff format .` (not `--check`) to fix formatting, then commit the result. Lint (`ruff check`) is not part of CI yet.
+`ruff format .` (not `--check`) fixes formatting; commit the result. `ruff check --fix .` fixes what lint can fix
+safely. ruff is installed in the dev image only (`requirements-dev.txt`).
 
 [![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg)](code_of_conduct.md)
 ## License

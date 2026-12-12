@@ -14,7 +14,8 @@ from .signup import signup_link
 
 def legacy_unverified_users(before):
     """Non-staff users joined before `before` with no password, no verified email,
-    no finished onboarding and no cold_apply Participant. Volunteers are never purged."""
+    no finished onboarding and no cold_apply Participant. Volunteers are never
+    purged."""
     return (
         User.objects.filter(is_staff=False, is_superuser=False, date_joined__lt=before)
         .exclude(groups__name=VOLUNTEERS_GROUP)

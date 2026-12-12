@@ -142,7 +142,10 @@ def cap_problem(run=None):
     """Why no run can start, or this run can't continue, under the cost caps; or ""."""
     limits = AgentLimits.get()
     if spent_today() >= limits.daily_cost_cap:
-        return f"Today's agent runs and tasks have reached the ${limits.daily_cost_cap} daily cap."
+        return (
+            "Today's agent runs and tasks have reached the "
+            f"${limits.daily_cost_cap} daily cap."
+        )
     if run is not None and run.cost >= limits.run_cost_cap:
         return f"This run has reached the ${limits.run_cost_cap} run cap."
     return ""
@@ -453,14 +456,14 @@ def update_lead(lead: Lead, values: dict, actor) -> Lead:
     """Save edited fields and re-key the lead. Raises ValidationError if the
     edit makes it a duplicate or removes what it's keyed on."""
     changes = []
-    for field in EDITABLE_FIELDS[lead.kind]:
-        new = (values.get(field) or "").strip()
-        old = getattr(lead, field)
+    for name in EDITABLE_FIELDS[lead.kind]:
+        new = (values.get(name) or "").strip()
+        old = getattr(lead, name)
         if new != old:
             changes.append(
-                f"{field_label(field)}: {old or '(blank)'} → {new or '(blank)'}"
+                f"{field_label(name)}: {old or '(blank)'} → {new or '(blank)'}"
             )
-            setattr(lead, field, new)
+            setattr(lead, name, new)
     if not changes:
         return lead
 
@@ -517,8 +520,8 @@ def read_partners_csv(file) -> dict[str, int]:
     row, so nothing is imported from a file with problems."""
     try:
         text = file.read().decode("utf-8-sig")
-    except UnicodeDecodeError:
-        raise ValidationError("The file isn't a UTF-8 CSV.")
+    except UnicodeDecodeError as e:
+        raise ValidationError("The file isn't a UTF-8 CSV.") from e
     reader = csv.DictReader(io.StringIO(text))
     headers = {(h or "").strip().lower(): h for h in reader.fieldnames or []}
     if "email" not in headers:

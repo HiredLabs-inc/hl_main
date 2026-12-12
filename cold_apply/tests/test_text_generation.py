@@ -95,7 +95,8 @@ class GenerateTest(GenerationTestCase):
         )
         message = self.user_message(provider)
         self.assertIn(
-            f"Write 2 bullet points for this work experience heading:\n{self.experience.position.title}",
+            "Write 2 bullet points for this work experience heading:\n"
+            f"{self.experience.position.title}",
             message,
         )
         self.assertIn("Fixed things on ships.", message)
@@ -124,7 +125,8 @@ class GenerateTest(GenerationTestCase):
             self.assertLogs("hlagents.completion", "ERROR"),
             self.assertRaisesMessage(
                 TextGenerationError,
-                f"The LLM failed you. {model} feels shame, but you can try again later.",
+                f"The LLM failed you. {model} feels shame, but you can try again "
+                "later.",
             ),
         ):
             generate_overview(self.job.title)
@@ -153,7 +155,7 @@ class ParseBulletsTest(SimpleTestCase):
 
 
 class GenerationFailureViewTest(GenerationTestCase):
-    """A failed generation shows the shame message instead of a 500, and saves nothing."""
+    """A failed generation shows the shame message, not a 500, and saves nothing."""
 
     def setUp(self):
         self.client.force_login(self.user)

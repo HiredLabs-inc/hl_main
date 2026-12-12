@@ -116,7 +116,7 @@ class StatusFormTest(TestCase):
         form.save()
         self.profile.refresh_from_db()
         self.assertFalse(self.profile.service_doc)
-        self.assertIsNone(self.profile.service_branch)
+        self.assertEqual(self.profile.service_branch, "")
         self.assertFalse(self.profile.is_veteran)
 
     def test_formerly_incarcerated_upload_is_ignored(self):

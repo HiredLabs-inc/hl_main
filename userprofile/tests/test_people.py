@@ -253,7 +253,7 @@ class PeopleSearchTest(PeopleTestCase):
 
 
 class ParticipantPageTest(PeopleTestCase):
-    """The participant page is the jobs tool now; staff details moved to the workspace"""
+    """The participant page is the jobs tool; staff details moved to the workspace"""
 
     def test_staff_get_workspace_link_and_no_staff_blocks(self):
         person = full_person()

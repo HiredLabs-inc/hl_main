@@ -1,16 +1,14 @@
 import logging
 from typing import Any
 
-from django import forms
-from django.core.exceptions import BadRequest
-from django.utils.translation import gettext as _
-from django.conf import settings
-
 from allauth.account.adapter import get_adapter
 from allauth.account.forms import ResetPasswordForm
-from userprofile.va_api import VAApiException, confirm_veteran_status
+from django import forms
+from django.conf import settings
+from django.utils.translation import gettext as _
+
 from . import turnstile
-from .models import Profile, VeteranProfile, Comment
+from .models import Comment, Profile, VeteranProfile
 
 logger = logging.getLogger(__name__)
 
@@ -182,7 +180,9 @@ class ProfileForm(forms.ModelForm):
         labels = {
             "phone": "Phone Number",
             "linkedin": "LinkedIn",
-            "service_doc": "DD214 or other service documentation REDACT SSN BEFORE UPLOADING",
+            "service_doc": (
+                "DD214 or other service documentation REDACT SSN BEFORE UPLOADING"
+            ),
             "wants_resume_job_search": "Resume & job search",
             "wants_boot_camp": "Coding boot camp",
         }
@@ -191,7 +191,10 @@ class ProfileForm(forms.ModelForm):
                 attrs={
                     "rows": 3,
                     "class": "form-control",
-                    "placeholder": "Please list any special training or certifications that you have or are working towards.",
+                    "placeholder": (
+                        "Please list any special training or certifications that "
+                        "you have or are working towards."
+                    ),
                 }
             ),
             "location": forms.TextInput(
@@ -208,14 +211,19 @@ class ProfileForm(forms.ModelForm):
                 attrs={
                     "rows": 3,
                     "class": "form-control",
-                    "placeholder": "Please list links to 2-3 job posts that interest you.",
+                    "placeholder": (
+                        "Please list links to 2-3 job posts that interest you."
+                    ),
                 }
             ),
             "work_preferences": forms.Textarea(
                 attrs={
                     "rows": 3,
                     "class": "form-control",
-                    "placeholder": "Please list any preferences you have for your next job (e.g. location, industry, hours, level, etc.).",
+                    "placeholder": (
+                        "Please list any preferences you have for your next job "
+                        "(e.g. location, industry, hours, level, etc.)."
+                    ),
                 }
             ),
         }
@@ -245,7 +253,8 @@ class ProfileForm(forms.ModelForm):
             if not self.instance.is_veteran:
                 # No veteran details or DD214 for people who aren't veterans
                 for name in self.VETERAN_FIELDS:
-                    setattr(self.instance, name, None)
+                    field = self.instance._meta.get_field(name)
+                    setattr(self.instance, name, None if field.null else "")
         instance = super().save(commit)
         instance.user.first_name = self.cleaned_data["first_name"]
         instance.user.last_name = self.cleaned_data["last_name"]

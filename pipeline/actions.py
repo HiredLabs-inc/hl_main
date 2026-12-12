@@ -6,6 +6,7 @@ Staff may use them all; volunteers with work_lead_flows may move, assign,
 change the status of, reopen and add notes to lead enrollments (pipeline.guards)."""
 
 import json
+from contextlib import suppress
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
@@ -102,12 +103,12 @@ def move_view(request, enrollment_pk):
         from_step = Step.objects.filter(pk=_int(request.POST.get("from_step"))).first()
         try:
             services.move_to_step(enrollment, step, request.user, from_step=from_step)
-        except PermissionDenied:
-            raise PermissionDenied(_leave_refusal(enrollment.current_step))
-        except services.StaleStep:
+        except PermissionDenied as e:
+            raise PermissionDenied(_leave_refusal(enrollment.current_step)) from e
+        except services.StaleStep as e:
             raise ValidationError(
                 _stale_text(enrollment) + " Refresh to see where they are now."
-            )
+            ) from e
         return f"Moved to {step.title}."
 
     return _act(request, enrollment_pk, action)
@@ -322,10 +323,8 @@ def _enroll_all(person, flows, actor):
         raise ValidationError("Choose at least one flow.")
     created = []
     for flow in flows:
-        try:
+        with suppress(services.AlreadyEnrolled):
             created.append(services.enroll(person, flow, actor))
-        except services.AlreadyEnrolled:
-            pass
     return created
 
 
@@ -415,7 +414,7 @@ def panel_view(request, user_pk):
 @require_POST
 @staff_required
 def person_note_view(request, user_pk):
-    """A note about the person, not tied to one enrollment; answers with their timeline"""
+    """A note about the person, not one enrollment; answers with their timeline"""
     person = get_object_or_404(User, pk=user_pk)
     try:
         services.add_note(
@@ -435,7 +434,7 @@ def person_note_view(request, user_pk):
 @require_POST
 @staff_required
 def person_enroll_view(request, user_pk):
-    """Enroll someone in flows from their workspace (any active flow, Intake included)"""
+    """Enroll someone in flows from their workspace (any active flow, even Intake)"""
     person = get_object_or_404(User, pk=user_pk)
     try:
         created = _enroll_all(person, _flows(request), request.user)

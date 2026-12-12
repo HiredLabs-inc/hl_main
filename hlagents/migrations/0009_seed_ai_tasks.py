@@ -7,7 +7,6 @@ admin enters Gemini's in /agents/settings/.
 from django.conf import settings
 from django.db import migrations
 
-
 GEMINI_PROVIDER = "Gemini on Vertex"
 # The tuning resume generation used before it moved here, except the output limit.
 # gemini-3.8-flash often thinks anyway (650-950 tokens) despite thinking_budget 0, and

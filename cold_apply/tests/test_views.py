@@ -94,20 +94,24 @@ class ColdApplyBrowserTest(StaticLiveServerTestCase):
         cls.playwright.stop()
 
     def setUp(self):
-        # TransactionTestCases flush the database, including the flows seeded by migrations
+        # TransactionTestCases flush the database, including the seeded flows
         if not Flow.objects.exists():
             seed_fresh_flows()
         User.objects.create_superuser(
             username="admin@example.com", email="admin@example.com", password="admin"
         )
         self.participant = make_resume_participant()
-        # The job page loads its keywords, which would call the real LLM; use the fallback
-        patcher = mock.patch(
-            "cold_apply.keywords.complete",
-            side_effect=CompletionFailed("test-model", "No LLM in tests"),
-        )
-        patcher.start()
-        self.addCleanup(patcher.stop)
+        # The job page loads its keywords; use the fallback, not the real LLM
+        for patcher in (
+            mock.patch(
+                "cold_apply.keywords.complete",
+                side_effect=CompletionFailed("test-model", "No LLM in tests"),
+            ),
+            # The fallback's warning isn't what these tests check
+            mock.patch("cold_apply.keywords.logger"),
+        ):
+            patcher.start()
+            self.addCleanup(patcher.stop)
 
     def test_click_through_to_config_page(self):
         """
@@ -118,7 +122,8 @@ class ColdApplyBrowserTest(StaticLiveServerTestCase):
         page = context.new_page()
         dashboard = f"{reverse('staff')}?tab=resume-job-search"
         page.goto(
-            f"{self.live_server_url}{reverse('account_login')}?{urlencode({'next': dashboard})}"
+            f"{self.live_server_url}{reverse('account_login')}?"
+            f"{urlencode({'next': dashboard})}"
         )
         page.locator("#id_login").fill("admin@example.com")
         page.locator("#id_password").fill("admin")
@@ -163,7 +168,8 @@ class ColdApplyBrowserTest(StaticLiveServerTestCase):
         context = self.browser.new_context()
         page = context.new_page()
         page.goto(
-            f"{self.live_server_url}{reverse('account_login')}?{urlencode({'next': preview_url})}"
+            f"{self.live_server_url}{reverse('account_login')}?"
+            f"{urlencode({'next': preview_url})}"
         )
         page.locator("#id_login").fill("admin@example.com")
         page.locator("#id_password").fill("admin")
@@ -195,11 +201,13 @@ class ColdApplyBrowserTest(StaticLiveServerTestCase):
 
         # Generate PDF opens the PDF in a new tab; the preview stays put.
         # Headless Chromium downloads PDFs, so check the response, not the tab.
-        with context.expect_event(
-            "response", lambda r: "preview=False" in r.url
-        ) as response_info:
-            with page.expect_popup():
-                page.get_by_role("button", name="Generate PDF").click()
+        with (
+            context.expect_event(
+                "response", lambda r: "preview=False" in r.url
+            ) as response_info,
+            page.expect_popup(),
+        ):
+            page.get_by_role("button", name="Generate PDF").click()
         self.assertEqual(response_info.value.headers["content-type"], "application/pdf")
         self.assertIn("preview=True", page.url)
 

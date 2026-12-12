@@ -1,7 +1,6 @@
-from typing import Any, Dict
+from typing import Any
 
 from django import forms
-from django.core.validators import MaxValueValidator, MinValueValidator
 
 from cold_apply.models import DatePostedFilter
 from cold_apply.text_generation import (
@@ -147,14 +146,14 @@ class BulletCreateForm(forms.ModelForm):
 
     def clean_quantity(self):
         quantity = self.cleaned_data["quantity"]
-        if self.fields["quantity"].required:
-            if quantity > self.remaning_bullet_count:
-                raise forms.ValidationError(
-                    f"Only {self.remaning_bullet_count} bullets remaining of {Bullet.MAX_PER_PARTICIPANT} limit."
-                )
+        if self.fields["quantity"].required and quantity > self.remaning_bullet_count:
+            raise forms.ValidationError(
+                f"Only {self.remaning_bullet_count} bullets remaining of "
+                f"{Bullet.MAX_PER_PARTICIPANT} limit."
+            )
         return quantity
 
-    def clean(self) -> Dict[str, Any]:
+    def clean(self) -> dict[str, Any]:
         if (
             self.cleaned_data["experience"] is None
             and self.cleaned_data["skills"] is None
@@ -205,7 +204,7 @@ class ResumeConfigForm(forms.Form):
         self.fields["extra_skills"].queryset = skills
         self.fields["certifications"].queryset = certifications
 
-    # queryset for choices passed into constructor eg ResumeConfigForm(experiences=Experiences.objects.filter(...))
+    # Querysets for these choices are passed to the constructor
     experiences = forms.ModelMultipleChoiceField(
         queryset=Experience.objects.none(),
         widget=forms.CheckboxSelectMultiple,
