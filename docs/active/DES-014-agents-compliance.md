@@ -168,7 +168,7 @@ Each stage gets its own branch from `develop` and its own PR. Branches after C1 
 - [x] **C1 Docs system** (`docs/DES-014-docs-system`): §1 (`AGENTS.md`, with the pre-push line once C4 lands), §2 (renames, IDs, templates, indexes, bug docs, status markers, drift). Docs only.
 - [x] **C2 Hygiene** (`chore/DES-014-repo-hygiene`): §6 ignored files, `.env.example`, `main_static/`, design references; delete `cloudbuild.yaml`. Check that the image builds and serves static files.
 - [x] **C3 Settings and tests** (`chore/DES-014-settings-and-tests`): §5 and §6 tests. Deploy to stage and smoke-test before prod.
-- [ ] **C4 Lint** (`chore/DES-014-lint`): §3 (including test output) and §4, including the DJ001 migrations. Deploy to stage, check the migrations on a copy of prod data, and rebase open branches after it merges.
+- [x] **C4 Lint** (`chore/DES-014-lint`): §3 (including test output) and §4, including the DJ001 migrations. Deploy to stage, check the migrations on a copy of prod data, and update open branches from `develop` after it merges.
 - [ ] **C5 Docstrings** (`chore/DES-014-docstrings`): §7. After C4, so the two big cleanups don't conflict.
 - [ ] **C6 Cleanup:**
   - Delete `origin/stage`.
@@ -225,3 +225,9 @@ None. One thing waits on Jeff: approving the GCP deletion list (C6).
   - The resume model tests had never run (wrong file name, no `__init__.py`), and 13 of 20 failed against today's models. None was a real bug. They were rewritten as 7 `__str__` tests.
   - New tests load the cloud and stage settings with Secret Manager mocked. The suite went from 875 to 886 tests.
   - Branch rules reject a push to `staging` while the commit's `checks` run is still going. Wait for develop's CI to finish after a merge.
+- 2026-12-11 — C4 built on `chore/DES-014-lint` (PR #82, merged as 33fd543). Jeff deployed it to stage, and it passed:
+  - ruff targets Python 3.10, because the Docker image runs 3.10. A 3.11-only autofix (`datetime.UTC`) was reverted.
+  - Each app's DJ001 change is two migrations, a data migration and then the `AlterField`, because Postgres refuses to alter a table with pending trigger events in the same transaction. `pipeline_step.applies_to` also keeps a database default of `''`, because older migrations insert steps without that column.
+  - Dead code went: `cold_apply/static/scripts/resume_writer/file_writer.py` (unused, needs the uninstalled `fpdf`) and the django-q leftover `q_get_jobs_for_participant`. The `va_api_test` command crashed on start; it's fixed and has a test.
+  - The 0025 migration test was removed, since it sets a field to `NULL` the schema no longer allows. A commitment-form test that compared timestamped tokens was flaky; it now reads the token from the email link. The suite stays at 886 tests.
+  - Test output is dots and the summary, except google-auth's grpcio warning (DES-018).
