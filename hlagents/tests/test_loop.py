@@ -126,7 +126,8 @@ class RunAgentTest(TestCase):
     def test_tool_exception_returns_an_error_to_the_model(self, search):
         search.side_effect = RuntimeError("rate limited")
         run = make_run()
-        run_agent(run, FakeProvider(tool_call(), answer([])))
+        with self.assertLogs("hlagents.loop", "WARNING"):
+            run_agent(run, FakeProvider(tool_call(), answer([])))
 
         self.assertEqual(
             json.loads(run.messages[3]["content"]), {"error": "rate limited"}
@@ -266,7 +267,8 @@ class RunAgentTest(TestCase):
                     raise ConnectionError("provider down")
                 return super().chat(model, messages, tools)
 
-        run_agent(run, Broken(tool_call()))
+        with self.assertLogs("hlagents.loop", "ERROR"):
+            run_agent(run, Broken(tool_call()))
 
         run.refresh_from_db()
         self.assertEqual(run.status, AgentRun.Status.FAILED)
@@ -280,7 +282,8 @@ class RunAgentTest(TestCase):
         provider = make_provider(secret_env="HLAGENTS_TEST_UNSET_KEY")
         run = make_run(make_config(provider=provider))
 
-        run_agent(run)
+        with self.assertLogs("hlagents.loop", "ERROR"):
+            run_agent(run)
 
         self.assertEqual(run.status, AgentRun.Status.FAILED)
         self.assertEqual(

@@ -65,7 +65,8 @@ class TimeLimitTest(TestCase):
     @override_settings(HLAGENTS_CALL_TIME_LIMIT=0.1)
     def test_a_slow_call_fails_the_run_and_it_can_take_a_follow_up(self, search):
         run = make_run()
-        run_agent(run, SlowProvider(1, answer([])))
+        with self.assertLogs("hlagents.loop", "ERROR"):
+            run_agent(run, SlowProvider(1, answer([])))
 
         run.refresh_from_db()
         self.assertEqual(run.status, AgentRun.Status.FAILED)

@@ -102,12 +102,16 @@ class ColdApplyBrowserTest(StaticLiveServerTestCase):
         )
         self.participant = make_resume_participant()
         # The job page loads its keywords; use the fallback, not the real LLM
-        patcher = mock.patch(
-            "cold_apply.keywords.complete",
-            side_effect=CompletionFailed("test-model", "No LLM in tests"),
-        )
-        patcher.start()
-        self.addCleanup(patcher.stop)
+        for patcher in (
+            mock.patch(
+                "cold_apply.keywords.complete",
+                side_effect=CompletionFailed("test-model", "No LLM in tests"),
+            ),
+            # The fallback's warning isn't what these tests check
+            mock.patch("cold_apply.keywords.logger"),
+        ):
+            patcher.start()
+            self.addCleanup(patcher.stop)
 
     def test_click_through_to_config_page(self):
         """

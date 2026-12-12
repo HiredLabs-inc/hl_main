@@ -1,3 +1,4 @@
+import re
 import smtplib
 from datetime import date, datetime, time, timedelta
 from io import StringIO
@@ -37,6 +38,13 @@ def at(day, hour=10):
 
 def days(n):
     return timedelta(days=n)
+
+
+def linked_form_request(body):
+    """The form request named by the form link in an email body. Tokens carry
+    a timestamp, so one made again later may differ."""
+    match = re.search(r"/bootcamp/form/([^/\s)]+)/", body)
+    return match and applicant_forms.read_token(match.group(1))[0]
 
 
 @override_settings(
@@ -217,7 +225,7 @@ class CountdownTest(RunnerTestCase):
         countdown_3d = self.email("countdown_3d", enrollment)
         self.assertIn("pre-course survey", countdown_3d.body)
         form_request = enrollment.bootcamp_form_requests.get(kind=Kind.PRE_COURSE)
-        self.assertIn(applicant_forms.make_token(form_request), countdown_3d.body)
+        self.assertEqual(linked_form_request(countdown_3d.body), form_request)
         self.submit(enrollment, Kind.PRE_COURSE, at(START - days(2)))
         self.daily(START - days(2), START - days(1))
         intro = self.email("instructor_intro", enrollment)
@@ -232,7 +240,7 @@ class CountdownTest(RunnerTestCase):
         form_request = enrollment.bootcamp_form_requests.get(kind=Kind.PRE_COURSE)
         self.assertEqual(form_request.sent_at, at(START - days(10)))
         email = self.email("pre_course_survey", enrollment)
-        self.assertIn(applicant_forms.make_token(form_request), email.body)
+        self.assertEqual(linked_form_request(email.body), form_request)
 
 
 class CommitmentTest(RunnerTestCase):
@@ -267,7 +275,7 @@ class CommitmentTest(RunnerTestCase):
         form_request = enrollment.bootcamp_form_requests.get(kind=Kind.COMMITMENT)
         self.assertIsNotNone(form_request.sent_at)
         email = self.email("commitment_request", enrollment)
-        self.assertIn(applicant_forms.make_token(form_request), email.body)
+        self.assertEqual(linked_form_request(email.body), form_request)
         self.assertEqual(email.reply_to, ["info@hiredlabs.org"])
         self.assertTrue(
             Activity.objects.filter(
@@ -503,9 +511,12 @@ class IdempotencyTest(RunnerTestCase):
     def test_a_failed_send_leaves_no_row_and_is_retried(self):
         enrollment = self.applicant()
         self.confirm(enrollment, at(START - days(40), 9))
-        with mock.patch(
-            "django.core.mail.EmailMultiAlternatives.send",
-            side_effect=smtplib.SMTPException("down"),
+        with (
+            mock.patch(
+                "django.core.mail.EmailMultiAlternatives.send",
+                side_effect=smtplib.SMTPException("down"),
+            ),
+            self.assertLogs("bootcamp.runner", "ERROR"),
         ):
             result = self.run_at(at(START - days(40)))
         self.assertEqual([a.what for a in result.failed], ["confirmation"])
@@ -665,6 +676,7 @@ class CommandTest(RunnerTestCase):
             self.clock(at(START - days(40))),
             mock.patch.object(pipeline_mail, "send_to_person", side_effect=send),
             self.assertRaisesMessage(CommandError, "refused"),
+            self.assertLogs("bootcamp.runner", "ERROR"),
         ):
             self.call()
         self.assertEqual([m.to for m in django_mail.outbox], [["good@example.com"]])

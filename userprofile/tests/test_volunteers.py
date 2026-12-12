@@ -244,9 +244,12 @@ class InviteTest(InviteTestCase):
                 )
 
     def test_send_failure_keeps_the_invite(self):
-        with mock.patch(
-            "allauth.account.adapter.DefaultAccountAdapter.send_mail",
-            side_effect=OSError("down"),
+        with (
+            mock.patch(
+                "allauth.account.adapter.DefaultAccountAdapter.send_mail",
+                side_effect=OSError("down"),
+            ),
+            self.assertLogs("userprofile.volunteers", "ERROR"),
         ):
             response = self.invite()
         self.assertRedirects(response, INVITES)

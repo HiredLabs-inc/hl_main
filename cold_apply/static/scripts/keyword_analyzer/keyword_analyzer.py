@@ -1,10 +1,13 @@
 #!/usr/bin/python3
 
+import logging
 import string
 
 import nltk
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
+
+logger = logging.getLogger(__name__)
 
 
 class Analyzer:
@@ -130,5 +133,5 @@ def analyze(job_description: str):
         data[key] = data[key][:shortest]
 
     main_df = pd.DataFrame.from_dict(data)
-    print("Keyword analysis completed successfully")
+    logger.debug("Keyword analysis completed")
     return main_df.to_json(orient="index")

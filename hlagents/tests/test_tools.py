@@ -266,7 +266,10 @@ class ReadPageTest(SimpleTestCase):
             b"%PDF-1.7 cut off",
             content_type="application/pdf",
         )
-        with self.assertRaisesMessage(ToolError, "Couldn't read the PDF"):
+        with (
+            self.assertRaisesMessage(ToolError, "Couldn't read the PDF"),
+            self.assertLogs("pypdf", "WARNING"),
+        ):
             read_page("https://a.org/guide.pdf")
 
 

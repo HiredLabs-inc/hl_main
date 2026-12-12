@@ -153,6 +153,7 @@ class CompleteTest(TestCase):
                 side_effect=ProviderError("test-model didn't answer within 5 s."),
             ) as limit,
             self.assertRaisesMessage(CompletionFailed, "didn't answer within 5 s"),
+            self.assertLogs("hlagents.completion", "ERROR"),
         ):
             complete_result("resume_overview", "q", limit=5)
         self.assertEqual(limit.call_args.args[1:], (5, "test-model"))

@@ -1,5 +1,5 @@
 import random
-from datetime import timedelta
+from datetime import timedelta, timezone
 
 import factory
 import faker
@@ -246,7 +246,7 @@ class JobFactory(DjangoModelFactory):
     application_agent = factory.Faker("name")
     created_by = factory.SubFactory(UserFactory)
     updated_by = factory.SubFactory(UserFactory)
-    posted_at = factory.Faker("date_time_this_year")
+    posted_at = factory.Faker("date_time_this_year", tzinfo=timezone.utc)
     salary = factory.Iterator(["20000", "30000", "40000", "50000", "60000"])
     location_detail = factory.Faker("city")
     location = factory.SubFactory(LocationFactory)
