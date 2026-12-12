@@ -167,7 +167,7 @@ Each stage gets its own branch from `develop` and its own PR. Branches after C1 
 
 - [x] **C1 Docs system** (`docs/DES-014-docs-system`): §1 (`AGENTS.md`, with the pre-push line once C4 lands), §2 (renames, IDs, templates, indexes, bug docs, status markers, drift). Docs only.
 - [x] **C2 Hygiene** (`chore/DES-014-repo-hygiene`): §6 ignored files, `.env.example`, `main_static/`, design references; delete `cloudbuild.yaml`. Check that the image builds and serves static files.
-- [ ] **C3 Settings and tests** (`chore/DES-014-settings-and-tests`): §5 and §6 tests. Deploy to stage and smoke-test before prod.
+- [x] **C3 Settings and tests** (`chore/DES-014-settings-and-tests`): §5 and §6 tests. Deploy to stage and smoke-test before prod.
 - [ ] **C4 Lint** (`chore/DES-014-lint`): §3 (including test output) and §4, including the DJ001 migrations. Deploy to stage, check the migrations on a copy of prod data, and rebase open branches after it merges.
 - [ ] **C5 Docstrings** (`chore/DES-014-docstrings`): §7. After C4, so the two big cleanups don't conflict.
 - [ ] **C6 Cleanup:**
@@ -220,3 +220,8 @@ None. One thing waits on Jeff: approving the GCP deletion list (C6).
   - Untracking `main_static/` showed that tests need the static files manifest, because they run with DEBUG off. CI now runs `collectstatic` before the tests, and the pre-push line in `AGENTS.md` and README does too.
   - Three ID mentions stay in migration data (an `Activity` note and two Nurture descriptions in `pipeline/0002`), because they're stored in prod rows. The C2 verification grep finds only these.
 - 2026-12-11 — At Jeff's request, C4 also cleans up test output: tests capture expected error logs with `assertLogs`, the keyword analyzer's `print` becomes a log call, and `JobFactory.posted_at` gets a timezone. The grpcio upgrade that `google-auth` warns about is its own item, DES-018.
+- 2026-12-11 — C3 built on `chore/DES-014-settings-and-tests` (PR #79, merged as a255694). Jeff deployed it to stage, and the smoke test passed:
+  - `dev.py` reads its settings through `env`. `stage.py` sets `SITE_ID = 2` itself. `deterministic_host` takes the service name. hlagents provider keys come from a new `HLAGENTS_PROVIDER_KEYS` setting, which `cloud.py` rebuilds after loading the secret.
+  - The resume model tests had never run (wrong file name, no `__init__.py`), and 13 of 20 failed against today's models. None was a real bug. They were rewritten as 7 `__str__` tests.
+  - New tests load the cloud and stage settings with Secret Manager mocked. The suite went from 875 to 886 tests.
+  - Branch rules reject a push to `staging` while the commit's `checks` run is still going. Wait for develop's CI to finish after a merge.
