@@ -1,6 +1,7 @@
-"""Who may see and work which flows on the dashboard. Staff work every flow;
-anyone with work_lead_flows (volunteers in the Agents group) works the lead
-flows, Funding and Outreach."""
+"""Who may see and work which flows on the dashboard.
+
+Staff work every flow; users with work_lead_flows work the lead flows.
+"""
 
 from functools import wraps
 
@@ -24,12 +25,12 @@ def can_work_flow(user, flow):
 
 
 def can_be_assigned(user, flow):
-    """Active staff, and in a lead flow active users with work_lead_flows"""
+    """Active staff, and in a lead flow active users with work_lead_flows."""
     return user.is_active and can_work_flow(user, flow)
 
 
 def lead_workers_q():
-    """Users holding work_lead_flows through a group or directly (not superusers)"""
+    """Users holding work_lead_flows through a group or directly (not superusers)."""
     app_label, codename = LEAD_FLOWS_PERMISSION.split(".")
     return Q(
         groups__permissions__codename=codename,
@@ -41,8 +42,7 @@ def lead_workers_q():
 
 
 def lead_flows_required(view):
-    """Staff, or users with work_lead_flows: anonymous users are sent to login,
-    everyone else gets a 403. The view still checks which flows they may see."""
+    """Require staff or work_lead_flows: anonymous users log in, others get 403."""
 
     @wraps(view)
     def decorator(request, *args, **kwargs):
@@ -56,8 +56,7 @@ def lead_flows_required(view):
 
 
 def enrollment_worker_required(view):
-    """For views taking enrollment_pk: staff, or users who may work the
-    enrollment's flow. Anyone else gets a 403, also for a missing enrollment."""
+    """Require staff or a worker of enrollment_pk's flow, else 403."""
 
     @wraps(view)
     def decorator(request, enrollment_pk, *args, **kwargs):

@@ -1,8 +1,6 @@
-"""Seed the four flows from the cold_apply phases and steps, and give each
-existing participant an enrollment on the copied step.
+"""Seed the four flows from the cold_apply phases and steps, and enroll everyone.
 
-Old phases are matched to flows by title. An unknown phase stops the migration
-rather than guessing where its participants belong.
+An unknown phase stops the migration rather than guessing.
 """
 
 import re

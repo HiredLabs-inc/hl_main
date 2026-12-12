@@ -1,9 +1,4 @@
-"""Completed only from a final step, and a Dropped status. Adds the
-final steps: Graduated for Boot Camp, and a placeholder Service Complete for
-Resume & Job Search (rename it once the flow's outcome is defined). Intake ends
-through triage and Nurture has no end, so neither gets one. Existing
-enrollments are left as they are.
-"""
+"""Add the Dropped status and the final steps Completed needs."""
 
 from django.db import migrations, models
 

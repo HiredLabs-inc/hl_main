@@ -1,17 +1,8 @@
-"""The Boot Camp steps the site now does the work of.
+"""Replace the Boot Camp steps the site now does the work of.
 
-- The four confirmation steps (Send Enrollment Confirmation, Send Calendar
-  Invite, Send pre-course survey, Send Instructor Intro) become one step,
-  Confirmed. Their emails are touchpoints now.
-- Send Waitlist 1 and 2 Message are officer Intake emails, out of scope. People
-  on them move to Priority Enrollment - Next Cycle.
-- People who move keep their step_entered_at, get a step_change Activity, and,
-  for the confirmation steps, Message rows for what their old step shows was
-  already sent by hand, so it isn't sent again.
-
-Fresh databases only have the placeholder step 0002 gave the flow. It becomes
-Send Commitment Form, and the rest of the steps are added, so dev and test
-databases have the same steps as prod.
+The four confirmation steps become Confirmed, and the waitlist message steps
+move people to Priority Enrollment - Next Cycle. People who move keep their
+step_entered_at; Message rows record what was already sent by hand.
 """
 
 from django.db import migrations
@@ -107,7 +98,7 @@ def _move(apps, enrollment, step):
 
 
 def _onboarding_phase(apps, flow):
-    """The On-boarding phase, holding Send Commitment Form"""
+    """The On-boarding phase, holding Send Commitment Form."""
     Phase = apps.get_model("pipeline", "Phase")
     Step = apps.get_model("pipeline", "Step")
     commitment = _find(Step, flow, COMMITMENT)
@@ -131,8 +122,7 @@ def _onboarding_phase(apps, flow):
 
 
 def _add_onboarding_steps(apps, flow, phase):
-    """Make sure On-boarding has Fill out Commitment Form, Confirmed and Active
-    Student, in that order after Send Commitment Form"""
+    """Add Fill out Commitment Form, Confirmed and Active Student to On-boarding."""
     Step = apps.get_model("pipeline", "Step")
     removed = {t.lower() for t in [*CONFIRMATION_STEPS, *WAITLIST_MESSAGE_STEPS]}
     steps = [
@@ -220,8 +210,7 @@ def forwards(apps, schema_editor):
 
 
 def backwards(apps, schema_editor):
-    """Put the removed steps back. Everyone on Confirmed goes back to Send
-    Enrollment Confirmation, and the back-filled messages are deleted."""
+    """Put the removed steps back and delete the back-filled messages."""
     Flow = apps.get_model("pipeline", "Flow")
     Step = apps.get_model("pipeline", "Step")
     Enrollment = apps.get_model("pipeline", "Enrollment")

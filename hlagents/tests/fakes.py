@@ -9,8 +9,7 @@ from hlagents.providers import ChatProvider, ChatResult
 
 
 class FakeProvider(ChatProvider):
-    """Returns scripted replies in order and records what it was sent. A reply
-    that is an exception is raised instead."""
+    """Returns scripted replies in order, raising any that are exceptions."""
 
     def __init__(self, *replies):
         super().__init__()
@@ -92,8 +91,7 @@ def make_config(agent_type="funding", provider=None, **kwargs):
 
 
 def cite(run, candidates):
-    """Add a tool result that mentions the candidates, as if the agent had found
-    them, so they pass the check against sources."""
+    """Add a tool result mentioning the candidates, so they pass the source check."""
     run.messages.append(
         {
             "role": "tool",

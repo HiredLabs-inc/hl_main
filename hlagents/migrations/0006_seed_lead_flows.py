@@ -1,7 +1,4 @@
-"""Seed the Funding and Outreach lead flows and enroll
-leads that are already approved: imported partners at Partner, the rest at
-the first step.
-"""
+"""Seed the Funding and Outreach lead flows and enroll approved leads."""
 
 from django.db import migrations
 from django.utils import timezone

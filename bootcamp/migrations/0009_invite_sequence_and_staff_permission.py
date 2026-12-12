@@ -3,7 +3,7 @@ from django.db import migrations, models
 
 
 def give_staff_manage_sessions(apps, schema_editor):
-    """Current staff get bootcamp.manage_sessions, until a Staff group holds it"""
+    """Current staff get bootcamp.manage_sessions, until a Staff group holds it."""
     app_config = apps.get_app_config("bootcamp")
     app_config.models_module = True
     create_permissions(app_config, apps=apps, verbosity=0)

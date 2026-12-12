@@ -1,11 +1,8 @@
-"""Runs the boot camp schedule: loads Boot Camp enrollments, works out what
-each is due (bootcamp.schedule), sends it and makes the step moves. Then it
-sends the partner outreach that's due (bootcamp.partners), in batches.
+"""Run the boot camp schedule: send what's due and make the step moves.
 
-send_bootcamp_messages runs it hourly. It also runs for one enrollment as soon
-as something happens to it (a seat, a submitted form, a step or status change),
-and for a session when its partner outreach is turned on, after that change
-commits. Running it twice sends nothing new."""
+It runs hourly, and for one enrollment or session after a change to it
+commits. Running it twice sends nothing new.
+"""
 
 import contextvars
 import logging
@@ -82,10 +79,10 @@ def _one_to_one(obj, name):
 
 
 def load(now, enrollment=None, session=None) -> list:
-    """schedule.State for each Boot Camp enrollment that may be due something:
-    open ones, and ended ones still in reach of the drop-out email or the
-    post-course survey. For one enrollment or one session's seats, every one,
-    ended or not. Four queries, however many there are."""
+    """schedule.State for each Boot Camp enrollment that may be due something.
+
+    For one enrollment or session, every one, ended or not. Four queries.
+    """
     today = timezone.localdate(now)
     enrollments = Enrollment.objects.filter(flow__slug=services.FLOW_SLUG)
     if enrollment is None and session is None:
@@ -140,12 +137,12 @@ def load(now, enrollment=None, session=None) -> list:
 def run(
     now=None, enrollment=None, session=None, dry_run=False, assume_enabled=False
 ) -> Result:
-    """Send what's due and make the step moves, for every Boot Camp enrollment,
-    or one enrollment, or the people seated in one session; then, unless it's
-    for one enrollment, the partner outreach due for every session or that
-    one. dry_run changes nothing and ignores the BOOTCAMP_AUTOMATION_ENABLED
-    switch; assume_enabled (dry runs only) also treats every session's
-    applicant emails and partner outreach as switched on."""
+    """Send what's due and make the step moves, then the partner outreach.
+
+    Args:
+        dry_run: Change nothing, and ignore BOOTCAMP_AUTOMATION_ENABLED.
+        assume_enabled: In dry runs, treat every session's emails as switched on.
+    """
     if not (settings.BOOTCAMP_AUTOMATION_ENABLED or dry_run):
         return Result(enabled=False)
     now = now or timezone.now()
@@ -223,10 +220,10 @@ def _outreach_sessions(now, session, assume_enabled) -> list:
 
 
 def _run_partners(now, session, result, dry_run, assume_enabled):
-    """Send each partner at most one email this run, and at most
-    BOOTCAMP_PARTNER_BATCH in all; the rest go in later runs. The
-    announcement goes whatever the hour, because turning outreach on starts
-    it; reminders only in send hours."""
+    """Send each partner at most one email, and BOOTCAMP_PARTNER_BATCH in all.
+
+    Reminders go only in send hours; the announcement goes at any hour.
+    """
     sessions = _outreach_sessions(now, session, assume_enabled)
     if not sessions:
         return
@@ -273,8 +270,7 @@ def _run_partners(now, session, result, dry_run, assume_enabled):
 
 
 def next_session_text(upcoming, session=None) -> str:
-    """'starts Tuesday, March 30, 2027' for the next session after session, or
-    'will be announced soon'"""
+    """'starts Tuesday, March 30, 2027', or 'will be announced soon'."""
     for candidate in upcoming:
         if session is None or candidate.start_date > session.start_date:
             return "starts " + applicant_forms.long_date(candidate.start_date)
@@ -294,7 +290,7 @@ def _values(state, item, upcoming) -> dict:
 
 
 def survey_line(state) -> str:
-    """The pre-course survey line, while it isn't submitted"""
+    """The pre-course survey line, while it isn't submitted."""
     if state.submitted(schedule.Kind.PRE_COURSE):
         return ""
     form_request = applicant_forms.request_form(
@@ -358,8 +354,7 @@ def _move(state, move):
 
 
 def run_for(enrollment):
-    """Run for one enrollment now, unless a run is already going (it handles
-    the enrollment itself). Errors are logged, never raised."""
+    """Run for one enrollment now, unless a run is going; errors are logged."""
     if _running.get():
         return
     try:
@@ -371,14 +366,13 @@ def run_for(enrollment):
 
 
 def after_change(enrollment, change):
-    """pipeline.services AFTER_CHANGE_HOOKS entry: already after the commit"""
+    """Run after a pipeline change, as an AFTER_CHANGE_HOOKS entry."""
     if settings.BOOTCAMP_AUTOMATION_ENABLED and services.is_boot_camp(enrollment):
         run_for(enrollment.pk)
 
 
 def run_for_session(session):
-    """Run for one session now (its seated people and its partner outreach).
-    Errors are logged, never raised."""
+    """Run for one session's people and partner outreach now; errors are logged."""
     if _running.get():
         return
     try:
@@ -390,12 +384,12 @@ def run_for_session(session):
 
 
 def session_on_commit(session):
-    """Run for session once the current transaction commits"""
+    """Run for session once the current transaction commits."""
     pk = session.pk
     transaction.on_commit(lambda: run_for_session(pk))
 
 
 def on_commit(enrollment):
-    """Run for enrollment once the current transaction commits"""
+    """Run for enrollment once the current transaction commits."""
     pk = enrollment.pk
     transaction.on_commit(lambda: run_for(pk))

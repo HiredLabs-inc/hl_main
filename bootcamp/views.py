@@ -1,5 +1,4 @@
-"""The form pages applicants open from an emailed link, and the staff actions
-behind the Forms section of the person panel and person page."""
+"""Applicant form pages, and the staff actions behind the Forms section."""
 
 import contextlib
 import json
@@ -25,9 +24,10 @@ logger = logging.getLogger(__name__)
 
 
 def unsubscribe_view(request, token):
-    """A partner stops getting boot camp emails. No login: the token is the
-    key. GET only asks, so link scanners in mail systems don't unsubscribe
-    anyone."""
+    """Stop a partner's boot camp emails; the token is the key, so no login.
+
+    GET only asks, so mail systems' link scanners don't unsubscribe anyone.
+    """
     lead = partners.read_unsubscribe_token(token)
     context = {"title": "Unsubscribe"}
     if lead is None:
@@ -89,7 +89,7 @@ def _toast(response, text, category="success"):
 
 
 def _section(request, enrollment, text=None, error=None):
-    """The enrollment's Forms section, with a toast"""
+    """The enrollment's Forms section, with a toast."""
     services.add_sessions([enrollment])
     applicant_forms.add_form_requests([enrollment])
     response = render(
@@ -126,7 +126,7 @@ def _act(request, enrollment, action):
 @require_POST
 @staff_required
 def request_form_view(request, enrollment_pk):
-    """Make a link for POST kind of form in their session"""
+    """Make a link for POST kind of form in their session."""
     enrollment = _boot_camp_enrollment(enrollment_pk)
 
     def action():
@@ -185,7 +185,7 @@ def clear_flag_view(request, pk):
 
 
 def _emails_section(request, enrollment, text=None, error=None):
-    """The enrollment's Boot camp emails section, with a toast"""
+    """The enrollment's Boot camp emails section, with a toast."""
     enrollment.refresh_from_db()
     panel.add_emails([enrollment])
     response = render(

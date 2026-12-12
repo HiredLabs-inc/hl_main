@@ -1,8 +1,6 @@
-"""Lead quality: the seeded agents get the read_page
-tool and prompts that use it, and the tool rates follow Tavily's pricing.
+"""Give the seeded agents the read_page tool, and price tools as Tavily does.
 
-As in 0005, a prompt, tool list or rate is only replaced if it is still the
-seeded value, so edits made in the settings page are kept.
+Only values still as seeded are replaced.
 """
 
 from importlib import import_module

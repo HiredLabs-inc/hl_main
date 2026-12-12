@@ -1,7 +1,7 @@
-"""Runs an agent until it gives a final answer, within the run and call time limits.
+"""Run an agent until it gives a final answer, within the time limits.
 
-Ported from examples/utils/agent_loop.py. Messages are saved after every turn,
-so the run page shows progress and a crash keeps the history.
+Messages are saved after every turn, so the run page shows progress and a
+crash keeps the history.
 """
 
 import json
@@ -41,8 +41,8 @@ TOOL_STOPPED = "The run was stopped before this tool ran."
 def run_agent(run: AgentRun, provider: ChatProvider = None) -> AgentRun:
     """Continue the run from its last message, then save the leads it finds.
 
-    A reply that isn't valid JSON is sent back once to be fixed. Candidates that
-    fail the agent's checks are sent back once to be fixed or replaced."""
+    Invalid JSON, and candidates that fail the checks, are sent back once.
+    """
     config = run.config
     agent = config.agent()
     tool_names = [
@@ -97,8 +97,7 @@ def run_agent(run: AgentRun, provider: ChatProvider = None) -> AgentRun:
 
 
 class _Turn:
-    """One turn of a run: the replies to a request or follow-up, which share the
-    step and time limits."""
+    """One turn of a run: the replies to one request, sharing the limits."""
 
     def __init__(self, run, provider, tools, tool_names):
         self.run = run
@@ -113,10 +112,11 @@ class _Turn:
         return self.run.config.max_iterations - self.steps
 
     def converse(self):
-        """Chat until a reply has no tool calls, and return that reply. Returns
-        None if the run stopped first (cap, step or time limit), with its status
-        set. The last step is offered no tools, so the agent answers with what
-        it has."""
+        """Chat until a reply has no tool calls, offering no tools on the last step.
+
+        Returns:
+            That reply, or None if the run stopped first, with its status set.
+        """
         run = self.run
         while True:
             if _stop_requested(run):
@@ -211,8 +211,7 @@ def _call_tool(name, arguments, tool_names):
 
 
 def _tool_reply(name, output):
-    """The tool's output as a message. Search suggestions are kept beside the
-    content, for the run page, so the model never sees them."""
+    """The tool's output as a message, with search suggestions kept beside it."""
     reply = {"role": "tool", "tool_name": name}
     if isinstance(output, dict) and SUGGESTIONS in output:
         output = dict(output)
@@ -222,8 +221,7 @@ def _tool_reply(name, output):
 
 
 def _stop_requested(run):
-    """Whether staff pressed Stop. Read from the database, since the view sets it
-    while this run is held in memory."""
+    """Whether staff pressed Stop, read from the database."""
     return AgentRun.objects.filter(pk=run.pk, stop_requested=True).exists()
 
 

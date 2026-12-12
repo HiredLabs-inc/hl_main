@@ -14,8 +14,7 @@ logger = logging.getLogger(__name__)
 
 
 class HoneypotInput(forms.TextInput):
-    """A text input that people never see (components/form_input.html hides
-    fields whose widget is_hidden) but form-filling bots do."""
+    """A text input people never see but form-filling bots do."""
 
     is_hidden = True
 
@@ -24,9 +23,10 @@ class HoneypotInput(forms.TextInput):
 
 
 class BotCheckForm(forms.Form):
-    """Honeypot plus Cloudflare Turnstile. Templates include
-    components/bot_check.html to render the widget. Pass request= so Cloudflare
-    also gets the client IP (optional)."""
+    """Honeypot plus Cloudflare Turnstile; render components/bot_check.html.
+
+    Pass request= to send Cloudflare the client IP.
+    """
 
     BOT_CHECK_ERROR = _("We couldn't confirm you're a person. Please try again.")
 
@@ -77,8 +77,7 @@ class ButtonRadioSelectWidget(forms.RadioSelect):
 
 
 class ProfileForm(forms.ModelForm):
-    """Signup (onboarding) and profile update. Signup asks for status and
-    services; the update page doesn't change status (staff only)."""
+    """Signup and profile update; only signup asks for status and services."""
 
     use_required_attribute = False
 
@@ -137,14 +136,16 @@ class ProfileForm(forms.ModelForm):
 
     @property
     def shows_veteran_section(self):
-        """Signup always renders the veteran fields, hidden until status is chosen,
-        because the client may switch to veteran. The update page can't change
-        status, so a non-veteran there gets no DD214 input at all."""
+        """Whether to render the veteran fields.
+
+        Signup always does, as the status may change. The update page can't change
+        status, so a non-veteran there gets no DD214 input.
+        """
         return self.signing_up or self.current_status in self.VETERAN_STATUSES
 
     @property
     def current_status(self):
-        """The status the page should start from, for the show/hide section"""
+        """The status the page should start from, for the show/hide section."""
         if self.signing_up:
             return self["status"].value() or ""
         instance = self.instance

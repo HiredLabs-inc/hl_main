@@ -1,7 +1,8 @@
-"""Where new signups enter the pipeline: the Intake flow. Each verification step
-applies only to people with that status (Step.applies_to). A
-person enters at the first step that applies to them and moves step by step,
-skipping the steps that don't apply, until Triage."""
+"""The Intake flow, where new signups enter the pipeline.
+
+Each verification step applies only to people with that status; people skip
+the steps that don't apply, until Triage.
+"""
 
 import logging
 from contextlib import suppress
@@ -46,7 +47,7 @@ def _applies(profile, step):
 
 
 def next_applicable_step(step, profile):
-    """The step after `step` that applies to this person, or None if there is none"""
+    """The step after `step` that applies to this person, or None."""
     following = step.next_step()
     while following is not None and not _applies(profile, following):
         following = following.next_step()
@@ -55,8 +56,10 @@ def next_applicable_step(step, profile):
 
 def enroll_services(profile, actor):
     """Enroll the person in each service they opted into and aren't in yet.
-    Called once every verification that applies to them has passed, and when a
-    service is added after that. Returns the new enrollments."""
+
+    Returns:
+        The new enrollments.
+    """
     created = []
     for field, slug in SERVICE_FLOWS:
         if not getattr(profile, field):
@@ -71,7 +74,7 @@ def enroll_services(profile, actor):
 
 
 def awaiting_any_verification(user):
-    """Whether the person is in Intake on a verification step (not yet past them)"""
+    """Whether the person is on an Intake verification step."""
     return (
         Enrollment.objects.filter(
             person=user, flow__slug=INTAKE_SLUG, ended_at__isnull=True
@@ -82,9 +85,11 @@ def awaiting_any_verification(user):
 
 
 def start_intake(user, profile=None):
-    """Enroll user in Intake unless they're already in any flow (onboarding can
-    run more than once). Starts at the first step that applies to them.
-    Returns the new enrollment or None."""
+    """Enroll user in Intake unless they're in any flow already.
+
+    Returns:
+        The new enrollment, or None.
+    """
     if Enrollment.objects.filter(person=user).exists():
         return None
     try:
@@ -109,8 +114,7 @@ def start_intake(user, profile=None):
 
 
 def awaiting_verification(user, kind):
-    """The person's open Intake enrollment if it's on the verification step for
-    `kind` (VETERAN or FORMERLY_INCARCERATED), else None"""
+    """The open Intake enrollment if it's on `kind`'s verification step, or None."""
     return (
         Enrollment.objects.filter(
             person=user,
@@ -125,9 +129,11 @@ def awaiting_verification(user, kind):
 
 @transaction.atomic
 def verify_and_advance(profile, actor, kind):
-    """Mark the status verified and move their Intake enrollment to the next step
-    that applies (eventually Triage). Returns the enrollment, or None if they
-    weren't awaiting this check."""
+    """Mark the status verified and move their Intake enrollment on.
+
+    Returns:
+        The enrollment, or None if they weren't awaiting this check.
+    """
     enrollment = awaiting_verification(profile.user, kind)
     if enrollment is None:
         return None

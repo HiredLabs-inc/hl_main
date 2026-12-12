@@ -90,8 +90,7 @@ class AssignSessionTest(BootCampTestCase):
 
 
 class SeatStepTest(BootCampTestCase):
-    """A seat moves people to Send Commitment Form, or to Confirmed if they've
-    committed to that session, unless they're at or past Confirmed"""
+    """A seat moves people to Send Commitment Form, or Confirmed if committed."""
 
     def setUp(self):
         super().setUp()
@@ -162,7 +161,7 @@ class SeatStepTest(BootCampTestCase):
         self.assertEqual(self.step_after_assigning(None), self.priority)
 
     def test_ended_enrollment_gets_a_session_without_moving(self):
-        """To record which cohort someone was in after the fact"""
+        """To record which cohort someone was in after the fact."""
         self.on(self.priority)
         services.set_status(self.enrollment, "withdrawn", self.staff)
         self.assertIsNone(
@@ -264,8 +263,7 @@ class DashboardTest(BootCampTestCase):
 
 
 class EndingTest(BootCampTestCase):
-    """Completed needs Graduated and a session that has started; Dropped needs
-    a started session; Withdrawn is for people whose session hasn't"""
+    """Which ending statuses depend on Graduated and the session having started."""
 
     def setUp(self):
         super().setUp()
@@ -312,7 +310,7 @@ class EndingTest(BootCampTestCase):
         )
 
     def test_fixing_a_graduate_completed_without_a_session(self):
-        """The prod case: completed with no cohort, then fixed from the dashboard"""
+        """The prod case: completed with no cohort, then fixed from the dashboard."""
         Enrollment.objects.filter(pk=self.enrollment.pk).update(
             status="completed", ended_at=timezone.now()
         )

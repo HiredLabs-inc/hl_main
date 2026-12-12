@@ -1,6 +1,4 @@
-"""What the staff session pages show and do: the roster, giving seats to
-waitlisted people, partner outreach status, email previews, CSV exports and
-the session update email."""
+"""What the staff session pages show and do."""
 
 import csv
 from collections import Counter
@@ -59,7 +57,7 @@ DETAIL_FIELDS = (
 
 
 def sessions_with_counts():
-    """Every session, latest first, with seat and confirmed counts"""
+    """Every session, latest first, with seat and confirmed counts."""
     confirmed = Q(
         seats__enrollment__current_step__title__in=(
             services.CONFIRMED_STEP,
@@ -79,7 +77,7 @@ def _local_day(moment):
 
 
 def _on(word, moment) -> str:
-    """'Sent Jan 3'"""
+    """A sent date as 'Sent Jan 3'."""
     day = timezone.localtime(moment)
     return f"{word} {day:%b} {day.day}"
 
@@ -131,7 +129,7 @@ class RosterRow:
 
 
 def roster(session, now=None) -> list:
-    """A row per seat in session, by step then name"""
+    """A row per seat in session, by step then name."""
     now = now or timezone.now()
     states = runner.load(now, session=session)
     flagged = set(
@@ -168,9 +166,10 @@ def roster(session, now=None) -> list:
 
 
 def waitlist():
-    """Open Boot Camp enrollments with no seat that haven't got past the
-    commitment steps: Priority Enrollment - Next Cycle first, then by date
-    joined"""
+    """Open Boot Camp enrollments with no seat, Priority Enrollment first.
+
+    Leaves out those past the commitment steps; the rest are by date joined.
+    """
     rows = (
         Enrollment.objects.filter(
             flow__slug=services.FLOW_SLUG,
@@ -194,8 +193,11 @@ def waitlist():
 
 
 def give_seats(session, enrollment_ids, actor) -> int:
-    """Seat each listed waitlisted enrollment in session; returns how many.
-    Their commitment requests follow from the schedule."""
+    """Seat each listed waitlisted enrollment in session.
+
+    Returns:
+        How many were seated.
+    """
     allowed = {e.pk: e for e in waitlist()}
     seated = 0
     for pk in enrollment_ids:
@@ -221,13 +223,12 @@ class PartnerTouchpoint:
 
     @property
     def skipped_reasons(self) -> list:
-        """[(reason, count)]; templates can't call Counter.items"""
+        """[(reason, count)], since templates can't call Counter.items."""
         return sorted(self.skipped.items())
 
 
 def _partner_state(enrollment, session, sent, key, day, today):
-    """("to_go", "") or ("skipped", why) for a partner who hasn't had key for
-    session"""
+    """("to_go", "") or ("skipped", why) for a partner who hasn't had key."""
     started = session.partner_outreach_started_at
     start = session.start_date
     if today >= start:
@@ -251,8 +252,7 @@ def _partner_state(enrollment, session, sent, key, day, today):
 
 
 def partner_status(session, now=None) -> dict:
-    """The partner count, those left out and why, and per touchpoint how many
-    were sent, are still to go and were skipped (by reason)"""
+    """Partner counts: who is left out and why, and per touchpoint sent and to go."""
     now = now or timezone.now()
     today = timezone.localdate(now)
     recipients = list(partners.recipients())
@@ -334,8 +334,7 @@ class Preview:
 
 
 def sample_values(session) -> dict:
-    """Placeholder values for previews: this session's details, a sample name
-    and sample links"""
+    """Placeholder values for previews: the session's, a sample name and links."""
     values = {
         name: touchpoints.SAMPLE_VALUES.get(name, "")
         for t in touchpoints.TOUCHPOINTS
@@ -385,8 +384,7 @@ def _name(person):
 
 
 def write_responses_csv(out, session, kind):
-    """One row per submitted response to session's kind of form, one column
-    per question (by its latest wording)"""
+    """Write a row per submitted response, a column per question."""
     responses = list(
         FormResponse.objects.filter(request__session=session, request__kind=kind)
         .select_related("request__enrollment__person")
@@ -473,7 +471,7 @@ def _shown(name, value) -> str:
 
 
 def changes_text(old: dict, new: dict) -> str:
-    """'- Start date: Tuesday, … (was …)' lines for each detail that changed"""
+    """Lines like "- Start date: ... (was ...)" for each detail that changed."""
     labels = {
         "start_date": "Start date",
         "end_date": "End date",
@@ -506,10 +504,11 @@ class UpdateResult:
 
 
 def send_update(session, changes: str, actor, now=None) -> UpdateResult:
-    """Email everyone confirmed in session what changed, with the calendar
-    invite at its next sequence, so calendars update the event. Staff ask for
-    it, so the site switch doesn't stop it; the session's switch, pauses and
-    the rest of the who-gets-nothing rules do."""
+    """Email everyone confirmed in session what changed, with an updated invite.
+
+    Staff ask for it, so the site switch doesn't stop it; the session's switch,
+    pauses and the other who-gets-nothing rules do.
+    """
     now = now or timezone.now()
     result = UpdateResult()
     session.invite_sequence += 1

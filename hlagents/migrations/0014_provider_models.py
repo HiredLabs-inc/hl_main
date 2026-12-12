@@ -1,8 +1,4 @@
-"""Lists the models anyone who runs agents can pick on /agents/, per provider.
-
-Each provider starts with the models its agents and tasks use now. Ollama Cloud
-also gets the prototype's model, which its agents used before 0013.
-"""
+"""List the models each provider offers on /agents/."""
 
 from importlib import import_module
 

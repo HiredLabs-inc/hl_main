@@ -1,5 +1,4 @@
-"""Volunteer accounts: invites, the volunteer home, and volunteers left out of
-the participant lists."""
+"""Volunteer invites, the volunteer home, and participant lists."""
 
 from datetime import datetime, timezone
 from unittest import mock
@@ -402,7 +401,7 @@ class NavTest(TestCase):
             self.assertNotContains(response, f'href="{hidden}"')
 
     def test_release_notes_follow_the_permission(self):
-        """Plain staff no longer see release links they can't open"""
+        """Plain staff no longer see release links they can't open."""
         from releases.models import App
 
         app = App.objects.create(name="hl_main")

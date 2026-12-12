@@ -174,11 +174,10 @@ def get_job_url(
 
 
 def get_chip_url_params(chip_filters: dict) -> str:
-    """Chips are the extra filters applied on the Google jobs page.
-    This function takes a dictionary of chip filters and returns the url params
+    """URL params for the Google jobs page's chip filters.
 
-    htichips format = {name}:{value},{name}:{value}
-    htiscips format = {name};{value};{value},{name};{value};{value}
+    Formats: htichips is {name}:{value},... and htiscips is
+    {name};{value};{value},...
     """
     chip_hti_url_params = ",".join(
         [
@@ -215,7 +214,7 @@ def get_relative_time(time_posted_str):
 
 
 def make_safe_encoding(string):
-    """Google jobs uses some weird encoding that breaks the django ORM"""
+    """Round-trip Google jobs text through UTF-8, which the ORM needs."""
     return string.encode("utf-8").decode("utf-8")
 
 

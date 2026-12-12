@@ -1,8 +1,6 @@
-"""
-Settings used only for `collectstatic` during `docker build`.
+"""Settings for `collectstatic` during `docker build`; needs no secrets.
 
-Needs no secrets, credentials or database, so no key file has to be baked into
-the image. Static settings must match cloud.py.
+Static settings must match cloud.py.
 """
 
 import os

@@ -1,6 +1,4 @@
-"""pipeline.work_lead_flows, given to the Agents group so volunteers in it can
-work the Funding and Outreach boards. Staff pass
-through is_staff, so nothing changes for them."""
+"""Add pipeline.work_lead_flows and give it to the Agents group."""
 
 from django.contrib.auth.management import create_permissions
 from django.db import migrations

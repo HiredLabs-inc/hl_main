@@ -15,8 +15,10 @@ def model_choice(provider, model):
 
 
 class RunForm(forms.Form):
-    """A run's request, and the provider and model to run it on, from
-    services.run_choices (the agent's own first). No model means the agent's own."""
+    """A run's request, and the provider and model to run it on.
+
+    No model means the agent's own.
+    """
 
     model = forms.ChoiceField(
         required=False, widget=forms.Select(attrs={"class": "staff-field w-full"})
@@ -74,8 +76,7 @@ def _description_field(name):
 
 
 class AgentConfigForm(forms.ModelForm):
-    """An agent's settings. The type is fixed once the agent exists, because its
-    runs and leads depend on it."""
+    """An agent's settings; its type is fixed once it exists."""
 
     tools = forms.MultipleChoiceField(
         choices=[(name, name) for name in TOOLS],

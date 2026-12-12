@@ -1,18 +1,11 @@
-"""Compare models on one agent.
+r"""Compare models on one agent.
 
-Each run starts from the same leads: by default it's rolled back afterwards, so
-one model's leads don't count as "already known" for the next. Pass --keep to
-keep the runs and review their leads in /agents/runs/.
+Each run is rolled back unless --keep is given, so every model starts from
+the same leads. --provider and --search-model override the agent's for these
+runs. Usage:
 
-    python manage.py hlagents_compare --agent "Funding opportunities" \\
+    python manage.py hlagents_compare --agent "Funding opportunities" \
         --models gemma4:31b,gpt-oss:120b --request "Find 5 ..." --repeat 2
-
---provider runs on another provider than the agent's, and --search-model sets
-the web_search task's model for these runs only:
-
-    python manage.py hlagents_compare --agent "Funding opportunities" \\
-        --provider "Gemini on Vertex" --models gemini-3.8-flash \\
-        --search-model gemini-3.5-flash-lite
 """
 
 import time

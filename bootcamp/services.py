@@ -1,6 +1,7 @@
-"""Boot Camp enrollments and the sessions (cohorts) they're placed in. A Boot
-Camp enrollment without a session is on the waitlist. Moved from
-userprofile/bootcamp.py."""
+"""Boot Camp enrollments and the sessions they're placed in.
+
+An enrollment without a session is on the waitlist.
+"""
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -26,9 +27,7 @@ def is_boot_camp(enrollment: Enrollment) -> bool:
 
 
 def add_sessions(enrollments):
-    """Set session (None means waitlist), session_choices (upcoming sessions)
-    and past_sessions (latest first, so a past cohort can be recorded) on each
-    Boot Camp enrollment, in two queries."""
+    """Set session, session_choices and past_sessions on each enrollment."""
     enrollments = [enrollment for enrollment in enrollments if is_boot_camp(enrollment)]
     if not enrollments:
         return
@@ -47,8 +46,7 @@ def add_sessions(enrollments):
 
 
 def has_started(enrollment: Enrollment) -> bool:
-    """They have a seat in a session that has started. Uses the session from
-    add_sessions when it has been set."""
+    """They have a seat in a session that has started."""
     if hasattr(enrollment, "session"):
         session = enrollment.session
     else:
@@ -62,9 +60,7 @@ def has_started(enrollment: Enrollment) -> bool:
 
 
 def status_rule(enrollment: Enrollment, refusals):
-    """pipeline.services STATUS_RULES entry: once their session has
-    started they can be dropped or (from Graduated) completed, not withdrawn.
-    Before that they can only be withdrawn, or put back on the waitlist."""
+    """Add the Boot Camp ending rules to refusals, by whether it started."""
     if not is_boot_camp(enrollment):
         return
     completed, withdrawn, dropped = (
@@ -86,7 +82,7 @@ def status_rule(enrollment: Enrollment, refusals):
 
 
 def has_committed(enrollment: Enrollment, session) -> bool:
-    """They submitted the commitment form for this session"""
+    """Whether they submitted the commitment form for this session."""
     return FormRequest.objects.filter(
         enrollment=enrollment,
         session=session,
@@ -96,10 +92,7 @@ def has_committed(enrollment: Enrollment, session) -> bool:
 
 
 def _seat_step(enrollment, session):
-    """The step a seat in session moves this enrollment to, or None to leave it
-    where it is: when the flow lacks the step, or they're already at or after
-    Confirmed in its phase, or on a final step such as Graduated. People on the
-    Wait List move."""
+    """The step a seat in session moves this enrollment to, or None."""
     title = CONFIRMED_STEP if has_committed(enrollment, session) else COMMITMENT_STEP
     steps = {
         step.title: step
@@ -122,12 +115,14 @@ def _seat_step(enrollment, session):
 
 @transaction.atomic
 def assign_session(enrollment: Enrollment, session, actor):
-    """Give a Boot Camp enrollment a seat in session, or put it back on the
-    waitlist when session is None. Recorded on the person's timeline. A seat
-    also moves an open enrollment to Send Commitment Form, or to Confirmed if
-    they've committed to that session (see _seat_step); returns that step if
-    they moved, otherwise None. Ended enrollments can be given a session too,
-    to record which cohort they were in."""
+    """Give an enrollment a seat in session, or the waitlist when it's None.
+
+    A seat moves an open enrollment to Send Commitment Form, or Confirmed if they
+    committed to that session. Ended enrollments can get a session too.
+
+    Returns:
+        The step they moved to, or None.
+    """
     enrollment = (
         Enrollment.objects.select_for_update(of=("self",))
         .select_related("flow")

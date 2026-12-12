@@ -3,7 +3,7 @@ from django.utils import timezone
 
 
 def start_enabled(apps, schema_editor):
-    """Sessions with outreach already on start it now, since none was sent"""
+    """Sessions with outreach already on start it now, since none was sent."""
     BootCampSession = apps.get_model("bootcamp", "BootCampSession")
     BootCampSession.objects.filter(
         partner_outreach_enabled=True, partner_outreach_started_at__isnull=True

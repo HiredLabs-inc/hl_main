@@ -1,11 +1,9 @@
-"""Forms Boot Camp applicants fill in from an emailed link, without logging in:
-the commitment form and the pre- and post-course surveys.
+"""Forms Boot Camp applicants fill in from an emailed link, without logging in.
 
-A FormRequest is one form for one enrollment and session. Its link carries a
-signed token naming the request, accepted for 60 days. A form is submitted
-once; staff can reopen it for one more submission. Submitting the commitment
-form confirms the person, whatever they answered: answers that aren't the
-expected ones flag it for staff to check, and never block it."""
+The commitment form and the pre- and post-course surveys. Each link carries a
+signed token, accepted for 60 days. Submitting the commitment form confirms
+the person whatever they answered; unexpected answers only flag it for staff.
+"""
 
 from datetime import date, timedelta
 
@@ -54,8 +52,12 @@ def make_token(form_request) -> str:
 
 
 def read_token(token):
-    """(form_request, expired) for a good token, or (None, False). An expired
-    token still names its request, so the page can say it has expired."""
+    """Read a form link's token.
+
+    Returns:
+        (form_request, expired) for a good token, else (None, False). An expired
+        token still names its request, so the page can say it has expired.
+    """
     try:
         payload, expired = (
             signing.loads(token, salt=TOKEN_SALT, max_age=LINK_MAX_AGE),
@@ -84,13 +86,12 @@ def form_link(form_request, request=None) -> str:
 
 
 def long_date(value: date) -> str:
-    """Tuesday, January 12, 2027"""
+    """A date as "Tuesday, January 12, 2027"."""
     return f"{value:%A}, {value:%B} {value.day}, {value.year}" if value else ""
 
 
 def copy_values(session, person=None) -> dict:
-    """Placeholder values for a person and their session, for email copy and
-    form questions"""
+    """Placeholder values for a person and their session."""
     instructor = session.instructor
     return {
         "first_name": person.first_name if person else "",
@@ -118,8 +119,11 @@ def seat_session(enrollment):
 
 
 def request_form(enrollment: Enrollment, kind: str, session=None) -> FormRequest:
-    """The enrollment's request for this kind of form in session (their seat's
-    session by default), made with the active template if there isn't one yet"""
+    """The enrollment's request for this kind of form, made if there isn't one.
+
+    Args:
+        session: Defaults to their seat's session.
+    """
     if not services.is_boot_camp(enrollment):
         raise ValidationError("Only Boot Camp enrollments get boot camp forms.")
     if kind not in Kind.values:
@@ -147,10 +151,10 @@ def request_form(enrollment: Enrollment, kind: str, session=None) -> FormRequest
 
 
 def add_form_requests(enrollments):
-    """Set form_requests (each with its link, flag and answers) and
-    requestable_kinds (kinds with no request for their session yet) on each
-    Boot Camp enrollment. Uses
-    the session from bootcamp.services.add_sessions."""
+    """Set form_requests and requestable_kinds on each Boot Camp enrollment.
+
+    Uses the session from bootcamp.services.add_sessions.
+    """
     enrollments = [e for e in enrollments if services.is_boot_camp(e)]
     if not enrollments:
         return
@@ -191,7 +195,7 @@ def add_form_requests(enrollments):
 
 
 def answer_text(item) -> str:
-    """One saved answer as text: "Yes", "Other: I travel in March", "A, B" """
+    """One saved answer as text, e.g. "Other: I travel in March" or "A, B"."""
     answer = item.get("answer")
     if isinstance(answer, list):
         answer = ", ".join(str(part) for part in answer)
@@ -204,7 +208,7 @@ def answer_text(item) -> str:
 
 
 def summary(form_request, answers, flagged) -> str:
-    """The answers as text, for the person's timeline"""
+    """The answers as text, for the person's timeline."""
     lines = []
     if flagged:
         check = (
@@ -220,9 +224,11 @@ def summary(form_request, answers, flagged) -> str:
 
 @transaction.atomic
 def submit(form_request: FormRequest, answers: list, flagged: bool) -> FormResponse:
-    """Save the answers, record them on the person's timeline and, for the
-    commitment form, confirm them (move them to Confirmed). Raises
-    AlreadySubmitted if it has been submitted since the form was opened."""
+    """Save the answers, record them, and confirm a commitment form.
+
+    Raises:
+        AlreadySubmitted: It was submitted since the form was opened.
+    """
     form_request = (
         FormRequest.objects.select_for_update(of=("self",))
         .select_related("enrollment__flow", "enrollment__person", "session")
@@ -253,7 +259,7 @@ def submit(form_request: FormRequest, answers: list, flagged: bool) -> FormRespo
 
 
 def _confirm(enrollment, session):
-    """Move them to Confirmed if they still have a seat in session"""
+    """Move them to Confirmed if they still have a seat in session."""
     if enrollment.is_ended or seat_session(enrollment) != session:
         return
     step = services._seat_step(enrollment, session)
@@ -286,7 +292,7 @@ def reopen(form_request: FormRequest, actor) -> FormRequest:
 
 @transaction.atomic
 def clear_flag(form_request: FormRequest, actor) -> FormRequest:
-    """Staff have checked flagged answers; the answers stay as they are"""
+    """Staff have checked flagged answers; the answers stay as they are."""
     response = (
         FormResponse.objects.select_for_update()
         .filter(request=form_request, flagged=True)
@@ -308,10 +314,13 @@ def clear_flag(form_request: FormRequest, actor) -> FormRequest:
 
 
 def send_link(form_request: FormRequest, actor, request=None):
-    """Email the form's link with its touchpoint's copy, recorded on their
-    timeline as sent by actor. Emailing the commitment form moves someone on
-    Send Commitment Form to Fill out Commitment Form. Sending errors (OSError)
-    are raised, and nothing is recorded."""
+    """Email the form's link with its touchpoint's copy, recorded on their timeline.
+
+    Emailing the commitment form moves them on from Send Commitment Form.
+
+    Raises:
+        OSError: Sending failed; nothing is recorded.
+    """
     if form_request.is_submitted:
         raise ValidationError("They've already submitted it. Reopen it first.")
     key = LINK_TOUCHPOINT[form_request.kind]
@@ -349,8 +358,7 @@ def send_link(form_request: FormRequest, actor, request=None):
 
 
 def mark_sent(enrollment, actor):
-    """Move them from Send Commitment Form to Fill out Commitment Form, now
-    the form has been emailed"""
+    """Move them on from Send Commitment Form, now the form has been emailed."""
     enrollment.refresh_from_db()
     if enrollment.is_ended or enrollment.current_step.title != services.COMMITMENT_STEP:
         return

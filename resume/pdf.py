@@ -11,7 +11,7 @@ class ResumeFormatChoices(models.TextChoices):
 
 
 class ResumeSections(models.TextChoices):
-    """Sections that can be configured in a resume"""
+    """Sections that can be configured in a resume."""
 
     OVERVIEW = "overview"
     # BULLETS = "bullets"
@@ -21,7 +21,7 @@ class ResumeSections(models.TextChoices):
 
 
 class ResumeCoreTemplates(models.TextChoices):
-    """Values correspond to resume/templates/resume/resume_{choice_value}.html"""
+    """Values match resume/templates/resume/resume_{choice_value}.html."""
 
     STANDARD = "standard"
     CORAL = "coral"
@@ -32,7 +32,7 @@ class ResumeCoreTemplates(models.TextChoices):
 
 
 class ResumeExploratoryTemplates(models.TextChoices):
-    """Values correspond to resume/templates/resume/resume_{choice_value}.html"""
+    """Values match resume/templates/resume/resume_{choice_value}.html."""
 
     SIMPLE_RED = "simple_red"
     SPEARMINT = "spearmint"
@@ -86,15 +86,10 @@ def write_template_to_pdf(request, template_name, context):
 
 
 def write_html_to_pdf(base_url, html_content):
-    """Generates a PDF from html string and returns it as a buffer.
+    """Render html_content to a PDF in headless Chromium.
 
-    Launches a headless chromimum browser, sets the page content to the html string then
-    uses the browser to write to a pdf
-
-    :param request: django request object
-    :param html_content: HTML string
-    :returns PDF buffer
-
+    Returns:
+        The PDF, as a buffer.
     """
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()

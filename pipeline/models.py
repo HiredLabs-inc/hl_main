@@ -1,11 +1,7 @@
-"""Flows people move through (Intake, Resume & Job Search, Boot Camp, ...) and each
-person's place in them. Kept free of cold_apply imports so other programs can
-reuse it; a person is a User. Lead flows (Funding, Outreach) hold hlagents
-Leads instead: funders and outreach contacts. An
-Enrollment or Activity belongs to a person or a lead, never both.
+"""Flows people and leads move through, and each one's place in them.
 
-Change enrollments only through pipeline.services, which also writes the
-Activity timeline.
+An Enrollment or Activity belongs to a person (a User) or a lead, never both.
+Change enrollments only through pipeline.services.
 """
 
 from django.conf import settings
@@ -57,7 +53,7 @@ class Flow(models.Model):
         return self.name
 
     def natural_key(self):
-        """Fixtures refer to flows by slug, as ids differ between databases"""
+        """Fixtures refer to flows by slug, as ids differ between databases."""
         return (self.slug,)
 
     def first_step(self):
@@ -118,7 +114,7 @@ class Step(models.Model):
         return f"{self.phase.title}: {self.title}"
 
     def natural_key(self):
-        """Fixtures refer to steps by flow slug and title"""
+        """Fixtures refer to steps by flow slug and title."""
         return (self.phase.flow.slug, self.title)
 
     natural_key.dependencies = ["pipeline.flow"]
@@ -128,7 +124,7 @@ class Step(models.Model):
         return self.phase.flow
 
     def next_step(self):
-        """The step after this one in its flow, or None if it's the last"""
+        """The step after this one in its flow, or None if it's the last."""
         steps = list(
             Step.objects.filter(phase__flow_id=self.phase.flow_id).values_list(
                 "pk", flat=True
@@ -215,12 +211,12 @@ class Enrollment(TrackedModel):
 
     @property
     def subject(self):
-        """The person or lead enrolled"""
+        """The person or lead enrolled."""
         return self.person if self.person_id else self.lead
 
     @property
     def label(self):
-        """The person's name or email, or the lead's name, org or email"""
+        """The person's name or email, or the lead's name, org or email."""
         if self.person_id:
             return self.person.get_full_name() or self.person.email
         return str(self.lead)
@@ -311,5 +307,5 @@ class Activity(models.Model):
 
     @property
     def is_contact(self):
-        """Written by staff (a note or contact) rather than recorded by a change"""
+        """Whether staff wrote it (a note or contact), rather than a change."""
         return self.kind in self.CONTACT_KINDS

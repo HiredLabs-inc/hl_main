@@ -1,7 +1,4 @@
-"""Single-shot AI tasks other apps run through a provider.
-
-Each key has one TaskConfig row, which staff edit in /agents/settings/.
-"""
+"""Single-shot AI tasks other apps run through a provider."""
 
 TASKS = {
     "resume_overview": "Resume overview",

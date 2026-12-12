@@ -8,7 +8,7 @@ AFTER = [("userprofile", "0027_remove_profile_bootcamp")]
 
 
 class BootcampToWantsBootCampTest(TransactionTestCase):
-    """The old bootcamp answer carries over to wants_boot_camp"""
+    """The old bootcamp answer carries over to wants_boot_camp."""
 
     def tearDown(self):
         executor = MigrationExecutor(connection)

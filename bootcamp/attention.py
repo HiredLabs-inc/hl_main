@@ -1,6 +1,8 @@
-"""The Boot Camp tab's chips, for people staff should look at: a flagged
-commitment, a pre-course survey still outstanding near the start, and paused
-emails. The same conditions drive the Needs attention filter."""
+"""The Boot Camp tab's chips and its Needs attention filter.
+
+They mark a flagged commitment, a pre-course survey still outstanding near the
+start, and paused emails.
+"""
 
 from datetime import timedelta
 
@@ -30,8 +32,7 @@ def _flag(condition):
 
 
 def annotate(qs, today=None):
-    """qs (Enrollments) with bc_check, bc_survey and bc_paused, for their seat's
-    session"""
+    """Annotate Enrollments with bc_check, bc_survey and bc_paused."""
     today = today or timezone.localdate()
     seat_session = OuterRef("bootcamp_seat__session")
     flagged = FormResponse.objects.filter(
@@ -60,15 +61,14 @@ def annotate(qs, today=None):
 
 
 def needs_attention(qs, today=None):
-    """Only enrollments with a chip"""
+    """Only enrollments with a chip."""
     return annotate(qs, today).filter(
         Q(bc_check=True) | Q(bc_survey=True) | Q(bc_paused=True)
     )
 
 
 def add_chips(rows, today=None):
-    """Set bootcamp_chips ([(label, css class)]) on each Boot Camp row, in one
-    query"""
+    """Set bootcamp_chips ([(label, css class)]) on each row, in one query."""
     rows = [row for row in rows if is_boot_camp(row)]
     if not rows:
         return

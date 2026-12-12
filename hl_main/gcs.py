@@ -1,9 +1,7 @@
 """Google Cloud Storage helpers that use Application Default Credentials.
 
-On Cloud Run the credentials come from the metadata server (no key file). Signed
-URLs are then signed through the IAM signBlob API, which requires the runtime
-service account to hold roles/iam.serviceAccountTokenCreator on itself
-(granted in infra/terraform).
+On Cloud Run, signed URLs go through the IAM signBlob API, so the runtime
+service account needs roles/iam.serviceAccountTokenCreator on itself.
 """
 
 import datetime

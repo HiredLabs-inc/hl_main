@@ -10,8 +10,7 @@ TOOLS = {tool.name: tool for tool in (WEB_SEARCH, READ_PAGE)}
 
 
 def tool_schema(name, description=None) -> dict:
-    """The tool's schema for a provider, with an optional description override.
-    The tool's note always follows the description."""
+    """The tool's schema for a provider, with its note after the description."""
     tool = TOOLS[name]
     return {
         "type": "function",

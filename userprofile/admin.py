@@ -7,8 +7,7 @@ USER_SEARCH_FIELDS = ("user__email", "user__first_name", "user__last_name")
 
 
 class ServiceDocHiddenMixin:
-    """The admin form links service_doc straight to the file, so only veteran
-    reviewers get the field"""
+    """Show the service_doc field only to veteran reviewers."""
 
     def get_exclude(self, request, obj=None):
         exclude = list(super().get_exclude(request, obj) or [])

@@ -1,8 +1,8 @@
-"""Partner outreach: each session's announcement and two reminders to every
-reachable community partner (an Outreach lead on the Partner step), one email
-per partner, with the session's flyer attached.
+"""Partner outreach: each session's announcement and two reminders.
 
-The runner sends them; this module says who gets them and when."""
+One email to every reachable community partner, with the flyer attached. The
+runner sends them; this module says who gets them and when.
+"""
 
 from dataclasses import dataclass
 from datetime import time, timedelta
@@ -45,7 +45,7 @@ KEYS = (ANNOUNCEMENT, *(reminder.key for reminder in REMINDERS))
 
 
 def recipients():
-    """Partner enrollments that can be emailed, oldest first"""
+    """Partner enrollments that can be emailed, oldest first."""
     return (
         Enrollment.objects.filter(
             flow__slug=FLOW_SLUGS[Lead.Kind.OUTREACH],
@@ -63,7 +63,7 @@ def recipients():
 
 
 def is_reachable(lead) -> bool:
-    """The lead's own rules, checked again just before sending"""
+    """The lead's own rules, checked again just before sending."""
     return bool(
         lead is not None
         and lead.contact_email
@@ -74,8 +74,11 @@ def is_reachable(lead) -> bool:
 
 
 def sent_to(enrollment_ids) -> dict:
-    """{enrollment id: [Message]} of the partner emails each was sent, from
-    any session"""
+    """The partner emails each enrollment was sent, from any session.
+
+    Returns:
+        {enrollment id: [Message]}
+    """
     sent = {}
     messages = Message.objects.filter(
         enrollment_id__in=enrollment_ids, touchpoint__in=KEYS
@@ -87,12 +90,10 @@ def sent_to(enrollment_ids) -> dict:
 
 def due(enrollment, session, sent, now):
     """The partner touchpoint due to this partner for session now, or None.
-    sent is the partner's messages from sent_to.
 
-    The announcement goes to partners who were there when outreach was turned
-    on. A reminder goes from its day until `until` days before S, unless its
-    day passed before outreach was turned on, or the partner had a partner
-    email in the QUIET_DAYS before it."""
+    Args:
+        sent: The partner's messages, from sent_to.
+    """
     started = session.partner_outreach_started_at
     today = local_day(now)
     start = session.start_date
@@ -117,7 +118,7 @@ def due(enrollment, session, sent, now):
 
 
 def values(session) -> dict:
-    """Placeholder values for a session's partner emails"""
+    """Placeholder values for a session's partner emails."""
     allowed = touchpoints.BY_KEY[ANNOUNCEMENT].placeholders
     session_values = copy_values(session)
     result = {name: session_values[name] for name in allowed if name in session_values}
@@ -126,7 +127,7 @@ def values(session) -> dict:
 
 
 def flyer(session):
-    """The session's flyer as an attachment: (filename, content, mimetype)"""
+    """The session's flyer as an attachment: (filename, content, mimetype)."""
     with session.flyer.open("rb") as file:
         content = file.read()
     filename = f"{session.start_date.isoformat()} Hired Labs coding boot camp.pdf"
@@ -142,8 +143,7 @@ def unsubscribe_link(lead) -> str:
 
 
 def read_unsubscribe_token(token):
-    """The Outreach lead a token names, or None. Unsubscribe links don't
-    expire."""
+    """The Outreach lead a token names, or None; these links don't expire."""
     try:
         data = signing.loads(token, salt=UNSUBSCRIBE_SALT)
     except signing.BadSignature:

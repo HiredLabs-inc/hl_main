@@ -1,7 +1,8 @@
-"""Nullable string fields become blank strings, empty by default.
+"""Make nullable string fields blank strings, empty by default.
 
-The column also gets a database default of "", because migrations from before
-applies_to existed create Steps without it."""
+applies_to also gets a database default of "", because older migrations
+create Steps without it.
+"""
 
 from django.db import migrations, models
 

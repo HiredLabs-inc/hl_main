@@ -38,8 +38,10 @@ def make_cloud_task(task: Task):
 
 
 def is_authorized_task_request(request):
-    """Check the OIDC token Cloud Tasks attaches (see make_cloud_task).
-    Locally, tasks are posted by the send_task_request command without a token."""
+    """Check the OIDC token Cloud Tasks attaches.
+
+    Locally, the send_task_request command posts tasks without a token.
+    """
     if settings.DEBUG or not settings.PRODUCTION:
         return True
 
@@ -64,14 +66,18 @@ def is_authorized_task_request(request):
 
 
 def work_task(request, task_func):
-    """Run the Task named by the X-Task-Id header and return it with its outcome.
-    task_func runs outside a transaction, so its progress is visible while it
-    runs (hlagents run pages poll for it).
+    """Run the Task named by the X-Task-Id header.
 
-    Raises Http404 for a missing or unknown task. An error from task_func is
-    recorded on the task and logged rather than raised; the caller answers a
-    failed task with a 5xx so Cloud Tasks retries it (the queue allows 3
-    attempts, see infra/terraform/modules/hl-env)."""
+    task_func runs outside a transaction, so pages polling the task see its
+    progress. An error from task_func is recorded on the task and logged, not
+    raised; the caller answers a failed task with a 5xx so Cloud Tasks retries it.
+
+    Returns:
+        The task, with its outcome recorded.
+
+    Raises:
+        Http404: The task is missing or unknown.
+    """
     task_id = request.headers.get(TASK_ID_HEADER, "")
     if not task_id.isdigit():
         raise Http404("Unknown task")

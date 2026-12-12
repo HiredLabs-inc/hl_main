@@ -1,5 +1,4 @@
-"""BootCampSession and BootCampSeat move to the bootcamp app.
-State only: the tables stay where they are (bootcamp/0001 takes them over)."""
+"""Move BootCampSession and BootCampSeat to the bootcamp app, in state only."""
 
 from django.db import migrations
 

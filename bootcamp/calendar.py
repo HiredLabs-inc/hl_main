@@ -1,6 +1,7 @@
-"""The calendar invite for a session's classes: one weekly repeating event on
-the class days, from the start date through the end date. Written by hand to
-RFC 5545, so it needs no library."""
+"""The calendar invite for a session's classes, written by hand to RFC 5545.
+
+One weekly repeating event on the class days, from the start to the end date.
+"""
 
 from datetime import datetime, time
 from urllib.parse import urlencode
@@ -62,7 +63,7 @@ def escape(text: str) -> str:
 
 
 def fold(line: str) -> str:
-    """Lines longer than 75 octets continue on the next line after a space"""
+    """Lines longer than 75 octets continue on the next line after a space."""
     data = line.encode()
     if len(data) <= 75:
         return line
@@ -98,8 +99,7 @@ def _description(session) -> str:
 
 
 def build(session, sequence: int = 0, now=None) -> str:
-    """The .ics for session. Its UID stays the same, so a later invite with a
-    higher sequence updates the event in people's calendars."""
+    """The .ics for session; its fixed UID lets a later invite update the event."""
     start, end = _times(session)
     lines = [
         "BEGIN:VCALENDAR",
@@ -126,12 +126,12 @@ def build(session, sequence: int = 0, now=None) -> str:
 
 
 def attachment(session, sequence: int = 0, now=None):
-    """(filename, content, mimetype) for an email"""
+    """The invite as an email attachment: (filename, content, mimetype)."""
     return (FILENAME, build(session, sequence, now), MIMETYPE)
 
 
 def google_link(session) -> str:
-    """A link that adds the classes to Google Calendar"""
+    """A link that adds the classes to Google Calendar."""
     start, end = _times(session)
     query = {
         "action": "TEMPLATE",
@@ -146,7 +146,7 @@ def google_link(session) -> str:
 
 
 def ready(session) -> bool:
-    """The session has what an invite needs"""
+    """Whether the session has what an invite needs."""
     return bool(
         session.end_date
         and session.class_start_time

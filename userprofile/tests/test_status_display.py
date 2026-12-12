@@ -1,5 +1,4 @@
-"""Staff badges, the person page services and status, and the people
-table."""
+"""Staff badges, the person page's services and status, and the people table."""
 
 from django.test import TestCase
 from django.urls import reverse

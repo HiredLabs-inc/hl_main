@@ -1,8 +1,6 @@
-"""The Agent admins group (agents, providers and cost caps), and better prompts
-for the seeded agents.
+"""Add the Agent admins group, and improve the prompts 0002 seeded.
 
-A prompt or default request is only replaced if it is still the one 0002
-seeded, so edits made in the settings page are kept.
+Only prompts still as seeded are replaced.
 """
 
 from importlib import import_module

@@ -1,6 +1,4 @@
-"""service_branch defaults to None, not "Not a Veteran", which isn't one of its
-choices and duplicated is_veteran. Rows still holding the old
-default have no branch, so they become None."""
+"""Make service_branch default to None instead of "Not a Veteran"."""
 
 from django.db import migrations, models
 

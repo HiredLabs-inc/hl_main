@@ -118,7 +118,7 @@ class StaffTestCase(RunnerTestCase):
 
     @contextmanager
     def clock(self, moment):
-        """Also logs in again, so the session hasn't expired at moment"""
+        """Also logs in again, so the session hasn't expired at moment."""
         with super().clock(moment):
             self.client.force_login(self.staff)
             yield

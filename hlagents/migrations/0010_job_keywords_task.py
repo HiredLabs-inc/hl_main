@@ -1,6 +1,4 @@
-"""Seed the job_keywords task on the
-Gemini provider 0009 seeded, with the model the resume tasks were seeded with.
-"""
+"""Seed the job_keywords task on the Gemini provider."""
 
 from importlib import import_module
 

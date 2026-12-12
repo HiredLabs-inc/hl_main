@@ -25,8 +25,7 @@ fake = faker.Faker()
 
 
 def existing_or_new(model, model_factory):
-    """Reuse a random existing row (e.g. data seeded by load_dev_data) or create one,
-    so factories work both against seeded dev data and an empty test database."""
+    """Reuse a random existing row, or create one if there are none."""
     return model.objects.order_by("?").first() or model_factory()
 
 

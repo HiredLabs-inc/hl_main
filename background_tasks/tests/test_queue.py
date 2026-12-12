@@ -17,8 +17,7 @@ class ProductionSettingTest(TestCase):
 
 
 class WorkTaskTest(TransactionTestCase):
-    """TransactionTestCase, so work_task runs outside a test transaction as it does
-    in a real request (select_for_update needs one of its own)."""
+    """Runs work_task outside a test transaction, as in a real request."""
 
     def request(self, task_id):
         return RequestFactory().post("/", headers={TASK_ID_HEADER: str(task_id)})

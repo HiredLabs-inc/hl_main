@@ -1,8 +1,7 @@
 """Single-shot AI tasks, such as writing a resume overview.
 
-A task is one provider call with no tools: the TaskConfig's instructions as the
-system prompt and the caller's text as the user message. Every call, failed or
-not, is recorded as a TaskCall and counts toward the agents' daily cap.
+A task is one provider call with no tools. Every call is recorded as a
+TaskCall and counts toward the agents' daily cap.
 """
 
 import logging
@@ -19,8 +18,11 @@ TIMEOUT = 45
 
 
 class CompletionFailed(Exception):
-    """The task couldn't run, or its provider failed. `model` is the configured
-    model, or "" when the task isn't set up."""
+    """The task couldn't run, or its provider failed.
+
+    Attributes:
+        model: The configured model, or "" when the task isn't set up.
+    """
 
     def __init__(self, model, reason):
         super().__init__(reason)
@@ -34,9 +36,11 @@ def complete(key, user_message, user=None) -> str:
 
 
 def complete_result(key, user_message, user=None, limit=None) -> ChatResult:
-    """complete() with the provider's whole result, including the sources of a
-    search. `limit` is the most seconds the call may
-    take (call_with_limit)."""
+    """complete() with the provider's whole result, including search sources.
+
+    Args:
+        limit: The most seconds the call may take.
+    """
     config = TaskConfig.objects.select_related("provider").filter(key=key).first()
     if config is None:
         raise CompletionFailed("", f"No task is set up for {key}.")

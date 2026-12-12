@@ -27,12 +27,20 @@ select = [
   "UP",       # pyupgrade
   "DJ",       # flake8-django
   "SIM",      # flake8-simplify
+  "D",        # pydocstyle
+]
+ignore = [
+  "D100", "D101", "D102", "D103", "D104", "D105", "D106", "D107",  # docstrings are optional
+  "D417",     # Args lists only the arguments that need explaining
 ]
 
 [tool.ruff.lint.per-file-ignores]
 "*/migrations/*.py" = ["E501"]   # generated; long lines are fine
 "hlagents/migrations/0002_seed_agents.py" = ["W291"]  # seeded prompt text; later migrations compare against it
 "hl_main/settings/*.py" = ["F403", "F405"]  # star imports between settings modules
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
 
 [tool.ruff.lint.isort]
 known-first-party = ["hl_main", "background_tasks", "bootcamp", "cold_apply", "hlagents", "pipeline", "rates", "releases", "resume", "userprofile"]

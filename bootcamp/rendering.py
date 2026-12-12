@@ -1,8 +1,7 @@
-"""Turning staff-edited copy into an email.
+"""Turn staff-edited copy into an email.
 
-Copy is plain text with light Markdown. Placeholders are written {name}, and
-{{ and }} give literal braces. Only plain names are placeholders, filled from a
-dict, so copy can't reach into objects the way str.format can.
+Copy is plain text with light Markdown. Placeholders are {name}, and {{ and }}
+are literal braces. Only plain names are filled, so copy can't reach objects.
 """
 
 import html
@@ -21,8 +20,11 @@ class CopyError(ValueError):
 
 
 def placeholders_in(text: str) -> list:
-    """The placeholder names text uses, in order. Raises CopyError for a brace
-    that isn't part of a placeholder or a {{ or }} pair."""
+    """The placeholder names text uses, in order.
+
+    Raises:
+        CopyError: A brace isn't part of a placeholder or a {{ or }} pair.
+    """
     names = []
     for match in TOKEN.finditer(text):
         token = match.group(0)
@@ -39,7 +41,7 @@ def placeholders_in(text: str) -> list:
 
 
 def check(text: str, allowed) -> list:
-    """Error messages for text: stray braces and placeholders not in allowed"""
+    """Error messages for stray braces and placeholders not in allowed."""
     try:
         names = placeholders_in(text)
     except CopyError as error:
@@ -53,8 +55,11 @@ def check(text: str, allowed) -> list:
 
 
 def fill(text: str, values: dict, escape: bool = False) -> str:
-    """text with each placeholder replaced by its value (missing ones by ""). With
-    escape, the text around placeholders and the values are HTML-escaped."""
+    """Replace each placeholder in text with its value, or "" if it's missing.
+
+    Args:
+        escape: HTML-escape the text and the values.
+    """
 
     def literal(part):
         return html.escape(part, quote=False) if escape else part
@@ -84,8 +89,11 @@ class RenderedEmail:
 
 
 def render(subject: str, body: str, values: dict, partner: bool = False, **layout):
-    """Fill subject and body into the email layout (bootcamp/email/base.*).
-    partner adds the opt-out line, linking to layout["unsubscribe_url"]."""
+    """Fill subject and body into the email layout.
+
+    Args:
+        partner: Add the opt-out line, linking to layout["unsubscribe_url"].
+    """
     values = dict(values)
     if "first_name" in values and not values["first_name"]:
         values["first_name"] = GREETING_FALLBACK

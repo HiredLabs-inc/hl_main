@@ -41,7 +41,7 @@ class BootCampSessionAdmin(admin.ModelAdmin):
 
 
 def preview(template: EmailTemplate):
-    """The template rendered with sample values, as the email would look"""
+    """The template rendered with sample values, as the email would look."""
     touchpoint = template.touchpoint
     values = {
         name: touchpoints.SAMPLE_VALUES.get(name, "") for name in template.placeholders
@@ -57,8 +57,7 @@ def preview(template: EmailTemplate):
 
 @admin.register(EmailTemplate)
 class EmailTemplateAdmin(admin.ModelAdmin):
-    """Staff edit the wording; every save is in the admin log with the old
-    subject and body, so a change can be undone by hand"""
+    """Staff edit the wording; the admin log keeps each old subject and body."""
 
     list_display = ("label", "subject", "updated_by", "updated_at")
     search_fields = ("key", "subject", "body")
@@ -178,8 +177,7 @@ class QuestionInline(admin.StackedInline):
 
 @admin.register(FormTemplate)
 class FormTemplateAdmin(admin.ModelAdmin):
-    """Staff edit the questions. Answers already given keep the question text
-    they were asked with."""
+    """Staff edit the questions; given answers keep the text they were asked with."""
 
     list_display = ("title", "kind", "active", "question_count", "request_count")
     list_filter = ("kind", "active")
@@ -222,7 +220,7 @@ class FormTemplateAdmin(admin.ModelAdmin):
 
 @admin.register(FormRequest)
 class FormRequestAdmin(admin.ModelAdmin):
-    """Read only: staff reopen and resend from the person panel"""
+    """Read only: staff reopen and resend from the person panel."""
 
     list_display = (
         "enrollment",

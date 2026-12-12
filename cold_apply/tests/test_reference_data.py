@@ -22,8 +22,7 @@ def make_participant():
 
 
 class ReferenceDataTest(TestCase):
-    """Participants add companies, titles, concentrations and locations,
-    and manage what they added; staff manage everything; nothing in use is deleted."""
+    """Who can add, edit and delete reference data."""
 
     @classmethod
     def setUpTestData(cls):

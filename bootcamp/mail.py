@@ -1,5 +1,4 @@
-"""Sending one boot camp email: claim it, render its copy into the layout,
-send it and record it on the person's or the partner lead's timeline."""
+"""Send one boot camp email and record it on the timeline."""
 
 from django.conf import settings
 from django.db import transaction
@@ -37,13 +36,14 @@ def send(
     actor=None,
     now=None,
 ):
-    """Send touchpoint's email to the enrollment's person, or its partner lead,
-    once. Returns the Message, or None if it was already sent or they can't be
-    emailed.
+    """Send touchpoint's email to the enrollment's person or partner lead, once.
 
-    The Message row is claimed and committed before sending, so a second
-    runner finds it and stops. If sending fails, the row is deleted, so the
-    next run tries again, and the error is raised."""
+    The Message row is committed before sending, so a second runner stops. If
+    sending fails, the row is deleted so the next run tries again.
+
+    Returns:
+        The Message, or None if it was already sent or they can't be emailed.
+    """
     copy = copy_for(touchpoint)
     with transaction.atomic():
         message, created = Message.objects.get_or_create(
@@ -90,8 +90,7 @@ def send(
 
 
 def _send_to_lead(enrollment, email, attachments, actor):
-    """Email a partner lead and record it on its timeline, or None when it
-    can't be emailed"""
+    """Email a partner lead and record it, or return None if it can't be emailed."""
     lead = enrollment.lead
     if not partners.is_reachable(lead):
         return None

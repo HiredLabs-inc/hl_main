@@ -1,10 +1,6 @@
-"""Move the seeded agents to Gemini on Vertex,
-price the tools for Google Search grounding, put the web_search
-task on a faster model, and pace the funding prompt for Gemini.
+"""Move the seeded agents to Gemini on Vertex, and reprice their tools.
 
-Each change is only made to values that are still the seeded ones, so settings
-edited on /agents/settings/ are kept. Ollama Cloud stays, so an agent can be
-switched back.
+Only values still as seeded are changed. Ollama Cloud stays.
 """
 
 from importlib import import_module

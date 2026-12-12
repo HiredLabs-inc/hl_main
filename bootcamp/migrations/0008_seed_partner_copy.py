@@ -1,5 +1,4 @@
-"""Seed the partner emails' copy. Staff edit it in admin afterwards; copy
-already saved for a touchpoint is left alone."""
+"""Seed the partner emails' copy, leaving copy already saved alone."""
 
 from django.db import migrations
 

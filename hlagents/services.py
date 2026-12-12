@@ -1,5 +1,4 @@
-"""The only code that changes runs and leads. Every change to a lead is recorded
-on its pipeline Activity timeline."""
+"""The only code that changes runs and leads; lead changes go on the timeline."""
 
 import csv
 import io
@@ -84,8 +83,7 @@ WORKER_DIED = "The worker stopped before the run finished."
 
 
 def known_leads_hint(kind) -> str:
-    """A note listing the leads of this kind we already have, so the agent
-    doesn't spend its searches finding them again; or "" if there are none."""
+    """A note listing the leads of this kind we already have, or ""."""
     leads = Lead.objects.filter(kind=kind).order_by("-created_at")[:KNOWN_LEADS_LIMIT]
     if kind == Lead.Kind.OUTREACH:
         lines = []
@@ -116,9 +114,10 @@ def _with_known_leads(messages, kind):
 def create_run(
     config: AgentConfig, started_by, request: str = "", provider=None, model=None
 ) -> AgentRun:
-    """A queued run of the config, starting from its prompt and default request,
-    with today's date and the leads we already have. It runs on the config's
-    provider and model unless others are given."""
+    """A queued run of the config, with today's date and the known leads.
+
+    It uses the config's provider and model unless others are given.
+    """
     today = timezone.localdate().strftime("%B %-d, %Y")
     return AgentRun.objects.create(
         config=config,
@@ -158,9 +157,10 @@ def provider_problem(provider):
 
 
 def run_choices(config: AgentConfig) -> list[tuple[ProviderConfig, str]]:
-    """The (provider, model) pairs a run of the config can use: its own first,
-    then the models staff listed on each provider. Providers that can't be used
-    right now are left out."""
+    """The (provider, model) pairs a run can use, the config's own first.
+
+    Providers that can't be used right now are left out.
+    """
     providers = [config.provider] + [
         p
         for p in ProviderConfig.objects.filter(active=True)
@@ -178,8 +178,7 @@ def run_choices(config: AgentConfig) -> list[tuple[ProviderConfig, str]]:
 
 
 def start_problem(config: AgentConfig, choices=None) -> str:
-    """Why the config can't start a run right now, or "". Pass run_choices(config)
-    if you have it."""
+    """Why the config can't start a run right now, or ""."""
     if problem := cap_problem():
         return problem
     if not (run_choices(config) if choices is None else choices):
@@ -205,9 +204,11 @@ def _queue(run):
 def start_run(
     config: AgentConfig, started_by, request: str = "", provider=None, model=None
 ) -> AgentRun:
-    """Create a run and queue it for the worker, on the config's provider and
-    model or one of its other run_choices. Raises ValidationError if it can't
-    start (start_problem), or the choice isn't one of them."""
+    """Create a run and queue it, on one of run_choices.
+
+    Raises:
+        ValidationError: It can't start, or the choice isn't allowed.
+    """
     if problem := cap_problem():
         raise ValidationError(problem)
     if provider is None and model is None:
@@ -221,9 +222,11 @@ def start_run(
 
 
 def follow_up(run: AgentRun, text: str) -> AgentRun:
-    """Add a message to a finished run and queue it again. New candidates are
-    added to the same run. Raises ValidationError if
-    the run can't continue (follow_up_problem)."""
+    """Add a message to a finished run and queue it again.
+
+    Raises:
+        ValidationError: The run can't continue.
+    """
     text = (text or "").strip()
     if not text:
         raise ValidationError("The message can't be empty.")
@@ -246,8 +249,7 @@ def follow_up(run: AgentRun, text: str) -> AgentRun:
 
 
 def stop_run(run: AgentRun) -> AgentRun:
-    """Stop a queued run now. A running one is asked to stop, and does before its
-    next step or tool call."""
+    """Stop a queued run now, or ask a running one to stop."""
     with transaction.atomic():
         run = AgentRun.objects.select_for_update().get(pk=run.pk)
         if run.status == AgentRun.Status.QUEUED:
@@ -262,9 +264,7 @@ def stop_run(run: AgentRun) -> AgentRun:
 
 
 def fail_stale_runs() -> int:
-    """Mark Failed the runs whose worker was killed mid-run, which nothing else
-    would: still Running, but not saved for longer than the worker's timeout.
-    The loop saves after every step, so a live run is never this old."""
+    """Fail runs still Running but unsaved for longer than the worker's timeout."""
     now = timezone.now()
     cutoff = now - timedelta(seconds=settings.HLAGENTS_STALE_RUN_AFTER)
     return AgentRun.objects.filter(
@@ -309,9 +309,11 @@ class SaveResult:
 
 
 def save_leads(run: AgentRun, candidates) -> SaveResult:
-    """Create a lead per new, valid candidate. Candidates without a dedupe key,
-    already a lead of this kind, or failing the agent's checks against what its
-    tools returned (AgentType.validate) are skipped, and counted by reason."""
+    """Create a lead per new candidate that passes the agent's checks.
+
+    Returns:
+        Counts of skipped candidates, by reason.
+    """
     agent = run.config.agent()
     sources = tool_text(run.messages)
     result = SaveResult()
@@ -360,8 +362,7 @@ def open_enrollment(lead: Lead):
 
 
 def attach_stages(leads) -> list:
-    """Set lead.enrollment (open, or None) and lead.stage_steps (its flow's
-    steps, in board order) on each lead, in two queries plus one per flow"""
+    """Set enrollment and stage_steps on each lead."""
     leads = list(leads)
     enrollments = Enrollment.objects.filter(
         lead__in=leads, ended_at__isnull=True
@@ -382,7 +383,7 @@ def attach_stages(leads) -> list:
 
 
 def stage_choices():
-    """Step titles of the lead flows, grouped by flow, for filtering leads by stage"""
+    """Step titles of the lead flows, grouped by flow, for filtering leads by stage."""
     choices = {}
     steps = Step.objects.filter(
         phase__flow__slug__in=FLOW_SLUGS.values()
@@ -393,8 +394,11 @@ def stage_choices():
 
 
 def set_stage(lead: Lead, step: Step, actor, from_step: Step = None) -> Enrollment:
-    """Move the lead's open enrollment to step. With from_step, refuse
-    (StaleStep) unless it's still there, e.g. after a move on the board."""
+    """Move the lead's open enrollment to step.
+
+    Raises:
+        StaleStep: from_step is given and it has moved off it.
+    """
     enrollment = open_enrollment(lead)
     if enrollment is None:
         raise ValidationError("Approve this lead to track its stage.")
@@ -402,10 +406,13 @@ def set_stage(lead: Lead, step: Step, actor, from_step: Step = None) -> Enrollme
 
 
 def _place(lead: Lead, actor, step_title=None) -> bool:
-    """Enroll the lead in its kind's flow if it isn't already, at step_title
-    (default: the first step). An enrollment on another step is moved there
-    only when step_title is given. Returns whether anything changed; nothing
-    does if the flow is missing or inactive."""
+    """Enroll the lead in its kind's flow at step_title, or the first step.
+
+    An enrollment on another step is moved only when step_title is given.
+
+    Returns:
+        Whether anything changed.
+    """
     flow = Flow.objects.filter(slug=FLOW_SLUGS[lead.kind], active=True).first()
     if flow is None:
         return False
@@ -426,8 +433,7 @@ def _place(lead: Lead, actor, step_title=None) -> bool:
 
 @transaction.atomic
 def review(lead: Lead, status, actor) -> Lead:
-    """Approve or reject a lead, or set it back to new. Approving enrolls it in
-    its flow (imported partners at Partner); rejecting withdraws it."""
+    """Approve, reject or reset a lead; approving enrolls it in its flow."""
     if status not in Lead.ReviewStatus.values:
         raise ValidationError(f"{status} isn't a review status.")
     if status == lead.review_status:
@@ -453,8 +459,11 @@ def review(lead: Lead, status, actor) -> Lead:
 
 @transaction.atomic
 def update_lead(lead: Lead, values: dict, actor) -> Lead:
-    """Save edited fields and re-key the lead. Raises ValidationError if the
-    edit makes it a duplicate or removes what it's keyed on."""
+    """Save edited fields and re-key the lead.
+
+    Raises:
+        ValidationError: The edit makes it a duplicate or removes its key.
+    """
     changes = []
     for name in EDITABLE_FIELDS[lead.kind]:
         new = (values.get(name) or "").strip()
@@ -485,8 +494,7 @@ def update_lead(lead: Lead, values: dict, actor) -> Lead:
 
 @transaction.atomic
 def set_opted_out(lead: Lead, opted_out: bool, actor) -> Lead:
-    """Mark or unmark a lead as opted out. Only a mark: the opt-out itself is
-    handled in the email."""
+    """Mark or unmark a lead as opted out."""
     if opted_out == (lead.opted_out_at is not None):
         return lead
     lead.opted_out_at = timezone.now() if opted_out else None
@@ -515,9 +523,14 @@ def _bounces(status):
 
 
 def read_partners_csv(file) -> dict[str, int]:
-    """{email: bounces} from a community partners CSV (EMAIL and Status
-    columns). Raises ValidationError listing every bad
-    row, so nothing is imported from a file with problems."""
+    """Read a community partners CSV (EMAIL and Status columns).
+
+    Returns:
+        {email: bounces}
+
+    Raises:
+        ValidationError: Listing every bad row.
+    """
     try:
         text = file.read().decode("utf-8-sig")
     except UnicodeDecodeError as e:
@@ -551,9 +564,11 @@ def read_partners_csv(file) -> dict[str, int]:
 
 @transaction.atomic
 def import_partners(partners: dict[str, int], actor) -> dict[str, int]:
-    """Create or update an approved Outreach lead per partner email, on the
-    Outreach flow's Partner step. Returns counts of created, updated and
-    unchanged leads."""
+    """Create or update an approved Outreach lead per partner email.
+
+    Returns:
+        Counts of created, updated and unchanged leads.
+    """
     counts = {"created": 0, "updated": 0, "unchanged": 0}
     existing = {
         lead.dedupe_key: lead

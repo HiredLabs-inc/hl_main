@@ -1,8 +1,4 @@
-"""Veteran testimonials shown on the public site.
-
-`topic` is "bootcamp" or "career". The homepage features boot camp quotes
-first, since the coding boot camp is the main program.
-"""
+"""Veteran testimonials shown on the public site, boot camp quotes first."""
 
 BOOTCAMP = "bootcamp"
 CAREER = "career"

@@ -1,11 +1,7 @@
 """Cloud Run runtime details used by settings/cloud.py.
 
-Cloud Run serves each service at two URLs: the legacy hashed one
-(<service>-<hash>-<region code>.a.run.app) and the deterministic one
-(<service>-<project number>.<region>.run.app). The legacy URL comes from the
-CLOUDRUN_*_URL entries in the app secret; the deterministic host is derived
-here from the running service's name and the project number from the metadata
-server, so both URLs work without editing the secret.
+Each service has a legacy hashed URL, from the app secret, and a deterministic
+one derived here, so both work without editing the secret.
 """
 
 import logging
@@ -27,10 +23,10 @@ def _project_number():
 
 
 def deterministic_host(service, region):
-    """Host of this service's deterministic URL, or None outside a Cloud Run service.
+    """Host of this service's deterministic URL, or None outside a service.
 
-    Settings pass K_SERVICE as service; Cloud Run sets it for services only (not
-    jobs, which serve no requests).
+    Args:
+        service: K_SERVICE, which Cloud Run sets for services but not jobs.
     """
     if not service or not region:
         return None

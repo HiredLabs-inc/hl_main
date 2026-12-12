@@ -73,7 +73,7 @@ class Profile(TrackedModel):
 
     @property
     def veteran_label(self):
-        """ "US Army Veteran (Sergeant)", leaving out a branch or rank that isn't set"""
+        """A label like "US Army Veteran (Sergeant)", leaving out what isn't set."""
         branch = f"{self.get_service_branch_display()} " if self.service_branch else ""
         rank = f" ({self.rank_at_separation})" if self.rank_at_separation else ""
         return f"{branch}Veteran{rank}"
@@ -130,8 +130,7 @@ class Comment(models.Model):
 
 
 class PendingSignup(models.Model):
-    """An email address that started signup. The User is created only when the
-    emailed link is followed and a password is set (see userprofile/signup.py)."""
+    """An email address that started signup; the User comes after the link."""
 
     email = models.EmailField(max_length=150, unique=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -146,8 +145,7 @@ class PendingSignup(models.Model):
 
 
 class OnboardingReminder(models.Model):
-    """Reminders sent to a user who has an account but hasn't finished onboarding
-    (see userprofile/reminders.py)."""
+    """Reminders sent to a user who hasn't finished onboarding."""
 
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     sent_count = models.PositiveIntegerField(default=0)
@@ -158,9 +156,7 @@ class OnboardingReminder(models.Model):
 
 
 class VolunteerInvite(models.Model):
-    """A staff invite to volunteer. The emailed
-    link sets a password for a new account, or adds the groups to an existing
-    one. Revoking deletes the invite, which stops its links working."""
+    """A staff invite to volunteer; revoking deletes it, which kills its links."""
 
     email = models.EmailField(max_length=150)
     first_name = models.CharField(max_length=150, blank=True)

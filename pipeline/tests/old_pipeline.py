@@ -1,6 +1,4 @@
-"""The old cold_apply pipeline tables that pipeline/0002_seed_flows reads from.
-cold_apply/0004 drops them, so tests that run the seed recreate them from the
-models as they were when it ran."""
+"""The old cold_apply pipeline tables that pipeline/0002_seed_flows reads."""
 
 import importlib
 from functools import cache
@@ -16,9 +14,7 @@ OLD_MODELS = ("Phase", "Step", "Interaction")  # in dependency order
 
 @cache
 def old_apps():
-    """The apps registry with the old cold_apply tables, as the seed migration
-    saw them, and pipeline's models as they are now (0004 added a column the
-    seed's own state doesn't know about)"""
+    """An apps registry with the old cold_apply tables and today's pipeline."""
     # userprofile is at its latest, so Profile matches the test database's columns
     nodes = [
         ("pipeline", "0004_enrollment_endings"),
@@ -50,8 +46,7 @@ def drop_old_tables():
 
 
 def seed_fresh_flows():
-    """Seed the flows as a fresh database gets them, for TransactionTestCases,
-    whose flush also empties the flows the migration created"""
+    """Seed the flows as a fresh database gets them, after a flush."""
     apps = create_old_tables()
     try:
         seed.seed_flows(apps)

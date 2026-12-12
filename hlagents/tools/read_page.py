@@ -66,9 +66,7 @@ BLOCK_TAGS = (
 
 
 def check_url(url):
-    """Refuse a URL that isn't http(s) on a public address. The model picks the
-    URL, and the worker runs beside the metadata server and other internal
-    services."""
+    """Refuse a URL that isn't http(s) on a public address."""
     parts = urlsplit(url)
     if parts.scheme not in ("http", "https") or not parts.hostname:
         raise ToolError(f"{url} isn't an http or https URL.")
@@ -88,8 +86,7 @@ def check_url(url):
 
 
 def fetch(url):
-    """The final URL and response, following redirects by hand so every hop is
-    checked."""
+    """The final URL and response, checking every redirect."""
     for _ in range(MAX_REDIRECTS + 1):
         check_url(url)
         try:
@@ -120,8 +117,7 @@ def read_body(response):
 
 
 def html_text(html, url, encoding=None):
-    """The page's text, with each link written as "text (url)" so the lead
-    checks can find the URLs and emails it links to."""
+    """The page's text, with each link written as "text (url)"."""
     soup = BeautifulSoup(html, "html.parser", from_encoding=encoding)
     for tag in soup(DROPPED_TAGS):
         tag.decompose()
