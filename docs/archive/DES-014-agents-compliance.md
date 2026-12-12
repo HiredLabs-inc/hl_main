@@ -1,10 +1,12 @@
 # DES-014: Bring hl_main into line with AGENTS.md
 
-- **Status:** In Progress · agreed 2026-12-11
+- **Status:** Done · agreed 2026-12-11
 - **Area:** Process, Infrastructure (whole site)
 - **Created:** 2026-12-10
 - **Updated:** 2026-12-11
 - **Related:** PR #72 (`AGENTS.md`); hl_vae's `docs/` system; DES-013 (image slimming, dev requirements); formerly IDEA-014; branch `design/IDEA-014-agents-compliance`
+- **Commit:** 3259675 (PR #84, C5; C1–C4 in PRs #76, #77, #79 and #82)
+- **Release:** not yet released; the release after 4.1.0
 
 This doc is laid out like hl_vae's design template. Jeff agreed it on 2026-12-11, and C1 moved it to `docs/active/` as DES-014 (formerly IDEA-014).
 
@@ -169,8 +171,8 @@ Each stage gets its own branch from `develop` and its own PR. Branches after C1 
 - [x] **C2 Hygiene** (`chore/DES-014-repo-hygiene`): §6 ignored files, `.env.example`, `main_static/`, design references; delete `cloudbuild.yaml`. Check that the image builds and serves static files.
 - [x] **C3 Settings and tests** (`chore/DES-014-settings-and-tests`): §5 and §6 tests. Deploy to stage and smoke-test before prod.
 - [x] **C4 Lint** (`chore/DES-014-lint`): §3 (including test output) and §4, including the DJ001 migrations. Deploy to stage, check the migrations on a copy of prod data, and update open branches from `develop` after it merges.
-- [ ] **C5 Docstrings** (`chore/DES-014-docstrings`): §7. After C4, so the two big cleanups don't conflict.
-- [ ] **C6 Cleanup:**
+- [x] **C5 Docstrings** (`chore/DES-014-docstrings`): §7. After C4, so the two big cleanups don't conflict.
+- [x] **C6 Cleanup:**
   - Delete `origin/stage`.
   - Make the GCP inventory, and delete the old stack's resources once Jeff confirms the list.
 
@@ -194,7 +196,7 @@ C1 and C2 are independent. C3 goes before C4 because C4 touches the most files.
 
 ## Open Questions
 
-None. One thing waits on Jeff: approving the GCP deletion list (C6).
+None.
 
 ## Changelog
 
@@ -231,3 +233,11 @@ None. One thing waits on Jeff: approving the GCP deletion list (C6).
   - Dead code went: `cold_apply/static/scripts/resume_writer/file_writer.py` (unused, needs the uninstalled `fpdf`) and the django-q leftover `q_get_jobs_for_participant`. The `va_api_test` command crashed on start; it's fixed and has a test.
   - The 0025 migration test was removed, since it sets a field to `NULL` the schema no longer allows. A commitment-form test that compared timestamped tokens was flaky; it now reads the token from the email link. The suite stays at 886 tests.
   - Test output is dots and the summary, except google-auth's grpcio warning (DES-018).
+- 2026-12-11 — C5 built on `chore/DES-014-docstrings` (PR #84, merged as 3259675):
+  - 446 docstrings in 137 files became Google-style one-line summaries, with Args, Returns, Raises or Example only where needed. Module docstrings keep a short second paragraph where it explains how the module works.
+  - ruff's `D` rules run with the Google convention. D100–D107 are ignored, so docstrings stay optional, and so is D417, because Args lists only the arguments that need explaining.
+  - Two docstrings' references to a signup design step were removed.
+- 2026-12-11 — C6 done:
+  - `origin/stage` had already been deleted on GitHub; only stale local refs were left. All its commits were in `develop`, `staging` or `main`.
+  - GCP inventory: nothing left. The `hl-main-dev` project isn't listed (not even pending deletion), its buckets (`hl-main-dev-media`, `hl-main-dev-fallback-20261013`) don't exist, and hiredlabs.org no longer points at the old load balancer (34.95.124.115). So there was nothing to delete.
+- 2026-12-11 — Done. Moved to `archive/`. The release is set when `develop` next ships to prod.
