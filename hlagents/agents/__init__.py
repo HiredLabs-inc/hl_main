@@ -1,8 +1,4 @@
-"""Agent types: how an agent's final reply becomes leads.
-
-Prompts, models and providers live in AgentConfig rows; only parsing and
-mapping are code.
-"""
+"""Agent types: how an agent's final reply becomes leads."""
 
 from .base import CORRECTABLE, DUPLICATE, INCOMPLETE, AgentType, ParseError
 from .funding import FundingAgent

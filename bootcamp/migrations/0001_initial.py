@@ -1,6 +1,7 @@
-"""BootCampSession and BootCampSeat, moved from userprofile.
-State only: the tables keep their userprofile_ names, so no data moves. Their
-content types move too, so admin history and permissions follow them."""
+"""Move BootCampSession and BootCampSeat from userprofile, in state only.
+
+The tables keep their userprofile_ names. Their content types move too.
+"""
 
 import django.db.models.deletion
 from django.db import migrations, models

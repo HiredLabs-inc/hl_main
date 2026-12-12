@@ -1,6 +1,4 @@
-"""The Boot camp emails section of the person panel and person page: what has
-been sent, what the schedule sends next, pausing a person's emails, and
-sending one now."""
+"""The Boot camp emails section of the person panel and person page."""
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -21,8 +19,7 @@ NOT_BY_HAND = {"session_update"}
 
 
 def sendable(session) -> list:
-    """Applicant touchpoints staff can send now to someone in session, or on
-    the waitlist when session is None"""
+    """Applicant touchpoints staff can send now; session None is the waitlist."""
     if session is None:
         return list(WAITLIST_KEYS)
     return [
@@ -35,7 +32,7 @@ def sendable(session) -> list:
 
 
 def next_suffix(state, touchpoint, session) -> int:
-    """0 if it hasn't been sent for this session, else one past the last"""
+    """The next key suffix: 0 if it hasn't been sent for this session."""
     session_id = getattr(session, "pk", None)
     suffixes = [
         suffix
@@ -46,8 +43,11 @@ def next_suffix(state, touchpoint, session) -> int:
 
 
 def notes(state, person_only=False) -> list:
-    """Why the schedule won't send them anything, if it won't. person_only
-    leaves out the site's and the session's switches and details."""
+    """Why the schedule won't send them anything, if it won't.
+
+    Args:
+        person_only: Leave out the site's and the session's switches and details.
+    """
     enrollment, session = state.enrollment, state.session
     found = []
     if not settings.BOOTCAMP_AUTOMATION_ENABLED and not person_only:
@@ -80,10 +80,11 @@ def _planned_label(item) -> str:
 
 
 def add_emails(enrollments, now=None):
-    """Set on each Boot Camp enrollment: sent_emails (sent, latest
-    first), planned ([(label, when)] for the next few emails and moves),
-    pause (BootCampAutomation or None), email_notes (why nothing will go)
-    and send_choices ([(key, label)] for Send now)."""
+    """Set each Boot Camp enrollment's email details for the panel.
+
+    Sets sent_emails, planned ([(label, when)]), pause, email_notes and
+    send_choices ([(key, label)]).
+    """
     now = now or timezone.now()
     for enrollment in enrollments:
         if not services.is_boot_camp(enrollment):
@@ -117,11 +118,15 @@ def add_emails(enrollments, now=None):
 
 
 def send_now(enrollment, touchpoint, actor, now=None):
-    """Send one applicant touchpoint now, recorded as sent by actor. A
-    touchpoint already sent goes again with the next key suffix. Staff choose
-    to send it, so the pause, the session's switch and the site switch don't
-    stop it. Raises ValidationError when it can't go; sending errors
-    (OSError) are raised."""
+    """Send one applicant touchpoint now, recorded as sent by actor.
+
+    A touchpoint already sent goes again with the next key suffix. Pauses and
+    switches don't stop it, since staff chose to send it.
+
+    Raises:
+        ValidationError: It can't be sent.
+        OSError: Sending failed.
+    """
     now = now or timezone.now()
     if not services.is_boot_camp(enrollment):
         raise ValidationError("Only Boot Camp enrollments get boot camp emails.")
@@ -154,8 +159,7 @@ def send_now(enrollment, touchpoint, actor, now=None):
 
 @transaction.atomic
 def set_paused(enrollment, paused: bool, actor, reason: str = ""):
-    """Pause or resume a Boot Camp enrollment's emails, recorded on their
-    timeline. Resuming runs the schedule for them once it commits."""
+    """Pause or resume an enrollment's emails; resuming runs their schedule."""
     if not services.is_boot_camp(enrollment):
         raise ValidationError("Only Boot Camp enrollments get boot camp emails.")
     automation, _ = BootCampAutomation.objects.select_for_update().get_or_create(

@@ -1,6 +1,4 @@
-"""Staff pages about people: search everyone at /staff/people/, and one person's
-workspace at /staff/people/<pk>/ (profile, flows, veteran status, timeline and
-links to the cold_apply work tools)."""
+"""Staff pages about people: search, and one person's workspace."""
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -32,7 +30,7 @@ RECENT_EXPERIENCES = 3
 
 
 def _related(obj, name):
-    """obj.name for a reverse one-to-one, or None when there isn't one"""
+    """obj.name for a reverse one-to-one, or None."""
     try:
         return getattr(obj, name)
     except ObjectDoesNotExist:
@@ -41,7 +39,7 @@ def _related(obj, name):
 
 @staff_required
 def people_view(request):
-    """Everyone who has signed up or been in a flow, newest first"""
+    """Everyone who has signed up or been in a flow, newest first."""
     open_enrollments = Enrollment.objects.filter(ended_at__isnull=True).select_related(
         "flow", "current_step"
     )

@@ -1,7 +1,4 @@
-"""Every boot camp email, with the placeholders its copy may use.
-
-bootcamp/schedule.py decides when each one is sent; this module only names them,
-so the copy can be edited and checked in admin."""
+"""Every boot camp email, with the placeholders its copy may use."""
 
 from dataclasses import dataclass
 

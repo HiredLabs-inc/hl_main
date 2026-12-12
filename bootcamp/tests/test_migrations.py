@@ -29,7 +29,7 @@ class MigrationTestCase(TransactionTestCase):
 
 
 class ModelMoveTest(MigrationTestCase):
-    """The move to bootcamp is state only"""
+    """The move to bootcamp is state only."""
 
     def test_tables_and_data_stay(self):
         old = self.migrate(BEFORE_MOVE)
@@ -64,8 +64,7 @@ class ModelMoveTest(MigrationTestCase):
 
 
 class ConfirmedStepTest(MigrationTestCase):
-    """Reversing 0003 puts back prod's steps, so these tests
-    start from prod's shape."""
+    """Starts from prod's steps, by reversing 0003."""
 
     def setUp(self):
         # Earlier TransactionTestCases flush the flows the migrations seeded

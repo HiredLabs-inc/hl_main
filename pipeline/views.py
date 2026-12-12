@@ -15,7 +15,7 @@ VIEW_SESSION_KEY = "staff_dashboard_view"
 
 
 def _query(params):
-    """The dashboard's GET params minus view and paging, for links that add them"""
+    """The dashboard's GET params minus view and paging, for links that add them."""
     params = params.copy()
     for key in ("view", "offset", "after", "after_pk", "part"):
         params.pop(key, None)
@@ -23,8 +23,7 @@ def _query(params):
 
 
 def _view(request, flow):
-    """Table or board. A new session starts on the table; after that it opens
-    on whichever was last chosen. Tabs without a board always show the table."""
+    """Table or board: the last one chosen, else the table."""
     view = request.GET.get("view")
     if view in (dashboard.TABLE, dashboard.BOARD):
         request.session[VIEW_SESSION_KEY] = view
@@ -35,8 +34,7 @@ def _view(request, flow):
 
 @lead_flows_required
 def dashboard_view(request):
-    """Staff see every tab. Volunteers with work_lead_flows see only the lead
-    flow tabs, without the header counts (they're about people)."""
+    """The dashboard: lead workers see only the lead flow tabs."""
     staff = request.user.is_staff
     tabs = dashboard.tabs(request.user)
     tab = request.GET.get("tab")
@@ -99,7 +97,7 @@ def dashboard_view(request):
 @require_GET
 @lead_flows_required
 def board_column_view(request, slug, step_pk):
-    """The next cards of one board column ("Show more"), with the dashboard's filters"""
+    """The next cards of one board column ("Show more"), with the filters."""
     flow = get_object_or_404(Flow, slug=slug, active=True)
     if not can_work_flow(request.user, flow):
         raise PermissionDenied
@@ -130,7 +128,7 @@ def board_column_view(request, slug, step_pk):
 
 
 def _after(params):
-    """The (step_entered_at, pk) a "Show more" link starts after; None if bad"""
+    """The (step_entered_at, pk) a "Show more" link starts after, or None."""
     try:
         entered = parse_datetime(params.get("after", ""))
         pk = int(params.get("after_pk", ""))
@@ -141,7 +139,7 @@ def _after(params):
 
 @staff_required
 def flows_view(request):
-    """What each flow's phases and steps are for, with how many people are on each"""
+    """What each flow's phases and steps are for, with how many are on each."""
     # Meta.ordering doesn't apply to GROUP BY queries, so order explicitly
     steps = Step.objects.annotate(
         open=Count("enrollments", filter=Q(enrollments__ended_at__isnull=True))

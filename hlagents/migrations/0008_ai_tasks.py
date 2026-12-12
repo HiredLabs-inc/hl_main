@@ -1,6 +1,4 @@
-"""AI tasks: single-shot provider calls such as writing a
-resume overview, with a TaskCall per call for the daily cap. 0009 seeds them.
-"""
+"""Add AI tasks, with a TaskCall per call for the daily cap."""
 
 import django.db.models.deletion
 from django.conf import settings

@@ -1,8 +1,6 @@
 """AI agents staff can run from /agents/.
 
-Providers and agents are configured in the DB so staff can switch model or
-provider without a deploy. Agent types (how a reply is parsed into leads) are
-code, in hlagents.agents.
+Providers and agents are configured in the database; agent types are code.
 """
 
 from decimal import Decimal
@@ -154,8 +152,7 @@ class AgentRun(TrackedModel):
         return self.status in (self.Status.QUEUED, self.Status.RUNNING)
 
     def save_progress(self):
-        """Save everything but stop_requested, so the loop's saves can't undo a
-        Stop pressed while it works."""
+        """Save everything but stop_requested, so a pressed Stop isn't undone."""
         self.save(
             update_fields=[
                 f.name
@@ -250,8 +247,7 @@ class AgentLimits(models.Model):
 
 
 class TaskConfig(TrackedModel):
-    """The provider, model and instructions for one single-shot task, such as
-    writing a resume overview."""
+    """The provider, model and instructions for one single-shot task."""
 
     key = models.CharField(max_length=50, unique=True, choices=task_choices())
     provider = models.ForeignKey(

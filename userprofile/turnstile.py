@@ -1,5 +1,4 @@
-"""Cloudflare Turnstile server-side check, see
-https://developers.cloudflare.com/turnstile/get-started/server-side-validation/"""
+"""Cloudflare Turnstile's server-side check."""
 
 import logging
 

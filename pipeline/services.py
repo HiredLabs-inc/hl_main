@@ -1,8 +1,7 @@
-"""The only code that changes enrollments. Each function runs in a transaction,
-checks the rules, and records what happened on the Activity timeline of the
-person or lead enrolled.
-Views decide who may call them (pipeline.guards); step permissions and who
-can be assigned are checked here.
+"""The only code that changes enrollments, each change on the timeline.
+
+Each function runs in a transaction and checks the rules; views check who may
+call them.
 """
 
 import logging
@@ -22,7 +21,7 @@ class AlreadyEnrolled(ValidationError):
 
 
 class StaleStep(ValidationError):
-    """The enrollment isn't on the step the caller last saw (someone else moved it)"""
+    """The enrollment isn't on the step the caller last saw."""
 
 
 def _user_label(user):
@@ -32,7 +31,7 @@ def _user_label(user):
 
 
 def _locked(enrollment):
-    """Re-read the enrollment under a row lock so concurrent edits queue up"""
+    """Re-read the enrollment under a row lock so concurrent edits queue up."""
     return Enrollment.objects.select_for_update().get(pk=enrollment.pk)
 
 
@@ -88,9 +87,11 @@ def can_leave_step(user, step):
 def enroll(
     person, flow: Flow, actor, step: Step = None, assignee=None, lead=None
 ) -> Enrollment:
-    """Start person (or, in a lead flow, lead with person=None) on step
-    (default: the flow's first step). Raises AlreadyEnrolled if they have an
-    open enrollment in this flow."""
+    """Start person, or lead in a lead flow, on step or the flow's first.
+
+    Raises:
+        AlreadyEnrolled: They have an open enrollment in this flow.
+    """
     if (person is None) == (lead is None):
         raise ValidationError("Enroll a person or a lead.")
     subject = Flow.Subject.LEAD if lead is not None else Flow.Subject.PERSON
@@ -133,7 +134,7 @@ def enroll(
 def move_to_step(
     enrollment: Enrollment, step: Step, actor, from_step: Step = None
 ) -> Enrollment:
-    """With from_step, refuse (StaleStep) unless the enrollment is still on it"""
+    """With from_step, refuse (StaleStep) unless the enrollment is still on it."""
     enrollment = _locked(enrollment)
     _check_open(enrollment)
     if from_step is not None and enrollment.current_step_id != from_step.pk:
@@ -163,7 +164,7 @@ def move_to_step(
 
 @transaction.atomic
 def assign(enrollment: Enrollment, assignee, actor) -> Enrollment:
-    """Set or clear (assignee=None) who is responsible for this enrollment"""
+    """Set or clear (assignee=None) who is responsible for this enrollment."""
     enrollment = _locked(enrollment)
     _check_open(enrollment)
     if assignee is not None and not can_be_assigned(assignee, enrollment.flow):
@@ -189,10 +190,14 @@ STATUS_RULES = []
 
 
 def ending_options(enrollment: Enrollment, steps=None) -> dict:
-    """{status: refusal} for each status that ends an enrollment; a blank refusal
-    means it's allowed. Completed needs a final step (completes_flow); Dropped
-    is refused unless a flow's rule allows it. steps (the flow's steps, if the
-    caller has them) saves a query."""
+    """Why each ending status is refused, or "" if it's allowed.
+
+    Args:
+        steps: The flow's steps, if the caller has them.
+
+    Returns:
+        {status: refusal}
+    """
     flow = enrollment.flow
     refusals = dict.fromkeys(Enrollment.ENDED_STATUSES, "")
     if not enrollment.current_step.completes_flow:
@@ -213,7 +218,7 @@ def ending_options(enrollment: Enrollment, steps=None) -> dict:
 
 
 def ending_choices(enrollment: Enrollment, steps=None) -> list:
-    """The statuses this enrollment can end with (or switch to, if it has ended)"""
+    """The statuses this enrollment can end with (or switch to, if it has ended)."""
     refusals = ending_options(enrollment, steps)
     return [
         status
@@ -244,10 +249,7 @@ def _change_status(enrollment, status, actor, reason=""):
 
 @transaction.atomic
 def set_status(enrollment: Enrollment, status, actor, reason="") -> Enrollment:
-    """Completed, withdrawn and dropped end the enrollment, when ending_options
-    allows it; an ended enrollment can switch between them, keeping its end
-    date. Rejected needs a reason (e.g. "unclear DD214"), which is kept on the
-    timeline."""
+    """End the enrollment, switch its ending, or reject it with a reason."""
     status = Enrollment.Status(status)
     enrollment = _locked(enrollment)
     ending = status in Enrollment.ENDED_STATUSES
@@ -267,8 +269,11 @@ def set_status(enrollment: Enrollment, status, actor, reason="") -> Enrollment:
 
 @transaction.atomic
 def reopen(enrollment: Enrollment, actor, reason="") -> Enrollment:
-    """Make an ended enrollment active again, e.g. to fix a mistaken ending.
-    Raises AlreadyEnrolled if the person has since been enrolled in the flow again."""
+    """Make an ended enrollment active again.
+
+    Raises:
+        AlreadyEnrolled: They have been enrolled in the flow again since.
+    """
     enrollment = _locked(enrollment)
     if not enrollment.is_ended:
         return enrollment
@@ -303,8 +308,7 @@ def add_note(
     enrollment: Enrollment = None,
     lead=None,
 ) -> Activity:
-    """A note or a record of contact (email, phone, in person) about a person,
-    or a lead (person=None)"""
+    """Add a note or record of contact about a person, or a lead (person=None)."""
     if kind not in Activity.CONTACT_KINDS:
         raise ValidationError(f"{kind} entries are recorded automatically.")
     text = text.strip()
@@ -328,7 +332,7 @@ def add_note(
 
 
 def record_document_opened(person, actor, document):
-    """Audit entry for opening a sensitive document such as a DD214"""
+    """Audit entry for opening a sensitive document such as a DD214."""
     return Activity.objects.create(
         person=person, kind=Activity.Kind.DOCUMENT_OPENED, text=document, actor=actor
     )
@@ -336,11 +340,13 @@ def record_document_opened(person, actor, document):
 
 @transaction.atomic
 def complete_triage(intake: Enrollment, flows, actor, assignee=None):
-    """Triage: assign a staff member to the person, enroll them in
-    any other flows chosen, then complete their Intake enrollment. The assignee
-    goes on the new enrollments and on any open enrollment with no one assigned,
-    such as the services they were auto-enrolled in. The person must end up in at
-    least one flow. Returns the new enrollments."""
+    """Assign the person, enroll them in the chosen flows and complete Intake.
+
+    The assignee also goes on any open enrollment with no one assigned.
+
+    Returns:
+        The new enrollments.
+    """
     intake = _locked(intake)
     _check_open(intake)
     if not can_leave_step(actor, intake.current_step):

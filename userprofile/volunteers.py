@@ -1,12 +1,4 @@
-"""Volunteer invites and the volunteer home.
-
-1. invites_view (/staff/volunteers/): staff see the volunteers and pending
-   invites, and invite someone by email, choosing the groups they get.
-2. accept_view, the emailed link: a new email sets a password and gets an
-   account; an existing account logs in and accepts. Either way the user joins
-   Volunteers and the invite's groups, and skips onboarding.
-3. home_view (/volunteer/home/): where volunteers land after logging in.
-"""
+"""Volunteer invites and the volunteer home."""
 
 import logging
 import smtplib
@@ -47,7 +39,7 @@ NOT_OFFERED = [VOLUNTEERS_GROUP, "Staff", "Veteran reviewers"]
 
 
 def account_for(email):
-    """The account using email, as its login email or any of its addresses"""
+    """The account using email, as its login email or any of its addresses."""
     return (
         User.objects.filter(
             Q(email__iexact=email) | Q(emailaddress__email__iexact=email)
@@ -197,7 +189,7 @@ def _invalid(request, **context):
 
 
 def _locked(invite):
-    """Re-read a pending invite under a row lock, so it can't be accepted twice"""
+    """Re-read a pending invite under a row lock, so it can't be accepted twice."""
     return (
         VolunteerInvite.objects.select_for_update()
         .filter(pk=invite.pk, accepted_at__isnull=True)
@@ -283,8 +275,7 @@ def _accept_existing(request, invite, account):
 
 @login_required
 def home_view(request):
-    """Cards for the tools the volunteer has, and their own job search if they
-    want one"""
+    """Cards for the volunteer's tools, and their own job search if they want one."""
     user = request.user
     if not is_volunteer(user):
         return redirect("userprofile:user_home")

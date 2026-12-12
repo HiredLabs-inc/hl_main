@@ -1,8 +1,7 @@
-"""Boot camp sessions (cohorts), seats in them, and the automation that runs a
-cohort: email copy, messages sent and per-person pauses.
+"""Boot camp sessions, seats in them, and the automation that runs a cohort.
 
-BootCampSession and BootCampSeat moved here from userprofile; their tables keep
-their old names, so no data moved."""
+BootCampSession and BootCampSeat keep the table names they had in userprofile.
+"""
 
 from datetime import time
 
@@ -40,7 +39,7 @@ def parse_class_days(value: str) -> list:
 
 
 def _clock(value: time) -> str:
-    """6:00 pm"""
+    """A time as "6:00 pm"."""
     hour = value.hour % 12 or 12
     return f"{hour}:{value.minute:02d} {'am' if value.hour < 12 else 'pm'}"
 
@@ -53,8 +52,7 @@ def validate_flyer(file):
 
 
 class BootCampSession(models.Model):
-    """A scheduled coding boot camp cohort. The public site shows the next start
-    date on or after today, and "dates to be announced" when there is none."""
+    """A scheduled coding boot camp cohort."""
 
     start_date = models.DateField()
     created_at = models.DateTimeField(auto_now_add=True)
@@ -114,8 +112,7 @@ class BootCampSession(models.Model):
         return f"Boot camp starting {self.start_date.isoformat()}"
 
     def save(self, *args, **kwargs):
-        """Turning partner outreach on records when, and sends the
-        announcement once the save commits"""
+        """Save, and send the announcement when partner outreach is turned on."""
         turned_on = self.partner_outreach_enabled and (
             self._state.adding
             or not type(self)
@@ -151,7 +148,7 @@ class BootCampSession(models.Model):
 
     @property
     def schedule_text(self) -> str:
-        """Tuesdays and Thursdays, 6:00–7:30 pm Pacific"""
+        """The class days and times, e.g. "Tuesdays, 6:00–7:30 pm Pacific"."""
         try:
             days = [DAY_NAMES[day] + "s" for day in parse_class_days(self.class_days)]
         except ValidationError:
@@ -167,7 +164,7 @@ class BootCampSession(models.Model):
         return f"{joined}, {start}–{end} Pacific"
 
     def applicant_emails_missing(self) -> list:
-        """What must be set before applicant emails can be turned on"""
+        """What must be set before applicant emails can be turned on."""
         missing = []
         if not self.end_date:
             missing.append("end date")
@@ -178,7 +175,7 @@ class BootCampSession(models.Model):
         return missing
 
     def partner_outreach_missing(self) -> list:
-        """What must be set before partner outreach can be turned on"""
+        """What must be set before partner outreach can be turned on."""
         return [] if self.flyer else ["flyer"]
 
     def clean(self):
@@ -206,8 +203,7 @@ class BootCampSession(models.Model):
 
 
 class BootCampSeat(models.Model):
-    """A Boot Camp enrollment's place in a session: at most one per enrollment.
-    Kept here rather than in pipeline so pipeline knows nothing about boot camps."""
+    """A Boot Camp enrollment's place in a session: at most one per enrollment."""
 
     session = models.ForeignKey(
         BootCampSession, on_delete=models.PROTECT, related_name="seats"
@@ -225,8 +221,7 @@ class BootCampSeat(models.Model):
 
 
 class EmailTemplate(models.Model):
-    """The wording of one touchpoint's email, edited in admin. The
-    layout around it is bootcamp/templates/bootcamp/email/base.*."""
+    """The wording of one touchpoint's email, edited in admin."""
 
     key = models.CharField(max_length=50, unique=True, choices=touchpoints.CHOICES)
     subject = models.CharField(max_length=200)
@@ -266,10 +261,10 @@ class EmailTemplate(models.Model):
 
 
 class Message(models.Model):
-    """One boot camp email sent to an enrollment (a person, or a partner lead).
-    Claimed before sending, so each touchpoint goes once per enrollment and
-    session. key_suffix numbers repeats: the waitlist check-in,
-    and Send again."""
+    """One boot camp email sent to an enrollment, claimed before sending.
+
+    key_suffix numbers repeats: the waitlist check-in, and Send again.
+    """
 
     enrollment = models.ForeignKey(
         "pipeline.Enrollment",
@@ -316,7 +311,7 @@ class Message(models.Model):
 
 
 class BootCampAutomation(models.Model):
-    """Staff paused boot camp emails for one enrollment"""
+    """Staff paused boot camp emails for one enrollment."""
 
     enrollment = models.OneToOneField(
         "pipeline.Enrollment",
@@ -348,9 +343,7 @@ class FormTemplateManager(models.Manager):
 
 
 class FormTemplate(models.Model):
-    """A form applicants fill in from an emailed link: the commitment form, or
-    the pre- or post-course survey. One template per kind is
-    active; new requests use it."""
+    """A form applicants fill in from an emailed link; one active per kind."""
 
     class Kind(models.TextChoices):
         COMMITMENT = "commitment", "Commitment form"
@@ -476,13 +469,12 @@ class Question(models.Model):
             raise ValidationError(errors)
 
     def flags(self, answer) -> bool:
-        """This answer isn't the expected one"""
+        """Whether this answer isn't the expected one."""
         return bool(self.expected) and str(answer) != self.expected
 
 
 class FormRequest(models.Model):
-    """A form sent to one Boot Camp enrollment for one session. Its link opens
-    the form without logging in (bootcamp.applicant_forms)."""
+    """A form sent to one Boot Camp enrollment for one session."""
 
     enrollment = models.ForeignKey(
         "pipeline.Enrollment",
@@ -525,9 +517,7 @@ class FormRequest(models.Model):
 
 
 class FormResponse(models.Model):
-    """The answers to a form request. answers is a list of {question_id,
-    question_text, answer, other_text}; each keeps the question as it was
-    asked, so editing a question later leaves old answers as they were."""
+    """The answers to a form request, each with its question as it was asked."""
 
     request = models.OneToOneField(
         FormRequest, on_delete=models.CASCADE, related_name="response"

@@ -21,13 +21,13 @@ class ChatResult:
 
 
 class ChatProvider:
-    """Messages use the Ollama/OpenAI shape: role, content, tool_calls with
-    arguments as a dict, and {"role": "tool", "tool_name", "content"} replies.
-    Adapters for other APIs translate to and from it.
+    """A chat API adapter, using Ollama/OpenAI-shaped messages.
 
-    `options` tunes one call: temperature, top_p, top_k, max_output_tokens,
-    thinking_budget and google_search. An adapter maps the ones its API has and
-    ignores the rest."""
+    Messages have role, content, and tool_calls with arguments as a dict; tool
+    replies are {"role": "tool", "tool_name", "content"}. Each call's `options`
+    (temperature, top_p, top_k, max_output_tokens, thinking_budget,
+    google_search) are mapped where the API has them.
+    """
 
     def __init__(self, base_url="", api_key="", timeout=None):
         self.base_url = base_url
@@ -43,11 +43,13 @@ class ChatProvider:
 
 
 def call_with_limit(func, seconds, model=""):
-    """func() if it returns within `seconds`, else ProviderError. Gemini's own
-    timeout can't be used (GeminiProvider), so the call runs in a thread that's
-    abandoned at the limit; its reply is thrown away when it arrives. func mustn't
-    use the database: the thread has its own connection, which can't see the
-    caller's transaction."""
+    """func(), run in a thread that is abandoned after `seconds`.
+
+    func mustn't use the database: the thread can't see the caller's transaction.
+
+    Raises:
+        ProviderError: func didn't return in time.
+    """
     executor = ThreadPoolExecutor(max_workers=1)
     future = executor.submit(func)
     try:

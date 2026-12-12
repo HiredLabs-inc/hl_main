@@ -45,8 +45,7 @@ from resume.pdf import (
 
 
 def make_resume_participant():
-    """A participant with one job and three experiences with distinct start dates,
-    each experience carrying factory bullets."""
+    """A participant with one job and three experiences, each with bullets."""
     user = UserFactory(first_name="Jane", last_name="Veteran", email="jane@example.com")
     participant = ParticipantFactory(user=user, jobs=[], experiences=[])
     # The staff dashboard lists people by enrollment
@@ -114,10 +113,7 @@ class ColdApplyBrowserTest(StaticLiveServerTestCase):
             self.addCleanup(patcher.stop)
 
     def test_click_through_to_config_page(self):
-        """
-        - Login and navigate to the config page for a job.
-        - Checks that config page is in a popup.
-        """
+        """The job's config page opens in a popup."""
         context = self.browser.new_context()
         page = context.new_page()
         dashboard = f"{reverse('staff')}?tab=resume-job-search"

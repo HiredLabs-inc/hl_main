@@ -41,7 +41,7 @@ class PartnerTestCase(TestCase):
         return mock.patch("django.utils.timezone.now", return_value=moment)
 
     def outreach(self, when, start=START, **fields):
-        """A session with partner outreach turned on at when"""
+        """A session with partner outreach turned on at when."""
         with self.clock(when):
             return BootCampSession.objects.create(
                 start_date=start,
@@ -60,7 +60,7 @@ class PartnerTestCase(TestCase):
             return runner.run(now=when, **kwargs)
 
     def daily(self, first, last, hour=10):
-        """Run once a day from first to last: {days before S: [(email, touchpoint)]}"""
+        """Run once a day from first to last: {days before S: [(email, touchpoint)]}."""
         sent = {}
         day = first
         while day <= last:

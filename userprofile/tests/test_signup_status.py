@@ -1,5 +1,4 @@
-"""The signup form's status and services, and the rules that go
-with them."""
+"""The signup form's status and services, and their rules."""
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase

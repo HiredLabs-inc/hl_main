@@ -72,14 +72,7 @@ class Analyzer:
         return words
 
     def find_keywords(self, lower_bound, upper_bound):
-        """
-        takes a string, boundaries (upper and lower) for
-        the ngram_range parameter of TfidfVectorizer
-        returns list of the top 20 most important ngrams
-        lower_bound = integer representing the lower bound of ngram_range
-        upper_bound = integer representing the upper bound of ngram_range
-
-        """
+        """The top 20 ngrams in text, for an ngram_range of the bounds."""
         vectorizer = TfidfVectorizer(
             input="content",
             ngram_range=(lower_bound, upper_bound),

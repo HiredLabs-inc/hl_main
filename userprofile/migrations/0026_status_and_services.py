@@ -1,8 +1,6 @@
-"""Self-identified status and opted-in services on Profile.
+"""Add self-identified status and opted-in services to Profile.
 
-Adds the new fields and the review_formerly_incarcerated_status permission, and
-gives it to the Veteran reviewers group (same program admins). The
-bootcamp answer is copied and the old column removed in 0027.
+Also adds review_formerly_incarcerated_status, given to Veteran reviewers.
 """
 
 from django.contrib.auth.management import create_permissions

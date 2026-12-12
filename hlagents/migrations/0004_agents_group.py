@@ -1,6 +1,4 @@
-"""The Agents group: run agents, review and edit leads, import partners. Staff get
-it now; volunteers once they have logins. Agent settings aren't included.
-"""
+"""Add the Agents group and give it to staff."""
 
 from django.contrib.auth.management import create_permissions
 from django.db import migrations

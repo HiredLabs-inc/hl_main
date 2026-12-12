@@ -1,5 +1,4 @@
-"""Queries behind the staff dashboard at /staff/: which enrollments a tab and
-its filters show, and the counts in the header strip."""
+"""Queries behind the staff dashboard at /staff/."""
 
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -96,10 +95,7 @@ class DashboardFilters(forms.Form):
 
 
 def tabs(user=None):
-    """(slug, label) for Intake, then each other active people flow, My people
-    and Everyone, then the active lead flows (Funding, Outreach). With user,
-    only the tabs they may see: everything for staff, the lead flows for
-    volunteers with work_lead_flows."""
+    """(slug, label) for each dashboard tab, or only those user may see."""
     active = Flow.objects.filter(active=True)
     leads = [
         (flow.slug, flow.name) for flow in active.filter(subject=Flow.Subject.LEAD)
@@ -112,7 +108,7 @@ def tabs(user=None):
 
 
 def has_board(flow):
-    """Flow tabs get a board; Intake (triage needs its form) and the mixed tabs don't"""
+    """Whether a tab has a board; Intake and the mixed tabs don't."""
     return flow is not None and flow.slug != INTAKE
 
 
@@ -126,7 +122,7 @@ def open_enrollments():
 
 
 def _last_activity(field):
-    """The latest Activity's field for the enrollment's person or lead"""
+    """The latest Activity's field for the enrollment's person or lead."""
 
     def latest(subject):
         return Subquery(
@@ -139,7 +135,7 @@ def _last_activity(field):
 
 
 def row_queryset():
-    """Enrollments with what a dashboard row shows, incl. the Volunteer badge"""
+    """Enrollments with what a dashboard row shows, including the Volunteer badge."""
     return (
         Enrollment.objects.select_related(
             "person__profile", "lead", "flow", "current_step__phase", "assignee"
@@ -150,13 +146,11 @@ def row_queryset():
 
 
 def decorate(rows, user):
-    """Add what each row's controls need, in a fixed number of queries:
-    step_choices (the flow's steps), can_leave (the user may move them off
-    their current step), enroll_choices (active flows they could join; none
-    for a lead) and ending_choices (the statuses it can end with, or switch to
-    once ended).
-    Boot Camp rows also get session (None means waitlist), session_choices,
-    past_sessions and bootcamp_chips."""
+    """Add what each row's controls need, in a fixed number of queries.
+
+    Sets step_choices, can_leave, enroll_choices and ending_choices; Boot Camp
+    rows also get their sessions and bootcamp_chips.
+    """
     rows = list(rows)
     steps_by_flow = defaultdict(list)
     for step in Step.objects.filter(
@@ -196,8 +190,7 @@ def decorate(rows, user):
 
 
 def staff_users(flow=None):
-    """Who can be assigned: active staff, and in a lead flow also active users
-    with work_lead_flows (services.assign checks the same)"""
+    """Who can be assigned: active staff, plus lead workers in a lead flow."""
     who = Q(is_staff=True)
     if flow is not None and flow.subject == Flow.Subject.LEAD:
         who |= lead_workers_q()
@@ -214,12 +207,12 @@ def row(enrollment_pk, user):
 
 
 def enrollments(user, tab, filters):
-    """Enrollments for a tab, filtered by a valid DashboardFilters, ready to render"""
+    """Enrollments for a tab, filtered by a valid DashboardFilters, ready to render."""
     return decorate(filtered(row_queryset(), user, tab, filters), user)
 
 
 def filtered(qs, user, tab, filters):
-    """qs narrowed to a tab and DashboardFilters, by step, oldest in step first"""
+    """Narrow qs to a tab and DashboardFilters, by step, oldest in step first."""
     if tab == MINE:
         qs = qs.filter(assignee=user, flow__subject=Flow.Subject.PERSON)
     elif tab == ALL:
@@ -272,11 +265,14 @@ def filtered(qs, user, tab, filters):
 
 @dataclass
 class Column:
-    """One step on a board. cards are the first ones shown (or the page after
-    offset); count is how many match the filters; open is everyone on the step,
-    whatever the filters, so filtering doesn't collapse columns. left is how
-    many come after cards, when cards moving since the board loaded make that
-    differ from count less those shown."""
+    """One step on a board.
+
+    Attributes:
+        cards: The cards shown.
+        count: How many match the filters.
+        open: Everyone on the step, whatever the filters.
+        left: How many come after cards.
+    """
 
     step: Step
     cards: list
@@ -295,7 +291,7 @@ class Column:
 
     @property
     def cursor(self):
-        """(step_entered_at, pk) of the last card shown; "Show more" pages after it"""
+        """(step_entered_at, pk) of the last card shown; "Show more" pages after it."""
         last = self.cards[-1]
         return last.step_entered_at.isoformat(), last.pk
 
@@ -331,8 +327,7 @@ class BoardPhase:
 
 
 def card_queryset():
-    """Open enrollments with what a board card shows: row_queryset, plus the
-    last activity's kind and the enrollment's latest status change reason"""
+    """Open enrollments with what a board card shows."""
     reason = (
         Activity.objects.filter(
             enrollment=OuterRef("pk"), kind=Activity.Kind.STATUS_CHANGE
@@ -373,9 +368,7 @@ def cards(rows, user):
 
 
 def board(user, flow, filters):
-    """A flow's open enrollments by step, under phase headings, for a valid
-    DashboardFilters. Ended enrollments are never on a board. The phase filter
-    hides the other phases; the other filters only hide cards."""
+    """A flow's open enrollments by step, under phase headings."""
     by_step = defaultdict(list)
     for card in cards(filtered(card_queryset(), user, flow.slug, filters), user):
         by_step[card.current_step_id].append(card)
@@ -401,28 +394,30 @@ def board(user, flow, filters):
 
 
 def board_start(phases):
-    """The step a phone-width board opens on: the first with cards, else the first"""
+    """The step a phone-width board opens on: the first with cards, else the first."""
     columns = [column for group in phases for column in group.columns]
     busy = [column for column in columns if column.count]
     return (busy or columns)[0].step.pk if columns else None
 
 
 def card(enrollment_pk, user):
-    """One board card, or None if the enrollment has ended"""
+    """One board card, or None if the enrollment has ended."""
     found = cards(card_queryset().filter(pk=enrollment_pk), user)
     return found[0] if found else None
 
 
 def page_filters(url, flow):
-    """DashboardFilters from the URL of the page a request came from (htmx's
-    HX-Current-URL), so a board action can recount with the board's filters"""
+    """DashboardFilters from the URL of the page a request came from."""
     filters = DashboardFilters(QueryDict(urlsplit(url or "").query), flow=flow)
     return filters if filters.is_valid() else DashboardFilters({}, flow=flow)
 
 
 def board_counts(user, flow, filters, steps):
-    """Card counts matching a valid DashboardFilters, for steps and their phases:
-    ({step pk: count}, {phase pk: count})"""
+    """Card counts matching the filters, per step and per phase.
+
+    Returns:
+        ({step pk: count}, {phase pk: count})
+    """
     qs = filtered(open_enrollments(), user, flow.slug, filters).order_by()
     step_counts = dict.fromkeys((step.pk for step in steps), 0)
     step_counts.update(
@@ -442,10 +437,13 @@ def board_counts(user, flow, filters, steps):
 
 
 def board_column(user, flow, step, filters, offset, after=None):
-    """The page of a board column ("Show more") after the card at after,
-    (step_entered_at, pk), else after offset. Paging after a card, not a count,
-    doesn't skip one when a card shown earlier moves to another step. offset
-    is still how many the board shows already, for "Showing N of M"."""
+    """A board column's next page ("Show more").
+
+    Args:
+        after: (step_entered_at, pk) of the last card shown; paging after it
+            skips nothing when cards move.
+        offset: How many the board shows already.
+    """
     qs = filtered(card_queryset(), user, flow.slug, filters).filter(current_step=step)
     if after is None:
         return Column(
@@ -460,7 +458,7 @@ def board_column(user, flow, step, filters, offset, after=None):
 
 
 def header_counts():
-    """Counts for the strip above the tabs, each with the GET params that show them"""
+    """Counts for the strip above the tabs, each with the GET params that show them."""
     intake_steps = (
         Step.objects.filter(phase__flow__slug=INTAKE)
         .annotate(

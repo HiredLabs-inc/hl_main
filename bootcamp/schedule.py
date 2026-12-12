@@ -1,6 +1,4 @@
-"""When each applicant email is due. Pure functions over one enrollment's
-state, so the schedule can be read and tested without a database; the runner
-loads the state and does the sending.
+"""When each applicant email is due, as pure functions over one enrollment.
 
 S is the session's start date and E its end date. Dates are Pacific.
 """
@@ -52,10 +50,11 @@ DROPOUT_UNTIL = 7
 
 @dataclass(frozen=True)
 class Countdown:
-    """An email to confirmed people, days_before S. A countdown whose day had
-    passed when they were confirmed is skipped; a catch-up one is still sent,
-    until S. Each is sent for up to `late` days after its day, in case the job
-    or the one-a-day limit held it back."""
+    """An email to confirmed people, days_before S.
+
+    One whose day had passed at confirmation is skipped, unless it's a catch-up.
+    Each is sent for up to `late` days after its day.
+    """
 
     key: str
     days_before: int
@@ -86,7 +85,7 @@ FORM_KIND = {
 
 @dataclass
 class State:
-    """What the schedule needs to know about one Boot Camp enrollment"""
+    """What the schedule needs to know about one Boot Camp enrollment."""
 
     enrollment: object
     reachable: bool
@@ -136,7 +135,7 @@ class Due:
 
 @dataclass(frozen=True)
 class Move:
-    """A step change the schedule makes: the commitment deadline, or the start"""
+    """A step change the schedule makes: the commitment deadline, or the start."""
 
     step: str
     session: object
@@ -153,12 +152,12 @@ def local_day(moment: datetime) -> date:
 
 
 def ready(session) -> bool:
-    """The session has the details applicant emails need"""
+    """Whether the session has the details applicant emails need."""
     return session is not None and not session.applicant_emails_missing()
 
 
 def is_waitlisted(state: State) -> bool:
-    """Open, without a seat, and not past the commitment steps"""
+    """Whether they're open, without a seat, and not past the commitment steps."""
     enrollment = state.enrollment
     return (
         state.session is None
@@ -173,8 +172,7 @@ def is_confirmed(state: State) -> bool:
 
 
 def took_part(state: State) -> bool:
-    """Confirmed in their session at some point: they committed, or got to
-    Confirmed or later"""
+    """They committed, or reached Confirmed or later, in their session."""
     return state.session is not None and (
         state.submitted(Kind.COMMITMENT)
         or is_confirmed(state)
@@ -183,7 +181,7 @@ def took_part(state: State) -> bool:
 
 
 def requested_at(state: State, touchpoint: str):
-    """When a form's link was first emailed: by the schedule, or by staff"""
+    """When a form's link was first emailed: by the schedule, or by staff."""
     message = state.sent(touchpoint, state.session)
     if message is not None:
         return message.sent_at
@@ -214,7 +212,7 @@ def _waitlist(state: State, now: datetime) -> list:
 
 
 def _commitment(state: State, today: date):
-    """Due emails and moves for someone seated who hasn't committed yet"""
+    """Due emails and moves for someone seated who hasn't committed yet."""
     session = state.session
     start = session.start_date
     if state.step not in (COMMITMENT_STEP, AWAITING_STEP) or state.submitted(
@@ -249,7 +247,7 @@ def confirmed_on(state: State) -> date:
 
 
 def _confirmed(state: State, now: datetime, today: date):
-    """Due emails and moves for someone confirmed in their session"""
+    """Due emails and moves for someone confirmed in their session."""
     if not is_confirmed(state):
         return [], []
     session = state.session
@@ -319,8 +317,7 @@ def _dropout(state: State, today: date) -> list:
 
 
 def due(state: State, now: datetime):
-    """(emails due, steps to move to) for this enrollment now, before the
-    rules about who gets nothing and how many a day"""
+    """(emails due, steps to move to) now, before who-gets-nothing and daily limits."""
     today = local_day(now)
     emails, moves = _waitlist(state, now), []
     if ready(state.session):
@@ -334,7 +331,7 @@ def due(state: State, now: datetime):
 
 
 def blocked(state: State, item: Due) -> bool:
-    """This person gets nothing for this touchpoint"""
+    """This person gets nothing for this touchpoint."""
     enrollment = state.enrollment
     if not state.reachable or state.paused:
         return True
@@ -360,7 +357,7 @@ def in_send_hours(now: datetime) -> bool:
 
 
 def sent_today(state: State, now: datetime) -> int:
-    """Emails held to the one-a-day limit already sent today"""
+    """Emails held to the one-a-day limit already sent today."""
     today = local_day(now)
     return sum(
         1
@@ -370,8 +367,7 @@ def sent_today(state: State, now: datetime) -> int:
 
 
 def pick(state: State, items: list, now: datetime) -> list:
-    """The emails to send now, in order: every exempt one, and at most one
-    other a day (the oldest), with scheduled ones only in send hours"""
+    """The emails to send now: every exempt one, and at most one other a day."""
     if not in_send_hours(now):
         items = [item for item in items if item.event]
     items = sorted(items, key=lambda item: item.since)
@@ -390,7 +386,7 @@ PLAN_AT = time(12, 0)
 
 @dataclass(frozen=True)
 class Planned:
-    """An email the schedule will send, or a step it will move them to"""
+    """An email the schedule will send, or a step it will move them to."""
 
     what: str  # the touchpoint key, or the step title for a move
     when: datetime
@@ -400,8 +396,7 @@ class Planned:
 
 
 class _Projected:
-    """An enrollment whose step can change while plan looks ahead, leaving the
-    real one alone"""
+    """An enrollment whose step plan can change, leaving the real one alone."""
 
     def __init__(self, enrollment):
         self._enrollment = enrollment
@@ -412,10 +407,10 @@ class _Projected:
 
 
 def plan(state: State, now: datetime, limit: int = None) -> list:
-    """What the schedule will send and move, in order, if nothing else changes:
-    no form is submitted and staff change nothing. It checks now, then midday
-    on each day ahead. The rules about who gets nothing are left to the caller,
-    which says why nothing will go."""
+    """What the schedule will send and move, in order, if nothing changes.
+
+    The caller applies the rules about who gets nothing.
+    """
     projected = _Projected(state.enrollment)
     state = replace(state, enrollment=projected, messages=dict(state.messages))
     today = local_day(now)

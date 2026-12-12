@@ -6,9 +6,12 @@ from .models import Participant
 
 
 def owned_by(queryset, user, owner_lookup):
-    """Restrict a queryset to rows the user may see: staff see everything,
-    participants only rows that belong to them. owner_lookup is the path from
-    the model to its owning User, e.g. "participant__user"."""
+    """Restrict a queryset to rows the user may see; staff see everything.
+
+    Args:
+        owner_lookup: The path from the model to its owning User, e.g.
+            "participant__user".
+    """
     if user.is_staff:
         return queryset
     return queryset.filter(**{owner_lookup: user})
@@ -22,7 +25,7 @@ def can_access_participant(user, participant_id):
 
 
 class OwnedObjectMixin(LoginRequiredMixin):
-    """For detail/update/delete views: objects the user doesn't own 404"""
+    """For detail, update and delete views: objects the user doesn't own 404."""
 
     owner_lookup = None
 
@@ -31,7 +34,7 @@ class OwnedObjectMixin(LoginRequiredMixin):
 
 
 class ParticipantAccessMixin(LoginRequiredMixin):
-    """For views scoped by a participant pk in the URL (the "pk" kwarg)"""
+    """For views scoped by a participant pk in the URL (the "pk" kwarg)."""
 
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated and not can_access_participant(
@@ -42,7 +45,7 @@ class ParticipantAccessMixin(LoginRequiredMixin):
 
 
 class ParticipantOrStaffMixin(LoginRequiredMixin):
-    """For pages any participant may use, but not a signup with no Participant yet"""
+    """For pages any participant may use, but not a signup with no Participant yet."""
 
     def dispatch(self, request, *args, **kwargs):
         user = request.user

@@ -7,5 +7,5 @@ register = template.Library()
 
 @register.simple_tag
 def release_apps():
-    """Apps with release notes, for the staff nav"""
+    """Apps with release notes, for the staff nav."""
     return App.objects.order_by("name")

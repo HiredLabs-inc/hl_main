@@ -6,7 +6,7 @@ from userprofile.models import Profile
 
 
 class VeteranLabelTest(TestCase):
-    """A veteran with no branch or rank read "Not a Veteran Veteran (None)" """
+    """A veteran with no branch or rank read "Not a Veteran Veteran (None)"."""
 
     def test_label_leaves_out_what_is_unset(self):
         cases = [

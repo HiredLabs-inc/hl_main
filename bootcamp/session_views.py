@@ -1,5 +1,4 @@
-"""Staff pages for boot camp sessions: the list, and each session's details,
-roster, seats, partner outreach, email previews and exports."""
+"""Staff pages for boot camp sessions."""
 
 from functools import wraps
 
@@ -27,8 +26,7 @@ def can_manage_sessions(user) -> bool:
 
 
 def manage_sessions_required(view):
-    """Staff with bootcamp.manage_sessions: anonymous users are sent to login,
-    everyone else gets a 403"""
+    """Require bootcamp.manage_sessions: anonymous users log in, others get 403."""
 
     @wraps(view)
     def decorator(request, *args, **kwargs):

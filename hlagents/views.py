@@ -126,7 +126,7 @@ def run_view(request, pk):
 
 @agents_required
 def run_status_view(request, pk):
-    """The run body, polled while the run is queued or running"""
+    """The run body, polled while the run is queued or running."""
     return render(
         request, "hlagents/partials/run_body.html", _run_context(request, _get_run(pk))
     )
@@ -401,7 +401,7 @@ def task_settings_view(request, pk):
 @csrf_exempt
 @require_POST
 def task_run_agent(request):
-    """Receive POST from Cloud Tasks"""
+    """Receive POST from Cloud Tasks."""
     if not is_authorized_task_request(request):
         return HttpResponse(status=403)
     task = work_task(request, run_agent_task)

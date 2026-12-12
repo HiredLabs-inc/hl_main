@@ -1,10 +1,8 @@
-"""Reminder emails for people who stall during signup (run daily by the
-send_signup_reminders command; staff can also send them from the Stuck signups page).
+"""Reminder emails for people who stall during signup.
 
-- PendingSignup whose link wasn't followed: one reminder, a day after the last email.
-- User with an account who hasn't finished onboarding: reminders about 3 and 14
-  days after joining. Accounts older than ONBOARDING_REMINDER_WINDOW get none
-  (legacy accounts are handled by the purge in Step 7 of the signup redesign).
+A PendingSignup gets one, a day after the last email. An account that hasn't
+finished onboarding gets two, about 3 and 14 days after joining, unless it's
+older than ONBOARDING_REMINDER_WINDOW.
 """
 
 import logging
@@ -40,8 +38,7 @@ def expired_pending(now=None):
 
 
 def unfinished_users():
-    """Non-staff users with a verified email who haven't finished onboarding.
-    Volunteers are left out: their volunteer home shows where they left off."""
+    """Non-staff, non-volunteer users, email verified, who haven't onboarded."""
     return (
         User.objects.filter(is_staff=False, is_active=True, emailaddress__verified=True)
         .exclude(groups__name=VOLUNTEERS_GROUP)

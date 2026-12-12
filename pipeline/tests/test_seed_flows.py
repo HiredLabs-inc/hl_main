@@ -94,7 +94,7 @@ def titles(queryset):
 
 
 class FreshDatabaseTest(TestCase):
-    """The migration has already run on the empty test database"""
+    """The migration has already run on the empty test database."""
 
     def test_four_flows_each_with_a_step(self):
         self.assertEqual(
@@ -121,8 +121,7 @@ class FreshDatabaseTest(TestCase):
 
 
 class SeedFromProdShapeTest(TestCase):
-    """Each test recreates the old cold_apply tables; Postgres rolls the schema
-    changes back with the test's transaction"""
+    """Each test recreates the old cold_apply tables, rolled back after it."""
 
     def setUp(self):
         self.old_apps = create_old_tables()

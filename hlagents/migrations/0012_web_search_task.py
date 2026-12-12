@@ -1,7 +1,4 @@
-"""Seed the web_search task: the Gemini
-call with Google Search grounding behind the agents' web_search tool, on the
-Gemini provider 0009 seeded.
-"""
+"""Seed the web_search task, behind the agents' web_search tool."""
 
 from importlib import import_module
 

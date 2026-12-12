@@ -16,7 +16,7 @@ from .test_dashboard import person
 
 
 class DashboardBrowserTest(StaticLiveServerTestCase):
-    """Smoke test of the dashboard's htmx controls in a real browser"""
+    """Smoke test of the dashboard's htmx controls in a real browser."""
 
     @classmethod
     def setUpClass(cls):
@@ -154,7 +154,7 @@ class DashboardBrowserTest(StaticLiveServerTestCase):
         self.assertEqual(enrollment.current_step, first)
 
     def drag(self, source, target):
-        """Drag with the mouse, as SortableJS's fallback mode expects"""
+        """Drag with the mouse, as SortableJS's fallback mode expects."""
         page = self.page
         start, end = source.bounding_box(), target.bounding_box()
         page.mouse.move(start["x"] + 10, start["y"] + start["height"] - 8)
@@ -274,7 +274,7 @@ class DashboardBrowserTest(StaticLiveServerTestCase):
         self.assertEqual(enrollment.current_step, second)
 
     def big_column(self):
-        """Job search's first step with 31 people (compact, 25 shown), and a second"""
+        """Job search's first step with 31 people (compact, 25 shown), and a second."""
         flow = Flow.objects.get(slug="resume-job-search")
         first = flow.first_step()
         second = Step.objects.create(phase=first.phase, title="Write bullets", order=1)

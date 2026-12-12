@@ -54,9 +54,12 @@ class AgentType:
         raise NotImplementedError
 
     def validate(self, candidate, sources) -> str:
-        """Why the candidate shouldn't be saved, or "". `sources` is the text the
-        run's tools returned (conversation.tool_text): a candidate whose
-        grounded field isn't in it was made up."""
+        """Why the candidate shouldn't be saved, or "".
+
+        Args:
+            sources: The text the run's tools returned; a candidate whose grounded
+                field isn't in it was made up.
+        """
         if self.grounded_field and not self.in_sources(
             str(candidate.get(self.grounded_field) or ""), sources
         ):
@@ -80,8 +83,7 @@ def normalize(text) -> str:
 
 
 def normalize_url(url) -> str:
-    """A URL without its scheme, www., query, fragment or trailing slash, so
-    two spellings of one page compare equal."""
+    """A URL without scheme, www., query, fragment or trailing slash."""
     parts = urlsplit(str(url or "").strip())
     host = parts.netloc.lower().removeprefix("www.")
     return f"{host}{parts.path.rstrip('/')}" if host else ""

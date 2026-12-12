@@ -10,7 +10,7 @@ from bootcamp.models import BootCampSession, EmailTemplate
 
 
 def srcdocs(html) -> list:
-    """The srcdoc of each iframe in html, unescaped as a browser reads it"""
+    """The srcdoc of each iframe in html, unescaped as a browser reads it."""
 
     class Frames(HTMLParser):
         found = []

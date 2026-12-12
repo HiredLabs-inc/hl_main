@@ -1,8 +1,4 @@
-"""Resume text written by an LLM, through the hlagents tasks.
-
-Each function builds the user message from the participant's data; the task's
-instructions, provider and model are edited in /agents/settings/.
-"""
+"""Resume text written by an LLM, through the hlagents tasks."""
 
 import json
 import re
@@ -77,8 +73,7 @@ def generate_bullets(
 
 
 def parse_bullets(text: str) -> list[str]:
-    """Bullet points from a reply: a JSON list of strings (possibly in a code
-    fence), or failing that one per line, without bullet characters or numbers."""
+    """Bullet points from a reply: a JSON list of strings, or one per line."""
     match = re.search(r"```(?:json)?\s*(.*?)```", text, re.DOTALL)
     cleaned = (match.group(1) if match else text).strip()
     try:
@@ -108,8 +103,11 @@ def failure_message(model: str) -> str:
 
 
 def generate_text(key: str, message: str, user=None) -> str:
-    """Runs the hlagents task `key` on `message`. A failure, whatever the
-    cause, raises TextGenerationError with a message for the user."""
+    """Run the hlagents task `key` on `message`.
+
+    Raises:
+        TextGenerationError: Any failure, with a message for the user.
+    """
     try:
         return complete(key, message, user=user)
     except CompletionFailed as e:

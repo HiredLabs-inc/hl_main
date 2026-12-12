@@ -1,9 +1,4 @@
-"""Seed the Ollama Cloud provider, the funding and outreach agents from the
-prototype (examples/utils), and the cost caps.
-
-Prompts are copied from examples/utils/system_prompts and edited in the agents UI
-from here on.
-"""
+"""Seed the Ollama Cloud provider, the funding and outreach agents, and the caps."""
 
 from django.db import migrations
 

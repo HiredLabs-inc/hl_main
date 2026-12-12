@@ -1,5 +1,4 @@
-"""Seed the commitment form and the pre- and post-course surveys. Staff edit
-them in admin afterwards."""
+"""Seed the commitment form and the pre- and post-course surveys."""
 
 from django.db import migrations
 

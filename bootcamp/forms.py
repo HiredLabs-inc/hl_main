@@ -11,8 +11,7 @@ DEFAULT_LENGTH = timedelta(days=37)
 
 
 class SessionForm(forms.ModelForm):
-    """A session's details and switches. A blank end date is
-    filled in as start date + 37 days."""
+    """A session's details and switches; a blank end date becomes start + 37 days."""
 
     class Meta:
         model = BootCampSession
@@ -54,8 +53,7 @@ class SessionForm(forms.ModelForm):
 
 
 class StaffSessionForm(SessionForm):
-    """SessionForm styled for the staff session pages, with date and time
-    pickers"""
+    """SessionForm for the staff session pages, with date and time pickers."""
 
     INPUT_TYPES = {
         "start_date": "date",
@@ -88,7 +86,7 @@ REQUIRED = "Please answer this question."
 
 @dataclass
 class Row:
-    """One question as the form page shows it"""
+    """One question as the form page shows it."""
 
     question: Question
     field: forms.BoundField
@@ -96,7 +94,7 @@ class Row:
 
     @property
     def grouped(self) -> bool:
-        """Radios or checkboxes, shown in a fieldset"""
+        """Radios or checkboxes, shown in a fieldset."""
         return self.question.kind in Question.CHOICE_KINDS + (Question.Kind.SCALE,)
 
 
@@ -134,9 +132,11 @@ def _field(question: Question, label: str, help_text: str):
 
 
 class ResponseForm(forms.Form):
-    """A form template's questions, with placeholders in their text filled from
-    values. Choice questions with allow_other get a text box for Other, which
-    must be filled in when Other is chosen."""
+    """A form template's questions, with placeholders filled from values.
+
+    A choice question with allow_other gets an Other text box, required when
+    Other is chosen.
+    """
 
     def __init__(self, questions, values, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -177,8 +177,11 @@ class ResponseForm(forms.Form):
         return data
 
     def answers(self) -> list:
-        """[{question_id, question_text, answer, other_text}], with each
-        question's text as it was asked"""
+        """The answers, each with its question's text as it was asked.
+
+        Returns:
+            [{question_id, question_text, answer, other_text}]
+        """
         result = []
         for question in self.questions:
             name = f"q{question.pk}"
@@ -204,7 +207,7 @@ class ResponseForm(forms.Form):
         return result
 
     def flagged(self, answers) -> bool:
-        """An answered question's answer isn't its expected one"""
+        """Whether an answered question's answer isn't its expected one."""
         return any(
             question.flags(item["answer"])
             for question, item in zip(self.questions, answers, strict=True)

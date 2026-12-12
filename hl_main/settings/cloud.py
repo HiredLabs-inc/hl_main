@@ -1,9 +1,7 @@
-"""
-Settings for every Cloud Run environment (stage, prod).
+"""Settings for every Cloud Run environment (stage, prod).
 
-Environment differences come only from environment variables: the Cloud Run
-service sets GCP_PROJECT_ID and GCP_SECRETS_NAME, and the rest is read from the
-.env-formatted Secret Manager secret named by GCP_SECRETS_NAME.
+The service sets GCP_PROJECT_ID and GCP_SECRETS_NAME; the rest comes from
+that Secret Manager secret.
 """
 
 import os

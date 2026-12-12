@@ -41,8 +41,10 @@ def days(n):
 
 
 def linked_form_request(body):
-    """The form request named by the form link in an email body. Tokens carry
-    a timestamp, so one made again later may differ."""
+    """The form request an email body's form link names.
+
+    Tokens carry a timestamp, so one made again later may differ.
+    """
     match = re.search(r"/bootcamp/form/([^/\s)]+)/", body)
     return match and applicant_forms.read_token(match.group(1))[0]
 
@@ -102,7 +104,7 @@ class RunnerTestCase(TestCase):
             return runner.run(now=when, **kwargs)
 
     def daily(self, first, last, hour=10):
-        """Run once a day from first to last: {day: [touchpoints sent]}"""
+        """Run once a day from first to last: {day: [touchpoints sent]}."""
         sent = {}
         day = first
         while day <= last:
@@ -126,7 +128,7 @@ class RunnerTestCase(TestCase):
 
 
 class CountdownTest(RunnerTestCase):
-    """Someone confirmed today gets exactly the expected emails on each day"""
+    """Someone confirmed today gets exactly the expected emails on each day."""
 
     def schedule_for(self, confirmed_days_before):
         enrollment = self.applicant()
@@ -526,7 +528,7 @@ class IdempotencyTest(RunnerTestCase):
         self.assertEqual([a.what for a in result.sent], ["confirmation"])
 
     def test_a_claimed_message_isnt_sent_again(self):
-        """Another runner claimed it first"""
+        """Another runner claimed it first."""
         enrollment = self.applicant()
         self.confirm(enrollment, at(START - days(40), 9))
         Message.objects.create(

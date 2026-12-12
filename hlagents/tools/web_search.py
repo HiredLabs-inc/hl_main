@@ -1,5 +1,4 @@
-"""Web search through the web_search task: a Gemini call with Google Search
-grounding."""
+"""Web search through the web_search task, with Google Search grounding."""
 
 import re
 from urllib.parse import urlsplit
@@ -23,8 +22,7 @@ UNGROUNDED = re.compile(r"https?://\S+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 
 
 def search(query, max_results) -> tuple[list, str]:
-    """Up to `max_results` results for the sources Gemini cited, with their real
-    URLs, and Google's search-suggestions HTML."""
+    """Up to `max_results` cited sources, and Google's search-suggestions HTML."""
     # Imported here: completion imports services, which the tools mustn't need to load
     from hlagents.completion import CompletionFailed, complete_result
 
@@ -47,8 +45,7 @@ def search(query, max_results) -> tuple[list, str]:
 
 
 def resolve(uri) -> str:
-    """The page a grounding link redirects to, or "" if it doesn't. A redirect
-    link would fail the funding agent's URL checks."""
+    """The page a grounding link redirects to, or ""."""
     if urlsplit(uri).hostname != REDIRECT_HOST:
         return uri
     try:

@@ -7,7 +7,7 @@ from pipeline.tests.test_dashboard import person
 
 
 class AfterChangeHooksTest(TestCase):
-    """AFTER_CHANGE_HOOKS run once a change commits"""
+    """AFTER_CHANGE_HOOKS run once a change commits."""
 
     def setUp(self):
         self.calls = []
@@ -62,7 +62,7 @@ class AfterChangeHooksTest(TestCase):
 
 
 class NaturalKeyTest(TestCase):
-    """Fixtures refer to flows and steps by name"""
+    """Fixtures refer to flows and steps by name."""
 
     def test_round_trip(self):
         step = Step.objects.get(phase__flow__slug="boot-camp", title="Confirmed")

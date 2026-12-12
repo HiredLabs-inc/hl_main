@@ -15,11 +15,10 @@ DUMMY_SIGNATURE = b"skip_thought_signature_validator"
 
 
 class GeminiProvider(ChatProvider):
-    """Gemini on Vertex AI, with Application Default Credentials (no API key).
+    """Gemini on Vertex AI, with Application Default Credentials.
 
-    Translates the canonical messages to Gemini contents and back, tool calls
-    included. The loop runs the tools, so automatic
-    function calling is always off."""
+    The loop runs the tools, so automatic function calling is off.
+    """
 
     def __init__(self, base_url="", api_key="", timeout=None, location=""):
         super().__init__(base_url, api_key)
@@ -101,11 +100,11 @@ def _tool(tools):
 
 
 def _contents(messages):
-    """Gemini contents for the non-system messages. Tool replies in a row are one
-    turn, since Gemini expects all of a step's replies together, and take the
-    ids of the calls before them, in order. Text gets a turn of its own: Vertex
-    refuses a turn with both ("Requests ending with a model turn are not
-    supported", 2026-10-28), but takes user turns in a row."""
+    """Gemini contents for the non-system messages.
+
+    Consecutive tool replies are one turn and take the ids of the calls before
+    them. Text gets its own turn, since Vertex refuses a turn with both.
+    """
     contents = []
     call_ids = []
     previous = None
@@ -141,8 +140,7 @@ def _contents(messages):
 
 
 def _function_call(call, first):
-    """A canonical tool call as a Gemini part. Gemini 3 refuses a step whose first
-    call comes back without the thought signature it was sent with."""
+    """A tool call as a Gemini part, with the thought signature Gemini 3 needs."""
     function = call.get("function", {})
     arguments = function.get("arguments") or {}
     if isinstance(arguments, str):
@@ -163,8 +161,7 @@ def _function_call(call, first):
 
 
 def _function_response(message, call_id):
-    """A tool reply as a Gemini part. Tools return a JSON object, which is the
-    response as is, so errors arrive under "error" as Gemini expects."""
+    """A tool reply as a Gemini part, so errors arrive under "error"."""
     try:
         output = json.loads(message.get("content") or "{}")
     except json.JSONDecodeError:
@@ -178,8 +175,7 @@ def _function_response(message, call_id):
 
 
 def _tool_call(part):
-    """A Gemini function-call part as a canonical tool call. The thought
-    signature is kept, base64-encoded, so the next call can send it back."""
+    """A Gemini function-call part as a tool call, keeping its thought signature."""
     call = {
         "function": {
             "name": part.function_call.name,
@@ -194,8 +190,7 @@ def _tool_call(part):
 
 
 def _grounding(candidate):
-    """The web sources a grounded reply cites, each with the parts of the reply
-    that cite it, and Google's search-suggestions HTML."""
+    """The sources a grounded reply cites, and Google's search-suggestions HTML."""
     metadata = candidate and candidate.grounding_metadata
     if not metadata:
         return [], ""

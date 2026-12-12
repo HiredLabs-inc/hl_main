@@ -19,8 +19,7 @@ JOB_SEARCH = "resume-job-search"
 
 
 def add_steps(flow, count):
-    """Fresh databases give each flow one step; add count more, two to a new phase,
-    the first of them owned by the participant"""
+    """Add count steps to the flow, two to a new phase."""
     for i in range(count):
         if i % 2 == 0:
             phase = Phase.objects.create(
@@ -33,7 +32,7 @@ def add_steps(flow, count):
 
 
 def board(response):
-    """{step title: [emails]} for the columns a board response shows"""
+    """{step title: [emails]} for the columns a board response shows."""
     return {
         column.step.title: [card.person.email for card in column.cards]
         for group in response.context["phases"]
@@ -395,7 +394,7 @@ class ColumnTest(TestCase):
 
 
 class MoveCardTest(BoardTestCase):
-    """The board's Move: pipeline:move with render=card"""
+    """The board's Move: pipeline:move with render=card."""
 
     def setUp(self):
         super().setUp()

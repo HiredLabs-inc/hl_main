@@ -4,22 +4,19 @@ import json
 
 
 def tool_text(messages) -> str:
-    """Everything the run's tools returned, which candidates are checked against
-    (AgentType.validate)."""
+    """Everything the run's tools returned, to check candidates against."""
     return "\n".join(
         m.get("content") or "" for m in messages if m.get("role") == "tool"
     )
 
 
 def note(text, label) -> dict:
-    """A message the app adds to a run for the agent, such as the known leads or
-    a request to fix its answer. The run page shows it as a note, not as staff's."""
+    """A message the app adds for the agent, shown on the run page as a note."""
     return {"role": "user", "content": text, "note": label}
 
 
 def _tool_summary(content):
-    """Short description of a tool result: an error, how many results it had,
-    or the page it read."""
+    """Short description of a tool result: an error, a result count, or a page."""
     try:
         data = json.loads(content)
     except (TypeError, json.JSONDecodeError):
@@ -36,10 +33,12 @@ def _tool_summary(content):
 
 
 def conversation(messages):
-    """[{kind, text, detail}], where kind is system, user, note, thinking, search,
-    result or answer. A user entry's detail is "Request" for the first and
-    "Follow-up" after that. Search and result entries also have a label, and
-    result entries Google's search suggestions, if any."""
+    """The run's messages as entries for the run page.
+
+    Returns:
+        [{kind, text, detail}], where kind is system, user, note, thinking,
+        search, result or answer. Search and result entries also have a label.
+    """
     entries = []
     for message in messages:
         role = message.get("role")

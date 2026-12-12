@@ -1,5 +1,4 @@
-"""Status verification in Intake, auto-enrollment in services, and
-adding a service after signup."""
+"""Status verification in Intake, and enrollment in services."""
 
 from django.contrib.auth.models import Permission
 from django.test import TestCase

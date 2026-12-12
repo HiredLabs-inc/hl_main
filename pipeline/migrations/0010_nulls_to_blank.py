@@ -1,6 +1,7 @@
-"""Set NULLs in nullable string fields to "", before the next migration makes
-them NOT NULL. A separate migration, because Postgres won't alter a table with
-pending trigger events from the update in the same transaction."""
+"""Set NULLs in nullable string fields to "", before 0011 makes them NOT NULL.
+
+Separate, because Postgres won't alter a table with pending trigger events.
+"""
 
 from django.db import migrations
 

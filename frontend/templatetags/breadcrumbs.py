@@ -10,7 +10,7 @@ register = template.Library()
 
 @register.simple_tag
 def breadcrumb(text, *args, **kwargs):
-    """{% breadcrumb "text" url arg1 arg2 kwarg1='value' %}}"""
+    """Render a breadcrumb: {% breadcrumb "text" url arg1 kwarg1='value' %}."""
     url, *rest_args = args or [""]
     href = reverse(url, args=rest_args, kwargs=kwargs) if url else None
 
@@ -19,44 +19,15 @@ def breadcrumb(text, *args, **kwargs):
 
 @register.tag
 def wrapper_if_block_has_content(parser, token):
-    """
-    simple tag to wrap a block in some html if it has content otherwise render nothing
+    """Wrap a block in some HTML, or render nothing if the block is empty.
 
-    What's the point?
-    It allows child templates to add just the content of a block without having
-    to worry about the surrounding html layout. In the example below, a child template
-    only has to define the "breadcrumbs" block without having to worry about
-    the nav, ol and hr tags that are required around the breadcrumbs. Rendering
-    nothing when the block is empty means pages without breadcrumbs don't get an
-    empty breadcrumbs bar.
+    A child template then defines only the block's content. block.super can't do
+    this, because a parent can't check a child's block.
 
-    Using block.super wont work because the parent template can't conditionally
-    render based on the content of the child templates, and you can't put content
-    inside a block.super tag.
-
-    example:
-    This will only render the nav, ol and hr if the "breadcrumbs" block has content
-    {% wrapper_if_block_has_content breadcrumbs %}
-        <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-            <ol class="breadcrumb">
-                {% block breadcrumbs %}
-                    {% breadcrumb 'Pipeline' %}
-                {% endblock breadcrumbs %}
-            </ol>
-        </nav>
-        <hr>
-    {% endwrapper %}
-
-    This will render nothing as the "breadcrumbs" block has no content
-    {% wrapper_if_block_has_content breadcrumbs %}
-        <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
-            <ol class="breadcrumb">
-                {% block breadcrumbs %}
-                {% endblock breadcrumbs %}
-            </ol>
-        </nav>
-        <hr>
-    {% endwrapper %}
+    Example:
+        {% wrapper_if_block_has_content breadcrumbs %}
+            <nav><ol>{% block breadcrumbs %}{% endblock %}</ol></nav>
+        {% endwrapper %}
     """
     tag_name, wrapped_block_name = token.contents.split(None, 1)
 

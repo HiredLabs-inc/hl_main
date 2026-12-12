@@ -1,9 +1,7 @@
-"""Job description keywords, from an LLM through the hlagents job_keywords task,
-with the in-house analyzer as the fallback.
+"""Job description keywords from the job_keywords task, or the in-house analyzer.
 
-Keywords are stored as KeywordAnalysis rows that pair the i-th unigram, bigram
-and trigram. LLM lists differ in length (three-word phrases are scarce), so the
-shorter lists leave blank cells rather than dropping the others' keywords.
+Each KeywordAnalysis row pairs the i-th unigram, bigram and trigram; shorter
+lists leave blank cells.
 """
 
 import json
@@ -39,8 +37,11 @@ class KeywordError(ValueError):
 
 
 def extract_keywords(job: Job, user=None) -> str:
-    """Replace the job's keywords. Returns "llm", or "fallback" when the task
-    failed or its reply couldn't be used and the in-house analyzer ran."""
+    """Replace the job's keywords.
+
+    Returns:
+        "llm", or "fallback" when the in-house analyzer ran instead.
+    """
     source = "llm"
     try:
         if not job.description.strip():
@@ -57,9 +58,15 @@ def extract_keywords(job: Job, user=None) -> str:
 
 
 def llm_keywords(description: str, user=None) -> dict:
-    """{"unigram": [...], "bigram": [...], "trigram": [...]} from the job_keywords
-    task, keeping only phrases with the right word count that appear in the
-    description. Raises CompletionFailed, or KeywordError if nothing is usable."""
+    """Keywords from the job_keywords task that appear in the description.
+
+    Returns:
+        {"unigram": [...], "bigram": [...], "trigram": [...]}
+
+    Raises:
+        CompletionFailed: The task failed.
+        KeywordError: Nothing in the reply is usable.
+    """
     keywords = usable_phrases(
         parse_reply(complete(TASK, description, user=user)), description
     )
@@ -69,8 +76,7 @@ def llm_keywords(description: str, user=None) -> dict:
 
 
 def usable_phrases(data: dict, description: str) -> dict:
-    """The reply's lists by KeywordAnalysis field, without phrases that have the
-    wrong word count, are too long, repeat, or aren't in the description."""
+    """The reply's lists by field, keeping phrases that fit and are in the text."""
     text = _normalize(description)
     keywords = {}
     for key, field, words in LISTS:

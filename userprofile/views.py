@@ -130,8 +130,7 @@ def contact(request):
 
 
 def notify_comment(request, comment):
-    """Email a new contact-form comment to the team. Replying answers the commenter.
-    A failed send is logged; the comment is already saved and visible in admin."""
+    """Email a new contact-form comment to the team; a failed send is logged."""
     admin_url = request.build_absolute_uri(
         reverse("admin:userprofile_comment_change", args=[comment.pk])
     )
@@ -187,8 +186,7 @@ def profile_update_view(request):
 @require_POST
 @status_reviewer_required
 def formerly_incarcerated_verify_view(request, participant_id):
-    """Staff confirm formerly incarcerated status and move the person on. There is
-    no document to review."""
+    """Confirm formerly incarcerated status and move the person on."""
     profile = get_object_or_404(Profile, user=participant_id)
     enrollment = verify_and_advance(profile, request.user, FORMERLY_INCARCERATED)
     if enrollment is None:
@@ -237,9 +235,10 @@ def update_veteran_status_view(request, participant_id):
 
 @veteran_reviewer_required
 def service_doc_view(request, user_pk):
-    """The only way to open a service document (DD214): logs who opened it (audit log
-    and the person's timeline), then redirects to a short-lived signed URL, or
-    streams the local file in development"""
+    """Open a service document (DD214), logging who opened it.
+
+    Redirects to a short-lived signed URL, or streams the file in development.
+    """
     profile = get_object_or_404(Profile, user=user_pk)
     if not profile.service_doc:
         raise Http404

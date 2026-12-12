@@ -104,7 +104,7 @@ class PhaseListView(StaffRequiredMixin, RedirectView):
 
 
 class ParticipantUpdateView(StaffRequiredMixin, RedirectView):
-    """Steps are changed on the dashboard or the person's workspace now"""
+    """Steps are changed on the dashboard or the person's workspace now."""
 
     def get_redirect_url(self, pk):
         return reverse(
@@ -192,8 +192,7 @@ class ParticipantDetailView(OwnedObjectMixin, FormMixin, DetailView):
 
 
 class ReuseExistingMixin(ParticipantOrStaffMixin):
-    """For HtmxViewMixin create views of shared reference data: a value
-    that already exists, in any case, is reused instead of added again."""
+    """Reuse a value that already exists, in any case, instead of adding it."""
 
     def get_form(self, form_class=None):
         form = super().get_form(form_class)
@@ -345,8 +344,7 @@ class JobUpdateView(HtmxViewMixin, OwnedObjectMixin, UpdateView):
 @login_required
 @require_POST
 def job_keywords_view(request, pk):
-    """The job's keywords, found first if it has none. The job page loads this
-    with htmx, because the LLM can take a minute."""
+    """The job's keywords, found first if it has none; loaded with htmx."""
     job = get_object_or_404(
         owned_by(Job.objects, request.user, "participant__user"), pk=pk
     )
@@ -850,7 +848,7 @@ class ExperienceUpdateView(OwnedObjectMixin, UpdateView):
 
 
 class BulletCreateView(HtmxViewMixin, ParticipantAccessMixin, CreateView):
-    """For creating bullets when the experience id is known"""
+    """For creating bullets when the experience id is known."""
 
     model = Bullet
     template_name = "cold_apply/bullet_create.html"
@@ -1003,7 +1001,7 @@ class LocationDetailView(ParticipantOrStaffMixin, DetailView):
 
 
 class ReferenceMixin(ParticipantOrStaffMixin):
-    """Pages for one kind of reference data, from the URL's kind or as_view(kind=...)"""
+    """Pages for one kind of reference data, from the URL or as_view(kind=...)."""
 
     kind = None
 
@@ -1024,7 +1022,7 @@ class ReferenceMixin(ParticipantOrStaffMixin):
 
 
 class ReferenceListView(ReferenceMixin, ListView):
-    """Staff see every row; participants see what they added"""
+    """Staff see every row; participants see what they added."""
 
     template_name = "cold_apply/reference_list.html"
     paginate_by = 50
@@ -1169,12 +1167,7 @@ def find_new_jobs_view(request, participant_id):
 
 @login_required
 def get_task_status_view(request):
-    """task_id is appended to request.session in another view
-    use that to retrieve the task status.
-    If the task is finished, delete the task_id from session
-    and return a Hx-Refresh trigger to refresh the current page,
-    otherwise if the task is still running, return a alert with
-    a loading spinner"""
+    """Refresh the page once the session's task is done, or show a spinner."""
     timeout = 90
 
     task_id = request.session.get("task_id")
@@ -1213,7 +1206,7 @@ def get_task_status_view(request):
 @csrf_exempt
 @require_POST
 def task_get_jobs_for_participant(request):
-    """Recieve POST from google cloud tasks"""
+    """Receive a POST from Google Cloud Tasks."""
     if not is_authorized_task_request(request):
         return HttpResponse(status=403)
 

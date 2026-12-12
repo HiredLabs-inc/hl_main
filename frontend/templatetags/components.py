@@ -7,13 +7,10 @@ register = template.Library()
 
 @register.tag
 def section(parser, token):
-    """
-    Usage:
-        {% component %}
-            {% section "body" %}
-                <p>My content</p>
-            {% endsection %}
-        {% endcomponent %}
+    """A named section of a component.
+
+    Example:
+        {% component %}{% section "body" %}<p>Text</p>{% endsection %}{% endcomponent %}
     """
     bits = token.split_contents()
 
@@ -35,23 +32,15 @@ class SectionNode(template.Node):
 
 @register.tag
 def component(parser, token):
-    """
-    # cards/card.html
-    <h1>Card</h1>
-    <div>
-        {{body}}
-    </div>
-    <h2>Footer</h2>
-    {{footer}}
+    """Render a component template, with its sections as context.
 
-    Usage:
+    Content outside a section is the body section.
+
+    Example:
         {% component "card" title="My Title" %}
             <p>My content</p>
-            {% section footer %}
-            {% endsection %}
+            {% section footer %}{% endsection %}
         {% endcomponent %}
-
-    Any content outside of a section will be rendered in the body section.
     """
     bits = token.split_contents()
     _, template_name, *kwargs = bits
@@ -80,7 +69,7 @@ class ComponentNode(IncludeNode):
         self.sections = sections
 
     def render(self, context):
-        """construct a seperate context isolated to the component"""
+        """A separate context, isolated to the component."""
         extra = {name: var.resolve(context) for name, var in self.extra_context.items()}
         extra["body"] = self.nodelist.render(context)
 
@@ -93,13 +82,10 @@ class ComponentNode(IncludeNode):
 
 @register.tag
 def wrapper(parser, token):
-    """Wraps a variable node e.g {{footer}} with some html.
-    Usage:
-        {% wrapper %}
-            <h1>Footer</h1>
-            {{footer}}
-        {% endwrapper}
-    Will only render the h1 if the {{footer}} node has content
+    """Wrap a variable such as {{footer}} in HTML, rendered only if it has content.
+
+    Example:
+        {% wrapper %}<h1>Footer</h1>{{footer}}{% endwrapper %}
     """
     if len(token.split_contents()) != 2:
         raise template.TemplateSyntaxError(

@@ -1,9 +1,9 @@
-"""htmx endpoints behind the dashboard's row controls and side panel. Each one
-calls a pipeline.services function and answers with the updated row (or
-panel). Success triggers "enrollment-changed" so the dashboard refreshes its
-table and counts; refusals leave the page as it is and show a toast.
-Staff may use them all; volunteers with work_lead_flows may move, assign,
-change the status of, reopen and add notes to lead enrollments (pipeline.guards)."""
+"""htmx endpoints behind the dashboard's row controls and side panel.
+
+Each answers with the updated row or panel and triggers "enrollment-changed";
+a refusal shows a toast. Volunteers with work_lead_flows may use some on lead
+enrollments.
+"""
 
 import json
 from contextlib import suppress
@@ -48,7 +48,7 @@ def _toast(response, text, category="success", changed=False):
 
 
 def _refused(request, error):
-    """Keep the page as it is and say why"""
+    """Keep the page as it is and say why."""
     messages = (
         error.messages
         if isinstance(error, ValidationError)
@@ -73,7 +73,7 @@ def _row(request, enrollment, text):
 
 
 def _act(request, enrollment_pk, action):
-    """Run action(enrollment) -> success text, answering with the row or a refusal"""
+    """Run action(enrollment), answering with the row or a refusal."""
     enrollment = get_object_or_404(Enrollment, pk=enrollment_pk)
     try:
         text = action(enrollment)
@@ -91,8 +91,7 @@ def _leave_refusal(step):
 @require_POST
 @enrollment_worker_required
 def move_view(request, enrollment_pk):
-    """Move to POST step. from_step (the step the page showed) refuses the move
-    if someone else has moved them since. render=card answers for the board."""
+    """Move to POST step, unless they've moved off from_step since."""
     if request.POST.get("render") == "card":
         return _move_card(request, enrollment_pk)
 
@@ -115,7 +114,7 @@ def move_view(request, enrollment_pk):
 
 
 def _stale_text(enrollment):
-    """Who moved them where, from their latest step change"""
+    """Who moved them where, from their latest step change."""
     enrollment.refresh_from_db()
     name = (
         (enrollment.person.first_name or enrollment.person.email)
@@ -137,10 +136,11 @@ def _stale_text(enrollment):
 
 
 def _move_card(request, enrollment_pk):
-    """The board's move: answers with the card as it now is, recounted columns,
-    and a status the board script uses. 200 moved (toast with Undo); 409 moved
-    by someone else since the board loaded; 403 the user may not move them off
-    their step; 400 bad step or the enrollment has ended (the card goes)."""
+    """The board's move: the card, recounted columns, and a status.
+
+    The status is 200 moved, 409 moved by someone else, 403 not allowed, or 400
+    for a bad step or an ended enrollment.
+    """
     enrollment = get_object_or_404(
         Enrollment.objects.select_related("person", "lead", "current_step"),
         pk=enrollment_pk,
@@ -278,7 +278,7 @@ def reopen_view(request, enrollment_pk):
 @require_POST
 @staff_required
 def session_view(request, enrollment_pk):
-    """Place a Boot Camp enrollment in a session, or back on the waitlist (blank)"""
+    """Place a Boot Camp enrollment in a session, or back on the waitlist (blank)."""
 
     def action(enrollment):
         pk = request.POST.get("session")
@@ -313,7 +313,7 @@ def note_view(request, enrollment_pk):
 
 
 def _flows(request):
-    """The active people flows ticked in a form"""
+    """The active people flows ticked in a form."""
     pks = [pk for pk in map(_int, request.POST.getlist("flows")) if pk]
     return list(Flow.objects.for_people().filter(pk__in=pks, active=True))
 
@@ -331,7 +331,7 @@ def _enroll_all(person, flows, actor):
 @require_POST
 @staff_required
 def enroll_view(request, enrollment_pk):
-    """Enroll the row's person in more flows"""
+    """Enroll the row's person in more flows."""
 
     def action(enrollment):
         if enrollment.person_id is None:
@@ -349,7 +349,7 @@ def enroll_view(request, enrollment_pk):
 @require_POST
 @staff_required
 def triage_view(request, enrollment_pk):
-    """Enroll in the chosen flows and complete the Intake enrollment"""
+    """Enroll in the chosen flows and complete the Intake enrollment."""
 
     def action(enrollment):
         if enrollment.flow.slug != dashboard.INTAKE:
@@ -373,7 +373,7 @@ def triage_view(request, enrollment_pk):
 
 
 def timeline_context(person):
-    """What pipeline/partials/timeline.html needs"""
+    """What pipeline/partials/timeline.html needs."""
     return {
         "person": person,
         "timeline": person.activities.select_related(
@@ -414,7 +414,7 @@ def panel_view(request, user_pk):
 @require_POST
 @staff_required
 def person_note_view(request, user_pk):
-    """A note about the person, not one enrollment; answers with their timeline"""
+    """A note about the person, not one enrollment; answers with their timeline."""
     person = get_object_or_404(User, pk=user_pk)
     try:
         services.add_note(
@@ -434,7 +434,7 @@ def person_note_view(request, user_pk):
 @require_POST
 @staff_required
 def person_enroll_view(request, user_pk):
-    """Enroll someone in flows from their workspace (any active flow, even Intake)"""
+    """Enroll someone in flows from their workspace (any active flow, even Intake)."""
     person = get_object_or_404(User, pk=user_pk)
     try:
         created = _enroll_all(person, _flows(request), request.user)

@@ -1,5 +1,4 @@
-"""Legacy accounts from the old signup flow, which created a User as soon as an
-email was entered (signup redesign Step 7). Used by purge_legacy_unverified_users."""
+"""Legacy accounts the old signup flow created before an email was verified."""
 
 from allauth.account.adapter import get_adapter
 from django.contrib.auth.hashers import UNUSABLE_PASSWORD_PREFIX
@@ -13,9 +12,10 @@ from .signup import signup_link
 
 
 def legacy_unverified_users(before):
-    """Non-staff users joined before `before` with no password, no verified email,
-    no finished onboarding and no cold_apply Participant. Volunteers are never
-    purged."""
+    """Non-staff, non-volunteer users joined before `before` who never got going.
+
+    That is, no password, no verified email, no onboarding and no Participant.
+    """
     return (
         User.objects.filter(is_staff=False, is_superuser=False, date_joined__lt=before)
         .exclude(groups__name=VOLUNTEERS_GROUP)
@@ -29,8 +29,7 @@ def legacy_unverified_users(before):
 
 
 def invite_and_delete(user):
-    """Email a new signup link, then delete the account (the link only works once
-    the account is gone). If sending raises, the account is kept."""
+    """Email a new signup link, then delete the account; keep it if sending fails."""
     email = user.email.strip().lower()
     if not email:
         user.delete()  # nobody to invite

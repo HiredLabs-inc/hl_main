@@ -190,9 +190,7 @@ class BulletCreateForm(forms.ModelForm):
 
 
 class ResumeConfigForm(forms.Form):
-    """
-    Allows user to configure the tailored resume output
-    """
+    """Options for the tailored resume output."""
 
     def __init__(self, *args, **kwargs) -> None:
         experiences = kwargs.pop("experiences")

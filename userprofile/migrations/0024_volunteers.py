@@ -1,5 +1,4 @@
-"""The Volunteers group, which marks volunteers and holds no permissions, and
-VolunteerInvite."""
+"""Add the Volunteers group and VolunteerInvite."""
 
 import django.db.models.deletion
 from django.conf import settings

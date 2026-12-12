@@ -1,11 +1,7 @@
-"""Signup: email first, password after the emailed link is followed.
+"""Signup: email first, then a password once the emailed link is followed.
 
-1. signup_view: email + bot check -> PendingSignup, email a signed link, show
-   the "check your email" page. An email that already has an account gets a
-   "log in or reset your password" email instead; the page looks the same.
-2. signup_sent_view: that page, with Resend and "use a different email".
-3. signup_complete_view: the link -> set a password -> create the verified
-   User, log in, continue to onboarding.
+An email that already has an account gets a log-in reminder instead, and the
+page looks the same.
 """
 
 import logging
@@ -46,8 +42,11 @@ def make_token(pending):
 
 
 def read_token(token, salt=TOKEN_SALT):
-    """(payload, expired) for a validly signed token, or (None, False). Volunteer
-    invites use the same links with their own salt."""
+    """Read a signup or volunteer invite token.
+
+    Returns:
+        (payload, expired) for a validly signed token, else (None, False).
+    """
     try:
         payload, expired = signing.loads(token, salt=salt, max_age=LINK_MAX_AGE), False
     except signing.SignatureExpired:
@@ -78,8 +77,11 @@ def account_exists(email):
 
 
 def send_signup_email(request, email):
-    """Email a signup link, or a login/reset reminder if the address already has
-    an account. Returns an error message for the user, or None on success."""
+    """Email a signup link, or a log-in reminder if the address has an account.
+
+    Returns:
+        An error message for the user, or None on success.
+    """
     if not ratelimit.consume(
         request,
         action="signup_email",
