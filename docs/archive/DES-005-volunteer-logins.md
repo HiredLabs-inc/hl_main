@@ -1,16 +1,16 @@
 # DES-005: Volunteer Logins
 
-- **Status:** In Progress · agreed 2026-10-22 (recorded in DES-014)
+- **Status:** Done (V1) · agreed 2026-10-22 (recorded in DES-014)
 - **Area:** accounts
 - **Created:** 2026-10-22
-- **Updated:** 2026-12-04
-- **Related:** formerly IDEA-005
+- **Updated:** 2026-12-15
+- **Related:** formerly IDEA-005; V2 is now DES-020
 - **Commit:** 3f7c025 (V1)
 - **Release:** 3.4.0 (V1)
 
 Branch `feature/volunteer-logins` (from `develop` at 20bc6a0), worktree `.claude/worktrees/volunteer-logins`.
 
-> **Status:** V1 built 2026-10-22 (§5, "V1 — built"). V2 isn't started. Jeff answered two rounds of questions (§6), and §3 matches them. No questions are open (§7).
+> **Status:** V1 built 2026-10-22 (§5, "V1 — built"). V2 isn't started and is tracked as DES-020. Jeff answered two rounds of questions (§6), and §3 matches them. No questions are open (§7).
 
 ## 1. Context
 DES-005 in `docs/backlog.md`: let volunteers log in with a limited role. It comes from the signup/login redesign ("no volunteer login yet") and from `docs/archive/DES-016-cold-apply-staff-redesign.md` §5.5 and §7.
@@ -202,11 +202,15 @@ Logged in `docs/buglog.md` (2026-10-22):
 ## Dependency on DES-011 (signup services and status)
 Volunteer-to-participant onboarding (V2) runs the signup form, which now asks for status and services (DES-011). A participant profile always has a status: veteran, formerly incarcerated or both. Don't add a path that creates one without it (`docs/archive/DES-011-signup-services-and-status.md` §3.2, §7).
 
+## Changelog
+
+- 2026-12-15 — V1 done (3.4.0). V2 (§3.5, §3.6) split out as DES-020. Moved to `archive/`.
+
 ## Backlog entry
 
 Moved here from `backlog.md` (DES-014), as it was:
 
-- **Status:** In progress: V1 (invites, volunteer home, lead boards) merged into develop in 3f7c025 on 2026-10-22; V2 (Staff group, assigned-only people work) when needed. Doc `docs/active/DES-005-volunteer-logins.md` §5 · **Area:** accounts · **Source:** signup/login redesign ("no volunteer login yet"); `docs/archive/DES-016-cold-apply-staff-redesign.md` §5.5 and §7 (2026-10-19)
+- **Status:** In progress: V1 (invites, volunteer home, lead boards) merged into develop in 3f7c025 on 2026-10-22; V2 (Staff group, assigned-only people work) when needed. Doc `docs/archive/DES-005-volunteer-logins.md` §5 · **Area:** accounts · **Source:** signup/login redesign ("no volunteer login yet"); `docs/archive/DES-016-cold-apply-staff-redesign.md` §5.5 and §7 (2026-10-19)
 - **What:** let volunteers log in with a limited role, so they can be assignees on enrollments and do selected staff work.
 - **Notes:** Jeff expects volunteers, but not soon. Assignee choices are limited to `is_staff` users until then. A volunteer role will need its own permission set, with no DD214 access.
 - **Commit** 3f7c025

@@ -1,6 +1,6 @@
 # Boot camp messages: inclusive draft (for review)
 
-These are draft rewrites of the messages in `boot-camp-messages.md` that seed DES-012's emails (`docs/active/DES-012-bootcamp-automation.md` §3.3–§3.5). Since 4.0.0 the boot camp has been open to U.S. military veterans and to people who have been incarcerated, but several of these messages speak only to veterans.
+These are draft rewrites of the messages in `boot-camp-messages.md` that seed DES-012's emails (`docs/archive/DES-012-bootcamp-automation.md` §3.3–§3.5). Since 4.0.0 the boot camp has been open to U.S. military veterans and to people who have been incarcerated, but several of these messages speak only to veterans.
 
 Once Jeff approves, BA3 and BA4 seed `EmailTemplate` from this file instead of the originals. After that, staff can keep editing the copy in Django admin.
 

@@ -38,7 +38,7 @@ So a participant who knows the URLs can today:
 4. **Pages that read well for a participant.** The pages extend `base_app.html` (the legacy layout) and were built for staff working on someone's behalf. Some wording assumes staff ("Open staff workspace" is already hidden, but headings like "Participant" are not).
 
 **Related work:**
-- DES-005 (volunteer logins, `docs/active/DES-005-volunteer-logins.md`) added `is_participant(user)` (`Profile.is_onboarded`) and `is_volunteer(user)` in `userprofile/guards.py`, and sets the rule that access is granted through **groups in Django admin**. Its V2 plans `cold_apply.view_all_participants` for staff and an "assigned to me" branch in `owned_by`. This design adds a third kind of user to the same guards.
+- DES-005 (volunteer logins, `docs/archive/DES-005-volunteer-logins.md`) added `is_participant(user)` (`Profile.is_onboarded`) and `is_volunteer(user)` in `userprofile/guards.py`, and sets the rule that access is granted through **groups in Django admin**. Its V2 (now DES-020) plans `cold_apply.view_all_participants` for staff and an "assigned to me" branch in `owned_by`. This design adds a third kind of user to the same guards.
 - DES-003 (reference data, `docs/designed/DES-003-reference-data.md`) keeps merge staff-only. Participants creating rows from the portal will make more duplicates, which DES-003 cleans up.
 - DES-009 (resume parser) would be a portal tool later: upload a resume and review what was found.
 
@@ -61,7 +61,7 @@ So a participant who knows the URLs can today:
   - `cold_apply.use_ai_tools`: AI bullets, overviews and job keywords;
   - `cold_apply.use_job_search`: Find new jobs.
 - **Group:** a data migration creates **Portal** holding all three, the same way `userprofile/migrations/0022_review_veteran_status.py` creates Veteran reviewers. Staff who want a participant to have the portal without, say, job search make a second group in admin ("Portal (no job search)"). No code change needed.
-- **Helper** `can_use_portal(user, perm="cold_apply.use_portal")` in `cold_apply/guards.py`: staff pass (as now; V2 of DES-005 turns that into `view_all_participants`); everyone else needs `is_participant(user)` **and** the permission. Volunteers who aren't onboarded never pass, whatever groups they're in.
+- **Helper** `can_use_portal(user, perm="cold_apply.use_portal")` in `cold_apply/guards.py`: staff pass (as now; DES-020 turns that into `view_all_participants`); everyone else needs `is_participant(user)` **and** the permission. Volunteers who aren't onboarded never pass, whatever groups they're in.
 - Superusers pass `has_perm` anyway; they're staff, so nothing changes for them.
 
 ### 3.2 Gates
@@ -138,7 +138,7 @@ Each stage ends with passing tests and can be merged into develop on its own. P1
 - **Cap values:** are $0.50 a day and 3 searches a day right?
 - **Showing steps:** some steps could be useful to participants ("Waiting for veteran review"). That needs participant-facing step labels on `pipeline.Step`, which is a separate change.
 - **Portal layout:** when should the participant pages move off `base_app.html`? It could be done with the dark mode work (DES-010 D4 covers legacy cold_apply pages).
-- **DES-005 V2 overlap:** when staff move to `cold_apply.view_all_participants`, `can_use_portal`'s staff branch should use the same permission. Whichever lands second makes the change.
+- **DES-020 overlap:** when staff move to `cold_apply.view_all_participants`, `can_use_portal`'s staff branch should use the same permission. Whichever lands second makes the change.
 
 ## Dependency on DES-011 (signup services and status)
 The portal must not show formerly incarcerated status or the verification step (DES-011 §3.6). Service edits from the portal should use the same rules: ticking a service enrolls a verified person, unticking doesn't end an enrollment (`docs/archive/DES-011-signup-services-and-status.md` §3.5).
