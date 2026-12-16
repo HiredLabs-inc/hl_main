@@ -109,7 +109,7 @@ Each stage ends with passing tests and can be merged into develop on its own.
 - On stage: run the data migration, then open the duplicates page for each kind to see how much clean-up there is.
 
 ## 7. Open items
-- Is merge staff-only (§5.1), or should volunteers with staff-dashboard access get it too? This depends on DES-005 (volunteer logins, in progress).
+- Is merge staff-only (§5.1), or should volunteers with staff-dashboard access get it too? This depends on DES-020 (volunteer logins V2).
 - How many rows and duplicates are there in prod today? A count from prod would show whether the Python grouping in §3.3 is enough.
 - Should the kept row be the most used one by default (as proposed) or the oldest?
 - Found while drafting, not part of this idea: `Location.__str__` raises if `country` or `state` is `None` (both are SET_NULL). This should go in `docs/buglog.md` as a separate bug.

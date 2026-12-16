@@ -1,12 +1,14 @@
 # DES-012: Boot Camp Automation
 
-- **Status:** In Progress · agreed 2026-12-11 (draft 2, 2026-12-04; recorded in DES-014)
+- **Status:** Done · agreed 2026-12-11 (draft 2, 2026-12-04; recorded in DES-014)
 - **Area:** bootcamp
 - **Created:** 2026-12-03
-- **Updated:** 2026-12-11
+- **Updated:** 2026-12-15
 - **Related:** formerly IDEA-012
+- **Commit:** ff93c47 (PR #71; BA1–BA6 in PRs #62 and #66–#70)
+- **Release:** 4.1.0
 
-Branch `feature/idea-012-bootcamp-automation` (from `develop`). BA1 (foundations) and BA2 (forms) built, 2026-12-04; BA3 (applicant emails) and BA4 (partner outreach) built, 2026-12-08; BA5 (staff pages) built, 2026-12-09; BA6 step 1 (infra) built, 2026-12-09, with stage and prod rollout next.
+Branch `feature/idea-012-bootcamp-automation` (from `develop`). BA1 (foundations) and BA2 (forms) built, 2026-12-04; BA3 (applicant emails) and BA4 (partner outreach) built, 2026-12-08; BA5 (staff pages) built, 2026-12-09; BA6 (infra) built, 2026-12-09. Live since 4.1.0.
 
 > **Status:** draft 2, 2026-12-04. It folds in Jeff's answers to draft 1's open items, his comment on the commitment form, and two additions: partner outreach and test fixtures (all in 7baf73b). §5.1 records what Jeff decided. §5.2 lists proposals that still need his agreement, and §7 has the few open items left. §8 lists what changed from draft 1.
 
@@ -233,7 +235,7 @@ In the table, *S* is the session start date and *E* the end date. The day offset
   - The pages use `templates/new_home_base.html`, work on a phone, and have no Turnstile.
 
 ### 3.8 Staff side
-- **Session pages** are at `/staff/bootcamp/sessions/` and `/staff/bootcamp/sessions/<id>/`, under a new `bootcamp.manage_sessions` permission given to staff (a Staff group comes with DES-005 V2). They replace creating sessions in admin.
+- **Session pages** are at `/staff/bootcamp/sessions/` and `/staff/bootcamp/sessions/<id>/`, under a new `bootcamp.manage_sessions` permission given to staff (a Staff group comes with DES-020). They replace creating sessions in admin.
   - **Details form** (§3.2), with the flyer upload, the two on/off switches, and what's missing for each.
   - **Roster:** a row per seat, showing:
     - step
@@ -313,7 +315,7 @@ Jeff asked for plain JSON fixtures, with no scripts, so dev and stage have enoug
 - **BA4, partner outreach:** recipients, the flyer attachment, the partner touchpoints and batching, the unsubscribe page, the seeded partner copy, and tests.
 - **BA5, staff pages:** session list and page, roster, giving seats, partner status, previews, exports, the session-update email, dashboard chips and filter, the person-panel *Boot camp emails* section and pause, and tests.
   - *As built:* the pages are in `bootcamp/session_views.py` and `bootcamp/sessions.py`; the person-panel section is `bootcamp/panel.py`, and the chips and filter are `bootcamp/attention.py`. "What's next" comes from `schedule.plan`, which runs the schedule forward day by day without sending anything.
-  - `bootcamp.manage_sessions` is needed as well as `is_staff`. Migration 0009 gives it to every active staff user. Staff added later get it in admin until DES-005 V2's Staff group holds it.
+  - `bootcamp.manage_sessions` is needed as well as `is_staff`. Migration 0009 gives it to every active staff user. Staff added later get it in admin until DES-020's Staff group holds it.
   - The calendar `SEQUENCE` is the session's `invite_sequence`, which goes up with each session-update email and also numbers that email's `Message` key.
   - **Send now** and the session-update email are staff actions, so the site switch doesn't stop them. Send now also ignores the person's pause and the session's switch. The session-update email obeys both.
   - *Survey outstanding* runs from S − 3 to S, for people on Confirmed or Active Student.
@@ -434,12 +436,13 @@ Each stage ends with passing tests. BA2–BA5 depend on BA1, and BA3 depends on 
 ## Changelog
 
 - 2026-12-11 — Jeff agreed the doc (draft 2) in chat; recorded in DES-014 C1.
+- 2026-12-15 — Done: Jeff confirmed it's live, released in 4.1.0. Moved to `archive/`.
 
 ## Backlog entry
 
 Moved here from `backlog.md` (DES-014), as it was:
 
 - **Status:** Planned · **Area:** bootcamp (new app) · **Source:** Jeff's request (2026-12-03)
-- **Plan:** `docs/active/DES-012-bootcamp-automation.md` (draft 2, 2026-12-04: Jeff's answers folded in, §5.2 proposals and three open items left): stages BA1 (foundations, session models moved, editable copy, steps migration, fixtures), BA2 (forms), BA3 (applicant emails), BA4 (partner outreach), BA5 (staff pages), BA6 (infra and rollout). Current forms and email texts are in `docs/reference/`.
+- **Plan:** `docs/archive/DES-012-bootcamp-automation.md` (draft 2, 2026-12-04: Jeff's answers folded in, §5.2 proposals and three open items left): stages BA1 (foundations, session models moved, editable copy, steps migration, fixtures), BA2 (forms), BA3 (applicant emails), BA4 (partner outreach), BA5 (staff pages), BA6 (infra and rollout). Current forms and email texts are in `docs/reference/`.
 - **What:** replace the manual Google Docs, Sheets, Forms and Gmail steps of a boot camp cohort. The site emails community partners the announcement and two reminders with the flyer. The site hosts the commitment form and the pre- and post-course surveys, and sends enrollment confirmations (with a calendar invite), pre-course information as the start date approaches, form reminders, and countdown emails that keep applicants warm between signup and the course start. Waitlisted people get a welcome and a check-in every 60 days. The commitment is soft ("No" flags for staff, never blocks), email copy is editable in admin, and JSON fixtures load test applicants and partners into dev and stage.
 - **Notes:** moves `BootCampSession`/`BootCampSeat` and `userprofile/bootcamp.py` into a new `bootcamp` app, and follows the `send_signup_reminders` Cloud Run Job pattern. Partners are the Outreach leads on the Partner step. Changes the 2026-10-20 rule that assigning a session moves people to Send Enrollment Confirmation. Shares a send-and-record helper with DES-006's check-in emails. No self-service for applicants in this iteration (DES-004).
