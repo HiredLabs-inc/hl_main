@@ -1,6 +1,6 @@
 # BUG-052: Boot camp tests fail once their fake-clock logins expire
 
-- **Status:** Triaged · draft 1, 2026-12-22
+- **Status:** Fixing · agreed 2026-12-22
 - **Severity:** Low
 - **Area:** tests (bootcamp)
 - **Reported:** 2026-12-22
@@ -52,11 +52,12 @@ Done while triaging, with Django's clock moved and the boot camp tests run:
 - Unfixed: all pass as of 2026-12-16. The failures above appear as of 2026-12-22, 2026-12-29, 2027-01-07 and 2027-07-10.
 - With step 1 in a scratch copy: all 173 pass as of 2026-12-22, 2026-12-29 and 2027-01-07. As of 2027-07-10 only the `test_forms.py` test fails.
 
-Still to do with the fix:
+With both steps in place:
 
-- Run the boot camp tests as of those dates and 2027-01-13. Step 2 hasn't been tried yet.
-- Run the full CI checks. Other apps' tests haven't been run on later dates.
+- The boot camp tests pass as of 2026-12-22, 2026-12-29, 2027-01-07, 2027-01-13 and 2027-07-10.
+- The full suite, `ruff format`, `ruff check`, the Django checks and the migrations check pass as of 2026-12-22. Other apps' tests haven't been run on later dates.
 
 ## Changelog
 
 - 2026-12-22 — Reported and triaged (draft 1).
+- 2026-12-22 — Agreed; fix underway.
