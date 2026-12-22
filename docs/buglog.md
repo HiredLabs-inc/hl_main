@@ -14,7 +14,7 @@ work is tracked separately in [backlog.md](backlog.md).
 
 **Conventions**
 
-- **IDs:** `BUG-001`, `BUG-002`, … — sequential, never reused. Next free ID: **BUG-052**.
+- **IDs:** `BUG-001`, `BUG-002`, … — sequential, never reused. Next free ID: **BUG-053**.
 - **File names:** `<ID>-<kebab-slug>.md`, e.g. `bugfixes/open/BUG-050-onboarding-empty-profile.md`.
 - **Triaging a report:** copy [`templates/bugfix-template.md`](templates/bugfix-template.md)
   into `bugfixes/open/`, fill it in, and link it from the row (moving the row to *Triaged*).
@@ -43,6 +43,7 @@ work is tracked separately in [backlog.md](backlog.md).
 | ID | Title | Area | Doc | Updated | Status |
 |---|---|---|---|---|---|
 | BUG-050 | Opening the onboarding form saves an empty Profile, so abandoned signups show in People with only an email | userprofile | [BUG-050](bugfixes/open/BUG-050-onboarding-empty-profile.md) | 2026-12-11 | Triaged · draft 1, 2026-12-11 |
+| BUG-052 | Boot camp tests fail once their fake-clock logins expire | tests | [BUG-052](bugfixes/open/BUG-052-expired-test-logins.md) | 2026-12-22 | Triaged · draft 1, 2026-12-22 |
 
 ## Fixing
 
