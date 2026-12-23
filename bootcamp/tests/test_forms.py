@@ -24,6 +24,7 @@ from pipeline.models import Activity, Flow, Step
 from pipeline.tests.test_actions import events
 from pipeline.tests.test_dashboard import person
 
+from .test_schedule import at
 from .test_staff_pages import give_manage_sessions
 
 Kind = FormTemplate.Kind
@@ -454,7 +455,10 @@ class StaffActionsTest(FormTestCase):
         page = self.client.get(reverse("staff_person", args=[self.person.pk]))
         self.assertContains(page, "Check commitment")
         self.assertContains(page, "Make link")  # the surveys aren't requested yet
-        services.set_status(self.enrollment, "withdrawn", self.staff)
+        # Withdrawing is refused once their session has started
+        before_start = at(self.session.start_date - timedelta(days=7))
+        with mock.patch("django.utils.timezone.now", return_value=before_start):
+            services.set_status(self.enrollment, "withdrawn", self.staff)
         self.enrollment.refresh_from_db()
         applicant_forms.add_form_requests([self.enrollment])
         self.assertEqual(
