@@ -175,12 +175,12 @@ M1 and M2 are useful even if nothing else is agreed. M4 can run in parallel with
 None yet.
 
 ### 5.2 Proposed (need agreement)
-- **P1.** Modular monolith plus satellite services (§3.1), not one service per app (§3.8).
-- **P2.** A new `hl-browser` service for PDFs and job search (§3.3), rather than build targets only.
-- **P3.** The browser service runs at min 0 everywhere, including prod.
-- **P4.** Move to `python:3.11-slim` and `uv` with a lock file (§3.2).
-- **P5.** Reusable packages live in `packages/` in this repo first, and move out only when a second project uses them (§3.6).
-- **P6.** `import-linter` joins the CI checks, report-only at first (§3.5).
+- **P1.** Modular monolith plus satellite services (§3.1), not one service per app (§3.8). - Approved
+- **P2.** A new `hl-browser` service for PDFs and job search (§3.3), rather than build targets only. - Approved
+- **P3.** The browser service runs at min 0 everywhere, including prod. - Approved
+- **P4.** Move to `python:3.11-slim` and `uv` with a lock file (§3.2). - Approved
+- **P5.** Reusable packages live in `packages/` in this repo first, and move out only when a second project uses them (§3.6). - Approved
+- **P6.** `import-linter` joins the CI checks, report-only at first (§3.5). - Approved
 
 ## 6. Verification
 - **Size:** `docker images` and `docker history` before and after each of M1–M3. Record in §8.
@@ -193,9 +193,18 @@ None yet.
 
 ## 7. Open items
 1. **Keyword fallback:** remove the in-house analyzer, or keep a pure-Python one (§3.4)?
+**Answer 1**
+- Remove the analyzer. Do not write a replacement, as that is out-of-scope for this effort, set up a pure-Python placeholder script, so that it can be worked on separately. For this effort, simpley return "LLM error - no keywords found."
 2. **Rates:** rewrite `rate_core` without pandas, or keep pandas for now?
+**Answer 2**
+- Rewrite without pandas
 3. **Job scraping:** is `get_jobs_for_participant` still used and working? If it's dead, M3 only needs `/pdf`.
+**Answer 3**
+- I don't understand this question. The functionality of finding jobs for a participant is still needed, so nothing should be
+considered "dead" in this process. If something is found to be non-functional, log a bug according to the project procedures.
 4. **Reuse targets:** which other projects should the packages serve first? This decides whether `hl-agents`, `hl-comms` and the template are worth doing in M6, and whether the packages need to work without allauth.
+**Answer 4**
+- 
 5. **Package licence:** hl_main is GPL-3.0. Should the extracted packages keep GPL, or use a permissive licence so other projects can use them freely?
 
 ## 8. Measurements
