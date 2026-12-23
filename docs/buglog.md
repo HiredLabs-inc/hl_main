@@ -50,7 +50,6 @@ work is tracked separately in [backlog.md](backlog.md).
 
 | ID | Title | Area | Doc | Updated | Status |
 |---|---|---|---|---|---|
-| BUG-052 | Boot camp tests fail once their fake-clock logins expire | tests | [BUG-052](bugfixes/open/BUG-052-expired-test-logins.md) | 2026-12-22 | Fixing · agreed 2026-12-22 |
 
 ## Closed
 
@@ -105,4 +104,5 @@ work is tracked separately in [backlog.md](backlog.md).
 | BUG-048 | "Generate PDF" button on resume preview does nothing | cold_apply | [BUG-048](bugfixes/closed/BUG-048-generate-pdf-button-on-resume-preview.md) | 2026-10-23 | Fixed |
 | BUG-049 | Some generated bullets and rewrites are cut off, because Gemini's thinking uses up the 1024-token output limit | cold_apply | [BUG-049](bugfixes/closed/BUG-049-geminis-thinking-cuts-off-generated-resume.md) | 2026-10-23 | Fixed |
 | BUG-051 | NLTK cold-start hang on stage (formerly hotfix-01) | cold_apply, infra | [BUG-051](bugfixes/closed/BUG-051-nltk-cold-start-hang-on-stage.md) | 2026-10-23 | Fixed |
+| BUG-052 | Boot camp tests fail once their fake-clock logins expire | tests | [BUG-052](bugfixes/closed/BUG-052-expired-test-logins.md) | 2026-12-23 | Fixed |
 | BUG-055 | Five tests fail depending on the clock or the machine's speed | tests | [BUG-055](bugfixes/closed/BUG-055-clock-dependent-tests.md) | 2026-12-23 | Fixed |
