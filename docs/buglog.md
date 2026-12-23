@@ -14,7 +14,7 @@ work is tracked separately in [backlog.md](backlog.md).
 
 **Conventions**
 
-- **IDs:** `BUG-001`, `BUG-002`, … — sequential, never reused. Next free ID: **BUG-053**.
+- **IDs:** `BUG-001`, `BUG-002`, … — sequential, never reused. Next free ID: **BUG-055**.
 - **File names:** `<ID>-<kebab-slug>.md`, e.g. `bugfixes/open/BUG-050-onboarding-empty-profile.md`.
 - **Triaging a report:** copy [`templates/bugfix-template.md`](templates/bugfix-template.md)
   into `bugfixes/open/`, fill it in, and link it from the row (moving the row to *Triaged*).
@@ -37,6 +37,8 @@ work is tracked separately in [backlog.md](backlog.md).
 
 | ID | Title | Area | Doc | Updated | Status |
 |---|---|---|---|---|---|
+| BUG-053 | "Find new jobs" gets Google's "unusual traffic" page instead of job results, and Google now redirects to a newer results page than `cold_apply/jobs.py` expects. Seen from a dev machine; prod not checked | cold_apply | — | 2026-12-23 | Reported · Medium |
+| BUG-054 | Suspected: jobs saved by "Find new jobs" have no company, because the scraper stores it as `company` and `make_job_from_google` reads `company_detail` (`cold_apply/jobs.py`) | cold_apply | — | 2026-12-23 | Reported · Medium |
 
 ## Triaged
 
