@@ -45,7 +45,7 @@ work is tracked separately in [backlog.md](backlog.md).
 | ID | Title | Area | Doc | Updated | Status |
 |---|---|---|---|---|---|
 | BUG-050 | Opening the onboarding form saves an empty Profile, so abandoned signups show in People with only an email | userprofile | [BUG-050](bugfixes/open/BUG-050-onboarding-empty-profile.md) | 2026-12-11 | Triaged · draft 1, 2026-12-11 |
-| BUG-055 | Two boot camp link tests fail when the clock ticks over to the next second mid-test | tests | [BUG-055](bugfixes/open/BUG-055-form-link-test-second-boundary.md) | 2026-12-23 | Triaged · draft 1, 2026-12-23 |
+| BUG-055 | Five tests fail depending on the clock or the machine's speed | tests | [BUG-055](bugfixes/open/BUG-055-clock-dependent-tests.md) | 2026-12-23 | Triaged · draft 2, 2026-12-23 |
 
 ## Fixing
 
