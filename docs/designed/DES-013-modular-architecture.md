@@ -1,20 +1,20 @@
 # DES-013: Modular Architecture and Reusable Packages
 
-- **Status:** Designed · draft 1, 2026-12-04
+- **Status:** Designed · draft 2, 2026-12-23
 - **Area:** whole_site
 - **Created:** 2026-12-04
-- **Updated:** 2026-12-04
-- **Related:** formerly IDEA-013
+- **Updated:** 2026-12-23
+- **Related:** formerly IDEA-013; DES-018 (grpcio), DES-019 (Python under `static/`); BUG-053, BUG-054 (job search)
 
-Branch `docs/idea-013-modular-architecture-design` (from `develop`). Implementation not started.
+Implementation not started.
 
-> **Status:** draft 1, 2026-12-04. Nothing here is agreed. §5 has the proposals that need Jeff's agreement, and §7 has the open items.
+> **Status:** draft 2, 2026-12-23. Jeff approved P1–P6 and answered §7 Q1–Q3 on 2026-12-22 (§5.1). Still open: P7–P10 (§5.2) and Q3–Q5 (§7). The doc as a whole isn't agreed yet.
 
 ## 1. Context
 DES-013: hl_main is "too monolithic." Jeff wants to explore a more modular, microservice architecture. The main goals are smaller images (faster builds, less memory), easier maintenance and easier extension. A secondary goal is to turn parts of the site, such as the login flow, into templates other projects can reuse.
 
 **What's there today:**
-- **One image for everything.** `Dockerfile` builds a single image that runs the web service (`hl-<env>-web`), the worker (`hl-<env>-worker`, `DJANGO_ROLE=worker`) and every Cloud Run job (`hl-<env>-migrate`, `-manage`, `-signup-reminders`). See `infra/TARGET_DESIGN.md` §4 and `infra/cloudbuild/deploy.yaml`.
+- **One image for everything.** `Dockerfile` builds a single image that runs the web service (`hl-<env>-web`), the worker (`hl-<env>-worker`, `DJANGO_ROLE=worker`) and every Cloud Run job (`hl-<env>-migrate`, `-manage`, `-signup-reminders`, `-bootcamp-messages`). See `infra/TARGET_DESIGN.md` §4 and `infra/cloudbuild/deploy.yaml`.
 - **The image is 4.77 GB** (local `hl_main-jeff-django:latest`, 2026-12-04). Its largest layers, from `docker history`:
 
   | Layer | Size | What it is |
@@ -32,31 +32,31 @@ DES-013: hl_main is "too monolithic." Jeff wants to explore a more modular, micr
 
   | Dependency | Used by | Runs on |
   |---|---|---|
-  | Playwright (Chromium) | `resume/pdf.py` `write_html_to_pdf`, called synchronously from `cold_apply/views.py:724` | web |
-  | Playwright (Chromium) | `cold_apply/jobs.py` `get_jobs_for_participant`, queued through Cloud Tasks (`cold_apply/views.py:1134`) | worker |
+  | Playwright (Chromium) | `resume/pdf.py` `write_html_to_pdf`, called synchronously from `tailored_resume_view` in `cold_apply/views.py` | web |
+  | Playwright (Chromium) | `cold_apply/jobs.py` `get_jobs_for_participant`, queued through Cloud Tasks by `find_new_jobs_view`. Probably not working today, see §7 Q3 | worker |
   | Playwright (tests) | `pipeline/tests/test_browser.py`, `cold_apply/tests/test_views.py` | CI and dev only |
   | scikit-learn, nltk, pandas | `cold_apply/static/scripts/keyword_analyzer/` (keywords, now only the fallback when the LLM fails, `cold_apply/keywords.py`) | web and worker |
-  | nltk, pandas | `cold_apply/static/scripts/resume_writer/bullet_weighter.py` (`cold_apply/views.py:587`) | web |
+  | nltk (Porter stemmer), pandas | `cold_apply/static/scripts/resume_writer/bullet_weighter.py` (`weigh_bullets` in `cold_apply/views.py`) | web |
   | pandas | `rates/static/scripts/rate_core/main.py` (`rates/views.py`) | web |
   | ollama | `hlagents/providers/ollama.py` | dev only, since DES-008 |
 - **Python code lives under `static/`.** The analyzer, weighter and rate code sit in `*/static/scripts/`, so `collectstatic` copies them into the public static tree.
-- **Apps import each other in cycles.** Imports between first-party apps (not counting migrations):
+- **Apps import each other in cycles.** Imports between first-party apps, not counting migrations and tests (rechecked 2026-12-23, after DES-012):
 
-  | App | Lines | Imports from |
-  |---|---|---|
-  | userprofile | 5,005 | bootcamp, cold_apply, pipeline, releases, resume |
-  | cold_apply | 5,701 | background_tasks, bootcamp, hlagents, pipeline, rates, resume, userprofile |
-  | pipeline | 5,003 | bootcamp, hlagents, userprofile |
-  | hlagents | 7,393 | background_tasks, pipeline, userprofile |
-  | bootcamp | 1,896 | hlagents, pipeline |
-  | rates | 2,261 | cold_apply, userprofile |
-  | releases | 462 | cold_apply, userprofile |
-  | resume | 565 | none |
-  | background_tasks | 281 | none |
+  | App | Imports from |
+  |---|---|
+  | userprofile | bootcamp, cold_apply, pipeline, resume |
+  | cold_apply | background_tasks, bootcamp, hlagents, pipeline, rates, resume, userprofile |
+  | pipeline | bootcamp, userprofile |
+  | hlagents | background_tasks, pipeline, userprofile |
+  | bootcamp | hlagents, pipeline, userprofile |
+  | rates | userprofile |
+  | releases | userprofile |
+  | resume | none |
+  | background_tasks | none |
 
-  `userprofile` ↔ `cold_apply`, `userprofile` ↔ `pipeline` and `pipeline` ↔ `hlagents` are two-way. No app can be removed, tested or deployed without the rest.
-- **Login and signup** are spread across `userprofile/signup.py`, `turnstile.py`, `guards.py`, `purge.py`, `reminders.py`, `stuck_signups.py`, `volunteers.py`, `hl_main/adapter.py`, the allauth settings in `hl_main/settings/base.py` and `templates/account/`. Some of it is generic (verify email before setting a password, Turnstile and honeypot, resend and change email, purging stuck signups, invites). Some is specific to HiredLabs (service checkboxes, veteran and formerly incarcerated status, DD214 upload). See `docs/archive/DES-015-signup-login-redesign.md` and `signup-services-and-status.md`.
-- **Traffic and budget.** About 15k prod requests a month. Web memory p99 is 9% of 4 GiB, and prod web keeps min 1 instance "because the Playwright image cold-starts slowly" (`infra/TARGET_DESIGN.md` §1 and §3). Budget comes first: Cloud SQL is the largest cost, and no change may raise the bill without a decision.
+  The two-way pairs are `userprofile` ↔ `cold_apply`, `userprofile` ↔ `pipeline`, `userprofile` ↔ `bootcamp` and `pipeline` ↔ `bootcamp`. The last two are new or larger since DES-012. `hlagents` → `pipeline` is now one-way, but it still closes a longer cycle through `bootcamp`. Tests add more: several apps import `cold_apply.tests.factories`.
+- **Login and signup** are spread across `userprofile/signup.py`, `turnstile.py`, `guards.py`, `purge.py`, `reminders.py`, `stuck_signups.py`, `volunteers.py`, `hl_main/adapter.py`, the allauth settings in `hl_main/settings/base.py` and `templates/account/`. Some of it is generic (verify email before setting a password, Turnstile and honeypot, resend and change email, purging stuck signups, invites). Some is specific to HiredLabs (service checkboxes, veteran and formerly incarcerated status, DD214 upload). See `docs/archive/DES-015-signup-login-redesign.md` and `DES-011-signup-services-and-status.md`.
+- **Traffic and budget.** About 15k prod requests a month. Web memory p99 was 9% of 4 GiB, so prod web now has 1 GiB (the prod worker has 2 GiB). Prod web keeps min 1 instance "because the Playwright image cold-starts slowly" (`infra/TARGET_DESIGN.md` §1 and §3). Budget comes first: Cloud SQL is the largest cost, and no change may raise the bill without a decision.
 
 ## 2. Goals
 1. **Smaller images.** The web image has no browsers, no scientific Python and no Node. Target: under 400 MB for web and worker, compared with 4.77 GB now.
@@ -84,12 +84,13 @@ The browser service is the only new one. It has no Django, no database and no se
 
 ### 3.2 Slim the build first (no architecture change)
 Most of the size goes before any service split. In the existing `Dockerfile`:
-- **Base image:** `python:3.11-slim` (Debian) in place of Ubuntu plus deadsnakes. The Python 3.8 install goes, and Python matches `pyproject.toml`'s `target-version = "py311"`. The dev image moves to 3.11 too, so the 3.10 pin in dba115c can be revisited.
+- **Base image:** `python:3.11-slim` (Debian) in place of Ubuntu plus deadsnakes. The Python 3.8 install goes, and the image matches CI, which already runs 3.11. The dev image moves too, and `target-version` in `pyproject.toml` goes from `py310` to `py311` with it. Pin the Debian release in the tag, because `python:3.11-slim` moves between releases (it's Debian 13 today).
+- **Upgrade Playwright with the base image:** the pinned 1.35.0 only knows Debian 11's system packages, so its `--with-deps` install won't work on current Debian (P10).
 - **Multi-stage:** a builder stage installs wheels, and the runtime stage copies only the virtualenv. No compilers, apt caches or Node at runtime. The existing `frontend_builder` stage stays.
 - **Playwright once, Chromium only:** while the browser is still in the main image (until §3.3 lands), install it with `playwright install --with-deps chromium` and drop the Node `npm i playwright` block. That alone saves about 2 GB.
-- **Split requirements:** `requirements/base.txt` (runtime), `requirements/dev.txt` (pytest, factory-boy, requests_mock, debug toolbar, django-extensions, Werkzeug, ollama) and `requirements/browser.txt`. Later, move to `pyproject.toml` dependency groups with a lock file (`uv`), which pins the transitive versions that `requirements.txt` lists by hand today.
+- **Dependency groups with a lock file (`uv`, P4):** runtime dependencies in `pyproject.toml`, and groups for `dev` (pytest, factory-boy, requests_mock, debug toolbar, django-extensions, Werkzeug, ollama, ruff) and `browser` (Playwright). `uv.lock` pins the transitive versions that `requirements.txt` lists by hand today. CI and the `Dockerfile` switch to `uv sync` in the same stage (P9). Runtime versions stay as they are, so the grpcio upgrade remains DES-018.
 - **`.dockerignore`:** add `.git`, `venv`, `media`, `docs`, `**/__pycache__`, `**/tests` (for the runtime image) and `frontend/build` from the host.
-- **Move Python out of `static/`:** `cold_apply/static/scripts/*` and `rates/static/scripts/*` become ordinary modules (`cold_apply/analysis/`, `rates/rate_core/`). They stop being served as static files, and `collectstatic` gets smaller.
+- **Move Python out of `static/`:** `cold_apply/static/scripts/*` and `rates/static/scripts/*` become ordinary modules (`cold_apply/analysis/`, `rates/rate_core/`). They stop being served as static files, and `collectstatic` gets smaller. This is DES-019, so M1 closes it.
 
 Expected result with Chromium still inside: about 1.3 GB. Without it (after §3.3): about 300–400 MB, or less if §3.4 removes the scientific stack.
 
@@ -98,7 +99,7 @@ A small Python service (Starlette or plain `aiohttp`, no Django) on the official
 
 **Endpoints (internal ingress, OIDC-authenticated like the worker):**
 - `POST /pdf`: body `{html, base_url, options}` → `application/pdf`. Replaces `resume/pdf.py` `write_html_to_pdf`. The resume templates use static CSS, so the call either sends inlined CSS or a `base_url` the service can reach (the public static URL or CDN).
-- `POST /jobs/search`: body `{query, location, cookies?, limit}` → JSON list of listings. The scraping steps in `cold_apply/jobs.py` move here. The Django side keeps the database writes (`Job`, `JobSearch`) and stays on the worker.
+- `POST /jobs/search`: body `{query, location, cookies?, limit}` → JSON list of listings. The scraping steps in `cold_apply/jobs.py` move here. The Django side keeps the database writes (`Job`, `JobSearch`) and stays on the worker. Whether this endpoint is needed depends on §7 Q3.
 
 **On the Django side:** a thin client, `hl_main/browser.py`, posts to `settings.BROWSER_URL` with an ID token for the service account, as `background_tasks/queue.py` does for Cloud Tasks. In dev, docker-compose runs a `browser` service. Tests mock the client, and the browser tests (`pipeline/tests/test_browser.py`) run in a CI image that keeps Playwright.
 
@@ -106,9 +107,13 @@ A small Python service (Starlette or plain `aiohttp`, no Django) on the official
 
 ### 3.4 The scientific stack (sklearn, scipy, nltk, pandas)
 Three callers use it (§1), all on web, and none at a scale that needs numpy:
-- **Keyword analyzer:** since DES-007 effort K it's only the fallback when the LLM fails. Proposed: remove it and let the fallback be "no keywords, try again", or keep a pure-Python n-gram counter (no sklearn). Removing it drops scikit-learn, scipy and joblib.
-- **Bullet weighter:** uses nltk stopwords and pandas. Proposed: a fixed stopword list in the module and plain Python. Drops nltk and the image's `nltk_data`.
-- **Rate core:** uses pandas. Proposed: rewrite in plain Python with the same tests, or keep pandas (about 60 MB with numpy) if the rewrite is risky. §7 Q2.
+- **Keyword analyzer** (decided, §7 Q1): remove it. A small pure-Python placeholder takes its place in `cold_apply/analysis/`, takes the job description and returns no keywords, so a real fallback can be written there later. The user sees "LLM error - no keywords found." Drops scikit-learn, scipy and joblib. What follows from that:
+  - **The message is shown, not saved (P7).** `KeywordAnalysis` rows feed bullet weighting and the resume prompts, so a saved message would be treated as keywords.
+  - **The page must not retry by itself (P7).** `partials/job_keywords.html` asks for keywords on load whenever there are none, and the reply is the same partial. With an empty fallback it would call the LLM over and over, each call counting toward the daily cost cap. The failed state needs its own markup with a "Try again" button.
+  - **Resumes still work without keywords,** but every bullet weighs 0, so bullets are no longer ordered by how well they match the job.
+  - `manage.py keywords_compare` compares the analyzer with the LLM, so it's removed too.
+- **Bullet weighter:** uses NLTK's Porter stemmer (not its stopwords, as draft 1 said) and pandas. Proposed: plain Python in place of pandas, and a copy of NLTK's stemmer in the module, so weights don't change (P8). Drops nltk and the image's `nltk_data`.
+- **Rate core** (decided, §7 Q2): rewrite without pandas, which it only uses to build a small JSON object. No test that runs covers the calculation: `test_zones.py` is written for pytest, and CI uses Django's test runner. So first add tests that record today's results, then rewrite.
 
 If any of these must keep heavy libraries, it moves to the worker behind a task, not to a new service.
 
@@ -126,6 +131,7 @@ Layers, lowest first. An app may import only from its own layer or below:
 How the cycles break:
 - **Upward calls become signals or registries.** For example, `userprofile` shouldn't import `cold_apply` to build the person page. The person page moves to layer 4, or each domain app registers a panel through a small registry (`pipeline.registry.person_panels`).
 - **Each app exposes `services.py` as its public API.** Other apps import services, not views or another app's forms.
+- **`pipeline` → `bootcamp`** (new with DES-012: the dashboard and step actions import boot camp code): `bootcamp` registers its dashboard panel and actions with `pipeline` instead.
 - **`hlagents` → `pipeline`:** the agent tools that touch enrollments register themselves from `pipeline`, so `hlagents` stays a generic agent layer (which also makes it reusable, §3.6).
 - **Enforcement:** add `import-linter` with a `layers` contract to the CI checks (`feature/ci-checks`). Start it in report-only mode, list the known breaks, and turn it on once they're fixed.
 
@@ -137,7 +143,7 @@ Extract in this order, by value and by how cleanly each one can be separated:
 | `hl-accounts` (login and signup) | `userprofile/signup.py`, `turnstile.py`, `guards.py`, `purge.py`, `reminders.py`, `stuck_signups.py`, `volunteers.py` (invites), `hl_main/adapter.py`, `templates/account/` | Verify email before setting a password, Turnstile and honeypot, resend and change email, stuck-signup purge and reminders, role invites, allauth settings, overridable templates | `ACCOUNTS_SIGNUP_FORM` (extra fields: services, status), a `signup_completed` signal (HiredLabs hooks DD214 review and enrollment here), `ACCOUNTS_INVITE_ROLES` |
 | `hl-tasks` | `background_tasks` | `Task` model, `queue_task`, OIDC checks, the local `send_task_request` command | Worker URL and service account from settings |
 | `hl-agents` | `hlagents` providers and tools | Provider layer (Gemini, Ollama), tool calls, task settings | Tools registered by the host project (§3.5) |
-| `hl-comms` | The send-and-record helper planned in DES-012 and DES-006 | Editable email copy in admin, send and record, ICS invites | Message keys registered per app |
+| `hl-comms` | `pipeline/mail.py` (send and record) and the email copy, messages and invites in `bootcamp`, all built in DES-012 | Editable email copy in admin, send and record, ICS invites | Message keys registered per app |
 | Project template | `hl_main/settings/cloud.py`, `cloudrun.py`, `gcs.py`, `Dockerfile`, `infra/terraform/modules/hl-env`, `infra/cloudbuild/deploy.yaml`, the Tailwind base templates | A new Django project on Cloud Run with the same layout, keyless auth and deploy pipeline | Answers to the template's questions (project ID, region, service names) |
 
 **Where they live:** first as a `packages/` folder in this repo (a `uv` workspace), each with its own `pyproject.toml`, tests and `apps.py`. hl_main installs them in editable mode, so nothing changes for deploys. Once a second project uses one, move it to its own repo and publish it to an Artifact Registry Python repository (§5 P5). The project template uses `copier`, so projects made from it can pull later template updates.
@@ -152,39 +158,46 @@ Extract in this order, by value and by how cleanly each one can be separated:
 
 ### 3.8 Alternatives considered
 - **Many Django services, one per app, each with its own database.** Rejected. The apps share `User`, `Enrollment` and `Activity` through foreign keys, and the cycles in §1 mean every split would need cross-service calls for simple pages. Separate databases would at least double the largest cost (Cloud SQL). Traffic is about 15k requests a month, so independent scaling buys nothing. This can be revisited if one app's load or team grows apart from the rest.
-- **One image, split only by build target** (web without browser, worker with it). Simpler: no new service. But the web service still needs Chromium for resume PDFs, unless PDFs move behind a task, which makes downloads asynchronous for staff. It also keeps the browser in a Django image. A fallback if §5 P2 isn't agreed.
+- **One image, split only by build target** (web without browser, worker with it). Simpler: no new service. But the web service still needs Chromium for resume PDFs, unless PDFs move behind a task, which makes downloads asynchronous for staff. It also keeps the browser in a Django image. Not needed now that P2 is approved (§5.1).
 - **A hosted PDF API** (Gotenberg, a paid service). Gotenberg is a reasonable off-the-shelf option for `/pdf`, but job scraping still needs a browser of our own, so one service for both is simpler.
 - **WeasyPrint for PDFs.** No browser, but it renders CSS differently from Chromium, so all resume templates would need checking. Can be revisited for `/pdf` only.
 
 ## 4. Stages (one branch per stage, from `develop`)
 | Stage | Branch | What | Done when |
 |---|---|---|---|
-| **M0** Baseline | `feature/idea-013-m0-baseline` | Record image size, build time, cold start and memory for web and worker on stage. Add a CI step that prints the image size | Numbers recorded in §8 of this doc |
-| **M1** Slim image | `feature/idea-013-m1-slim-image` | §3.2: slim base, multi-stage, Chromium once, split requirements, `.dockerignore`, Python out of `static/` | Image about 1.3 GB, all tests pass, stage deploy works |
-| **M2** Scientific stack | `feature/idea-013-m2-sci-stack` | §3.4, per Jeff's answers to §7 Q1–Q2 | sklearn, scipy, nltk (and pandas if agreed) gone from `base.txt` |
-| **M3** Browser service | `feature/idea-013-m3-browser` | §3.3 and §3.7: `browser/` service, Django client, compose service, Terraform, Cloud Build | Web image under 400 MB, PDFs and job search work on stage |
-| **M4** Boundaries | `feature/idea-013-m4-boundaries` | §3.5: layers, registries, `services.py` APIs, `import-linter` in CI | No cycles, contract enforced in CI |
-| **M5** `hl-accounts` and `hl-tasks` | `feature/idea-013-m5-packages` | §3.6, first two packages in `packages/` | hl_main runs on the packages, with no change in behaviour |
-| **M6** Project template | `feature/idea-013-m6-template` | §3.6 copier template, plus `hl-agents` and `hl-comms` if wanted | A new sample project builds and deploys to a scratch project |
+| **M0** Baseline | `feature/DES-013-m0-baseline` | Record image size, build time, cold start and memory for web and worker on stage. Add a CI step that prints the image size | Numbers recorded in §8 of this doc |
+| **M1** Slim image | `feature/DES-013-m1-slim-image` | §3.2: slim base, multi-stage, Chromium once, Playwright upgrade, `uv` and lock file, `.dockerignore`, Python out of `static/` | Image about 1.3 GB, all tests pass, stage deploy works |
+| **M2** Scientific stack | `feature/DES-013-m2-sci-stack` | §3.4: placeholder for the keyword analyzer, bullet weighter and rate core in plain Python | sklearn, scipy, nltk, pandas and numpy gone from the runtime dependencies. Rates and bullet weights match today's |
+| **M3** Browser service | `feature/DES-013-m3-browser` | §3.3 and §3.7: `browser/` service, Django client, compose service, Terraform, Cloud Build | Web image under 400 MB, PDFs work on stage, and so does job search if it stays in the browser (§7 Q3) |
+| **M4** Boundaries | `feature/DES-013-m4-boundaries` | §3.5: layers, registries, `services.py` APIs, `import-linter` in CI | No cycles, contract enforced in CI |
+| **M5** `hl-accounts` and `hl-tasks` | `feature/DES-013-m5-packages` | §3.6, first two packages in `packages/` | hl_main runs on the packages, with no change in behaviour |
+| **M6** Project template | `feature/DES-013-m6-template` | §3.6 copier template, plus `hl-agents` and `hl-comms` if wanted | A new sample project builds and deploys to a scratch project |
 
-M1 and M2 are useful even if nothing else is agreed. M4 can run in parallel with M3. M5 depends on M4, because `accounts` can't be extracted while `userprofile` imports `cold_apply`. DES-012 adds code in the meantime, so M4 should follow its BA stages, or at least BA1 to BA3.
+M1 and M2 are useful even if nothing else is agreed. M4 can run in parallel with M3. M5 depends on M4, because `accounts` can't be extracted while `userprofile` imports `cold_apply`. DES-012 is done, so M4 no longer has to wait for it.
 
 ## 5. Decisions
 
 ### 5.1 Decided by Jeff
-None yet.
+Approved 2026-12-22:
+- **P1.** Modular monolith plus satellite services (§3.1), not one service per app (§3.8).
+- **P2.** A new `hl-browser` service for PDFs and job search (§3.3), rather than build targets only.
+- **P3.** The browser service runs at min 0 everywhere, including prod.
+- **P4.** Move to `python:3.11-slim` and `uv` with a lock file (§3.2).
+- **P5.** Reusable packages live in `packages/` in this repo first, and move out only when a second project uses them (§3.6).
+- **P6.** `import-linter` joins the CI checks, report-only at first (§3.5).
+- **Q1.** Remove the keyword analyzer and leave a placeholder (§3.4).
+- **Q2.** Rewrite `rate_core` without pandas (§3.4).
+- **Q3, in part.** Finding jobs for a participant is still needed and stays (§7 Q3).
 
 ### 5.2 Proposed (need agreement)
-- **P1.** Modular monolith plus satellite services (§3.1), not one service per app (§3.8). - Approved
-- **P2.** A new `hl-browser` service for PDFs and job search (§3.3), rather than build targets only. - Approved
-- **P3.** The browser service runs at min 0 everywhere, including prod. - Approved
-- **P4.** Move to `python:3.11-slim` and `uv` with a lock file (§3.2). - Approved
-- **P5.** Reusable packages live in `packages/` in this repo first, and move out only when a second project uses them (§3.6). - Approved
-- **P6.** `import-linter` joins the CI checks, report-only at first (§3.5). - Approved
+- **P7.** When keywords fail, show "LLM error - no keywords found." with a "Try again" button. Save nothing and don't retry automatically (§3.4). A job with no description never reaches the LLM, so it says "This job has no description, so there are no keywords." instead.
+- **P8.** Copy NLTK's Porter stemmer (one file, Apache 2.0, which GPL-3.0 allows) into the bullet weighter, so bullets keep the same weights (§3.4).
+- **P9.** Go straight to `uv` in M1, and skip draft 1's interim `requirements/*.txt` split (§3.2).
+- **P10.** Upgrade Playwright in M1, together with the base image, and compare resume PDFs before and after, since Chromium changes too (§3.2).
 
 ## 6. Verification
 - **Size:** `docker images` and `docker history` before and after each of M1–M3. Record in §8.
-- **Behaviour:** the full test suite after each stage. For M3, compare a resume PDF from the old and new path page by page (same templates, same data), and run a job search on stage.
+- **Behaviour:** the full test suite after each stage. For M1 (new Chromium) and M3 (new path), compare resume PDFs before and after page by page (same templates, same data). For M3, also run a job search on stage.
 - **Memory and cold start:** Cloud Run metrics on stage (memory p99, startup latency) before and after, at the same min-instance settings.
 - **Boundaries:** `lint-imports` passes in CI. `python -X importtime` on web startup shows no `playwright`, `sklearn` or `nltk`.
 - **Packages:** each package's own tests pass on its own, and hl_main's signup and login tests pass unchanged.
@@ -202,10 +215,26 @@ None yet.
 **Answer 3**
 - I don't understand this question. The functionality of finding jobs for a participant is still needed, so nothing should be
 considered "dead" in this process. If something is found to be non-functional, log a bug according to the project procedures.
+
+   **Follow-up (2026-12-23).** Understood: the feature stays. The question was whether it works, because `hl-browser` would take over its code. It's what runs when someone submits "Find new jobs", and it reads Google's job results page with a hidden browser. Two bugs are logged:
+   - **BUG-053:** a test search from a dev machine got Google's "unusual traffic" check instead of jobs. Google also redirected to a newer results page than the code was written for. Prod hasn't been checked.
+   - **BUG-054:** from reading the code, jobs that are found are saved without their company name.
+
+   **Question: where should job listings come from?**
+   - **(a) A jobs API or search service (recommended).** Doesn't depend on Google's page layout or its bot check. It may cost money, so the provider and price would need a decision (§2 goal 6). `hl-browser` would then only need `/pdf`.
+   - **(b) Keep reading Google's page,** moved to `hl-browser` and updated for the new layout. No fee, but it breaks whenever the page changes, and Google may keep blocking it.
+
+   M0–M2 don't depend on this answer. M3 can't finish without it, because the web image can't drop Playwright while `cold_apply/jobs.py` imports it.
 4. **Reuse targets:** which other projects should the packages serve first? This decides whether `hl-agents`, `hl-comms` and the template are worth doing in M6, and whether the packages need to work without allauth.
 **Answer 4**
 - 
+
+   **Clarification (2026-12-23).** The answer was left blank. Put more simply: is there a specific second project, existing or planned, that would use the login flow or the other parts? If so, which one, and does it use Django with allauth?
+   **Suggested default if there isn't one yet:** do M5, require allauth, and hold M6 until there is a second project. M0–M4 don't depend on this.
 5. **Package licence:** hl_main is GPL-3.0. Should the extracted packages keep GPL, or use a permissive licence so other projects can use them freely?
+
+   **Clarification (2026-12-23).** GPL means that another project which includes a package and is distributed must be GPL too. A permissive licence (MIT, Apache 2.0) doesn't require that. Changing it needs the agreement of everyone whose code is in the package, and the login files and `background_tasks` have commits from another contributor besides Jeff.
+   **Suggested default:** keep GPL-3.0 while the packages live in this repo, and decide again when one moves out (P5). Needed before M5 at the latest.
 
 ## 8. Measurements
 To be filled in by M0.
