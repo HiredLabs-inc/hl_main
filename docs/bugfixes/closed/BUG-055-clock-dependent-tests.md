@@ -1,11 +1,13 @@
 # BUG-055: Tests that fail depending on the clock or the machine's speed
 
-- **Status:** Fixing · agreed 2026-12-23
+- **Status:** Fixed · agreed 2026-12-23
 - **Severity:** Low
 - **Area:** tests (bootcamp, hlagents)
 - **Reported:** 2026-12-23
 - **Updated:** 2026-12-23
 - **Related:** BUG-052 (tests that failed after certain dates). Found in CI on PR #90, which didn't cause it
+- **Commit:** 42f7f7a, merged into develop in 5ccb7b3 (PR #91)
+- **Release:** not yet released; the release after 4.1.0
 
 ## Symptoms
 
@@ -75,3 +77,4 @@ Done while triaging, in a scratch copy. The suite has 886 tests.
 - 2026-12-23 — Reported and triaged (draft 1).
 - 2026-12-23 — Draft 2: checked the whole suite at Jeff's request; three more tests added.
 - 2026-12-23 — Agreed; fix underway.
+- 2026-12-23 — Fixed in PR #91.

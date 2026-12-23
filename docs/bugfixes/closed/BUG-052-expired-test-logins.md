@@ -1,11 +1,13 @@
 # BUG-052: Boot camp tests fail once their fake-clock logins expire
 
-- **Status:** Fixing · agreed 2026-12-22
+- **Status:** Fixed · agreed 2026-12-22
 - **Severity:** Low
 - **Area:** tests (bootcamp)
 - **Reported:** 2026-12-22
-- **Updated:** 2026-12-22
-- **Related:** Found while reviewing PR #87, which didn't cause it
+- **Updated:** 2026-12-23
+- **Related:** Found while reviewing PR #87, which didn't cause it. BUG-055 (other clock-dependent tests)
+- **Commit:** a5d1904, merged into develop in 848faa0 (PR #89)
+- **Release:** not yet released; the release after 4.1.0
 
 ## Symptoms
 
@@ -61,3 +63,5 @@ With both steps in place:
 
 - 2026-12-22 — Reported and triaged (draft 1).
 - 2026-12-22 — Agreed; fix underway.
+- 2026-12-22 — Fixed in PR #89.
+- 2026-12-23 — The other apps' tests were run on later dates for BUG-055. No date-related failures were left.
