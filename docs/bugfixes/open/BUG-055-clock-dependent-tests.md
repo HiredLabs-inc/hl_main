@@ -1,6 +1,6 @@
 # BUG-055: Tests that fail depending on the clock or the machine's speed
 
-- **Status:** Triaged · draft 2, 2026-12-23
+- **Status:** Fixing · agreed 2026-12-23
 - **Severity:** Low
 - **Area:** tests (bootcamp, hlagents)
 - **Reported:** 2026-12-23
@@ -74,3 +74,4 @@ Done while triaging, in a scratch copy. The suite has 886 tests.
 
 - 2026-12-23 — Reported and triaged (draft 1).
 - 2026-12-23 — Draft 2: checked the whole suite at Jeff's request; three more tests added.
+- 2026-12-23 — Agreed; fix underway.

@@ -1,3 +1,4 @@
+import re
 from datetime import date, timedelta
 from unittest import mock
 
@@ -356,8 +357,8 @@ class StaffActionsTest(FormTestCase):
             message.subject,
             "Confirm your seat: boot camp starts Tuesday, January 12, 2027",
         )
-        token = applicant_forms.make_token(self.form_request)
-        self.assertIn(f"/bootcamp/form/{token}/", message.body)
+        token = re.search(r"/bootcamp/form/([^/]+)/", message.body).group(1)
+        self.assertEqual(applicant_forms.read_token(token), (self.form_request, False))
         self.assertTrue(message.body.startswith("Hi Pat,"))
         self.form_request.refresh_from_db()
         self.assertIsNotNone(self.form_request.sent_at)
