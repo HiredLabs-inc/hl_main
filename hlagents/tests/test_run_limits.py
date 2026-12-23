@@ -1,7 +1,7 @@
 """Run time limits, Stop and stuck runs."""
 
 import json
-import time
+import threading
 from datetime import timedelta
 from unittest import mock
 
@@ -29,13 +29,15 @@ from hlagents.tests.test_gemini import function_call, gemini_response
 from hlagents.tests.test_loop import SEARCH_RESULTS
 
 
-class SlowProvider(FakeProvider):
-    def __init__(self, seconds, *replies):
+class StuckProvider(FakeProvider):
+    """Doesn't answer until released."""
+
+    def __init__(self, *replies):
         super().__init__(*replies)
-        self.seconds = seconds
+        self.release = threading.Event()
 
     def chat(self, *args, **kwargs):
-        time.sleep(self.seconds)
+        self.release.wait()
         return super().chat(*args, **kwargs)
 
 
@@ -48,12 +50,13 @@ class CallWithLimitTest(TestCase):
         self.assertEqual(call_with_limit(lambda: "hi", 5), "hi")
 
     def test_raises_at_the_limit_without_waiting_for_the_call(self):
-        started = time.monotonic()
+        # The call only ends after call_with_limit has returned
+        release = threading.Event()
+        self.addCleanup(release.set)
         with self.assertRaisesMessage(
             ProviderError, "gemini-test didn't answer within 0.1 s."
         ):
-            call_with_limit(lambda: time.sleep(1), 0.1, "gemini-test")
-        self.assertLess(time.monotonic() - started, 0.5)
+            call_with_limit(release.wait, 0.1, "gemini-test")
 
     def test_the_calls_own_errors_pass_through(self):
         with self.assertRaises(ConnectionError):
@@ -65,8 +68,10 @@ class TimeLimitTest(TestCase):
     @override_settings(HLAGENTS_CALL_TIME_LIMIT=0.1)
     def test_a_slow_call_fails_the_run_and_it_can_take_a_follow_up(self, search):
         run = make_run()
+        provider = StuckProvider(answer([]))
+        self.addCleanup(provider.release.set)
         with self.assertLogs("hlagents.loop", "ERROR"):
-            run_agent(run, SlowProvider(1, answer([])))
+            run_agent(run, provider)
 
         run.refresh_from_db()
         self.assertEqual(run.status, AgentRun.Status.FAILED)
@@ -75,13 +80,15 @@ class TimeLimitTest(TestCase):
 
     @override_settings(HLAGENTS_CALL_TIME_LIMIT=120, HLAGENTS_RUN_TIME_LIMIT=30)
     def test_the_call_limit_is_the_time_left_in_the_run(self, search):
-        with mock.patch(
-            "hlagents.loop.call_with_limit",
-            side_effect=lambda func, seconds, model: func(),
-        ) as limit:
+        with (
+            mock.patch("hlagents.loop.time.monotonic", return_value=1000),
+            mock.patch(
+                "hlagents.loop.call_with_limit",
+                side_effect=lambda func, seconds, model: func(),
+            ) as limit,
+        ):
             run_agent(make_run(), FakeProvider(answer([])))
-        seconds = limit.call_args.args[1]
-        self.assertTrue(29 < seconds <= 30, seconds)
+        self.assertEqual(limit.call_args.args[1], 30)
 
     @override_settings(HLAGENTS_CALL_TIME_LIMIT=5)
     def test_the_call_limit_applies_when_the_run_has_more_time(self, search):

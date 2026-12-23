@@ -1,3 +1,4 @@
+import re
 import shutil
 import smtplib
 import tempfile
@@ -141,9 +142,10 @@ class RecipientTest(PartnerTestCase):
                 )
             ],
         )
-        link = partners.unsubscribe_link(lead)
-        self.assertIn("/bootcamp/partners/unsubscribe/", link)
-        self.assertIn(f"Unsubscribe: {link}", email.body)
+        link, token = re.search(
+            r"Unsubscribe: (\S+/bootcamp/partners/unsubscribe/([^/\s]+)/)", email.body
+        ).groups()
+        self.assertEqual(partners.read_unsubscribe_token(token), lead)
         html = email.alternatives[0][0]
         self.assertIn(f'href="{link}"', html)
         self.assertIn(reverse("custom_account_signup"), email.body)
