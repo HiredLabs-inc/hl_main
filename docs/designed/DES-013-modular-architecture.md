@@ -190,10 +190,10 @@ Approved 2026-12-22:
 - **Q3, in part.** Finding jobs for a participant is still needed and stays (§7 Q3).
 
 ### 5.2 Proposed (need agreement)
-- **P7.** When keywords fail, show "LLM error - no keywords found." with a "Try again" button. Save nothing and don't retry automatically (§3.4). A job with no description never reaches the LLM, so it says "This job has no description, so there are no keywords." instead.
-- **P8.** Copy NLTK's Porter stemmer (one file, Apache 2.0, which GPL-3.0 allows) into the bullet weighter, so bullets keep the same weights (§3.4).
-- **P9.** Go straight to `uv` in M1, and skip draft 1's interim `requirements/*.txt` split (§3.2).
-- **P10.** Upgrade Playwright in M1, together with the base image, and compare resume PDFs before and after, since Chromium changes too (§3.2).
+- **P7.** When keywords fail, show "LLM error - no keywords found." with a "Try again" button. Save nothing and don't retry automatically (§3.4). A job with no description never reaches the LLM, so it says "This job has no description, so there are no keywords." instead. - APPROVED
+- **P8.** Copy NLTK's Porter stemmer (one file, Apache 2.0, which GPL-3.0 allows) into the bullet weighter, so bullets keep the same weights (§3.4). - APPROVED
+- **P9.** Go straight to `uv` in M1, and skip draft 1's interim `requirements/*.txt` split (§3.2). - APPROVED
+- **P10.** Upgrade Playwright in M1, together with the base image, and compare resume PDFs before and after, since Chromium changes too (§3.2). - APPROVED
 
 ## 6. Verification
 - **Size:** `docker images` and `docker history` before and after each of M1–M3. Record in §8.
@@ -231,10 +231,13 @@ considered "dead" in this process. If something is found to be non-functional, l
 
    **Clarification (2026-12-23).** The answer was left blank. Put more simply: is there a specific second project, existing or planned, that would use the login flow or the other parts? If so, which one, and does it use Django with allauth?
    **Suggested default if there isn't one yet:** do M5, require allauth, and hold M6 until there is a second project. M0–M4 don't depend on this.
-5. **Package licence:** hl_main is GPL-3.0. Should the extracted packages keep GPL, or use a permissive licence so other projects can use them freely?
+- **Answer** a major goal of this effort is to make an easily-repeatable project template. Making the template with defaults (e.g. Django with allauth) is exactly what we should be doing with this effort, regardless of other projects. The idea is to make a template ANYONE can use, but it will be opinionated to a certain degree and use some default settings. 
+   5. **Package licence:** hl_main is GPL-3.0. Should the extracted packages keep GPL, or use a permissive licence so other projects can use them freely?
+  - **Answer** Use a permissive license now. The change is agreed. It was intended to be permissive in the first place, and was set to GPL-3.0 out of lack of understanding. Anyone who worked on the project knows it was intended to be fully open and accessible. 
 
-   **Clarification (2026-12-23).** GPL means that another project which includes a package and is distributed must be GPL too. A permissive licence (MIT, Apache 2.0) doesn't require that. Changing it needs the agreement of everyone whose code is in the package, and the login files and `background_tasks` have commits from another contributor besides Jeff.
-   **Suggested default:** keep GPL-3.0 while the packages live in this repo, and decide again when one moves out (P5). Needed before M5 at the latest.
+         **Clarification (2026-12-23).** GPL means that another project which includes a package and is distributed must be GPL too. A permissive licence (MIT, Apache 2.0) doesn't require that. Changing it needs the agreement of everyone whose code is in the package, and the login files and `background_tasks` have commits from another contributor besides Jeff.
+         **Suggested default:** keep GPL-3.0 while the packages live in this repo, and decide again when one moves out (P5). Needed before M5 at the latest.
+  - 
 
 ## 8. Measurements
 To be filled in by M0.
