@@ -93,4 +93,4 @@ safely. ruff is installed in the dev image only (`requirements-dev.txt`).
 
 [![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg)](code_of_conduct.md)
 ## License
-[GPL-3.0 license](https://www.gnu.org/licenses/gpl-3.0.en.html)_
+[MIT License](LICENSE)
