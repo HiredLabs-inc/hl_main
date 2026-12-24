@@ -1,14 +1,14 @@
 # DES-013: Modular Architecture and Reusable Packages
 
-- **Status:** Designed · draft 3, 2026-12-24
+- **Status:** In Progress · agreed 2026-12-24
 - **Area:** whole_site
 - **Created:** 2026-12-04
 - **Updated:** 2026-12-24
 - **Related:** formerly IDEA-013; DES-018 (grpcio), DES-019 (Python under `static/`); BUG-053, BUG-054 (job search)
 
-Implementation not started.
+Stage ML is done (7022467, 2026-12-24). M0 is in review.
 
-> **Status:** draft 3, 2026-12-24. Jeff has approved P1–P10 and answered every question in §7 (§5.1). Nothing is open. The doc as a whole isn't marked agreed yet.
+> **Status:** agreed 2026-12-24 by Jeff, in chat. P1–P10 and every question in §7 are settled (§5.1).
 
 ## 1. Context
 DES-013: hl_main is "too monolithic." Jeff wants to explore a more modular, microservice architecture. The main goals are smaller images (faster builds, less memory), easier maintenance and easier extension. An equally important goal is a repeatable project template, with reusable parts such as the login flow, that anyone can start a new project from.
@@ -239,19 +239,40 @@ considered "dead" in this process. If something is found to be non-functional, l
 **Answer 4**
 - A major goal of this effort is to make an easily-repeatable project template. Making the template with defaults (e.g. Django with allauth) is exactly what we should be doing with this effort, regardless of other projects. The idea is to make a template ANYONE can use, but it will be opinionated to a certain degree and use some default settings.
 - **Where packages live (2026-12-24, in chat):** keep them in `packages/`.
-5. **Package licence:** hl_main is GPL-3.0. Should the extracted packages keep GPL, or use a permissive licence so other projects can use them freely?
+5. **Package licence:** hl_main was GPL-3.0 when this was asked. Should the extracted packages keep GPL, or use a permissive licence so other projects can use them freely?
 **Answer 5**
 - Use a permissive license now. The change is agreed. It was intended to be permissive in the first place, and was set to GPL-3.0 out of lack of understanding. Anyone who worked on the project knows it was intended to be fully open and accessible.
 - **Which one (2026-12-24, in chat):** MIT.
 
 ## 8. Measurements
-To be filled in by M0.
+
+### M0 baseline (2026-12-24, develop at b46d5c5)
+
+Web and worker run the same image, so image and local figures cover both.
+
+| Measure | Value | How |
+|---|---|---|
+| Image size | 4.63 GB | `docker image inspect`, runtime build from a clean checkout |
+| Image size in CI | about 4.95 GB (2.1 GB compressed) | Sum of layers in the `image-size` job. Higher than local because the checkout includes `.git` and Docker there counts disk blocks. Compare CI with CI |
+| Build time, no cache | 5 min 51 s | Local, `docker build --no-cache` |
+| Build step on stage | 75–83 s cached, 361–449 s when layers rebuild | Last 8 Cloud Build runs |
+| Pull cache + push on stage | 102–326 s per deploy | Same runs |
+| Start to first page, local | 2.16–2.39 s | 5 runs, 1 CPU and 1 GiB, `/tos/`, image already on disk |
+| Memory after first page, local | 174 MiB | Same runs, `docker stats` |
+| Container startup on stage, web | p50 0.83 s, p99 4.3 s | Cloud Run `startup_latencies`, 30 days |
+| Container startup on stage, worker | p50 0.80 s, p99 4.9 s | Same, only 8 starts |
+| Memory on stage, web | p50 27%, p99 32% of 1 GiB | Cloud Run `memory/utilizations`, 30 days |
+| Memory on stage, worker | p50 11%, p99 30% of 1 GiB | Same |
+
+Cloud Run's startup figure ends when gunicorn opens its port, which is before Django loads. The local start to first page includes that load, so use it to compare stages. Stage request latency isn't usable: its database is usually stopped, so requests wait for the connection to time out.
+
+Largest layers: Node Playwright browsers 1.81 GB, Python Playwright browsers 955 MB, apt and Python 3.8 585 MB, pip packages 561 MB, `collectstatic` 250 MB, Node 181 MB, `COPY . .` 126 MB (a clean checkout, so without `.git`).
 
 ## Backlog entry
 
 Moved here from `backlog.md` (DES-014), as it was:
 
 - **Status:** Planned · **Area:** whole_site (infra, all apps) · **Source:** Jeff's request (2026-12-04)
-- **Plan:** `docs/designed/DES-013-modular-architecture.md` (draft 1, 2026-12-04, not agreed): stages M0 (baseline), M1 (slim image), M2 (scientific stack), M3 (browser service), M4 (app boundaries), M5 (`hl-accounts` and `hl-tasks` packages), M6 (project template). Proposals in §5.2 and open items in §7.
+- **Plan:** `docs/active/DES-013-modular-architecture.md` (draft 1, 2026-12-04, not agreed): stages M0 (baseline), M1 (slim image), M2 (scientific stack), M3 (browser service), M4 (app boundaries), M5 (`hl-accounts` and `hl-tasks` packages), M6 (project template). Proposals in §5.2 and open items in §7.
 - **What:** make hl_main more modular to cut image size and memory and to make it easier to maintain and extend. Turn sections other projects could use, such as the login flow, into reusable packages and a project template.
 - **Notes:** the single image is 4.77 GB, and about 2.8 GB of it is Playwright browsers installed twice (Node and Python). Only Chromium is used, for resume PDFs and job scraping. The design keeps one Django codebase and one database (a modular monolith), and adds one new service, `hl-browser`, with no database. The apps import each other in cycles (`userprofile` ↔ `cold_apply`, `userprofile` ↔ `pipeline`, `pipeline` ↔ `hlagents`), and those have to break before the login flow can be extracted. M4 should follow DES-012's BA stages.
