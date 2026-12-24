@@ -1,17 +1,17 @@
 # DES-013: Modular Architecture and Reusable Packages
 
-- **Status:** Designed · draft 2, 2026-12-23
+- **Status:** Designed · draft 3, 2026-12-24
 - **Area:** whole_site
 - **Created:** 2026-12-04
-- **Updated:** 2026-12-23
+- **Updated:** 2026-12-24
 - **Related:** formerly IDEA-013; DES-018 (grpcio), DES-019 (Python under `static/`); BUG-053, BUG-054 (job search)
 
 Implementation not started.
 
-> **Status:** draft 2, 2026-12-23. Jeff approved P1–P6 and answered §7 Q1–Q3 on 2026-12-22 (§5.1). Still open: P7–P10 (§5.2) and Q3–Q5 (§7). The doc as a whole isn't agreed yet.
+> **Status:** draft 3, 2026-12-24. Jeff has approved P1–P10 and answered every question in §7 (§5.1). Nothing is open. The doc as a whole isn't marked agreed yet.
 
 ## 1. Context
-DES-013: hl_main is "too monolithic." Jeff wants to explore a more modular, microservice architecture. The main goals are smaller images (faster builds, less memory), easier maintenance and easier extension. A secondary goal is to turn parts of the site, such as the login flow, into templates other projects can reuse.
+DES-013: hl_main is "too monolithic." Jeff wants to explore a more modular, microservice architecture. The main goals are smaller images (faster builds, less memory), easier maintenance and easier extension. An equally important goal is a repeatable project template, with reusable parts such as the login flow, that anyone can start a new project from.
 
 **What's there today:**
 - **One image for everything.** `Dockerfile` builds a single image that runs the web service (`hl-<env>-web`), the worker (`hl-<env>-worker`, `DJANGO_ROLE=worker`) and every Cloud Run job (`hl-<env>-migrate`, `-manage`, `-signup-reminders`, `-bootcamp-messages`). See `infra/TARGET_DESIGN.md` §4 and `infra/cloudbuild/deploy.yaml`.
@@ -63,7 +63,7 @@ DES-013: hl_main is "too monolithic." Jeff wants to explore a more modular, micr
 2. **Less memory and faster cold starts,** so prod web can run on 512 MiB and later, possibly, at min 0.
 3. **Clear boundaries between apps.** No import cycles, and CI enforces the layering.
 4. **Heavy or risky work in small, separate services** with a narrow HTTP contract, deployed and scaled on their own.
-5. **Reusable packages** for parts other projects need: the login and signup flow first, then background tasks, the LLM provider layer, and the Cloud Run deployment setup.
+5. **A project template anyone can use,** built on reusable packages: the login and signup flow first, then background tasks, the LLM provider layer, email, and the Cloud Run deployment setup. It's opinionated, with defaults such as Django and allauth, and doesn't wait for a particular project to need it.
 6. **No new monthly cost** without a decision, and no change to what users see.
 
 **Not goals:** splitting the database, rewriting in another framework, or splitting the Django site into many small services (see §3.8).
@@ -78,7 +78,7 @@ The target is one Django codebase with enforced internal layers (the *modular mo
 | `hl-<env>-web` | `hl-web` (slim) | All pages, admin, signup and login | Cloud SQL |
 | `hl-<env>-worker` | `hl-web` (same image, `DJANGO_ROLE=worker`) | Cloud Tasks handlers, agent runs | Cloud SQL |
 | Cloud Run jobs | `hl-web` | migrate, manage, reminders | Cloud SQL |
-| `hl-<env>-browser` (new) | `hl-browser` | Renders HTML to PDF, and fetches job listings with Chromium | **None** |
+| `hl-<env>-browser` (new) | `hl-browser` | Renders HTML to PDF with Chromium, and fetches job listings if that code still works (§3.3) | **None** |
 
 The browser service is the only new one. It has no Django, no database and no secrets beyond what a scrape needs. It holds the 1+ GB of browser so that nothing else does.
 
@@ -99,7 +99,9 @@ A small Python service (Starlette or plain `aiohttp`, no Django) on the official
 
 **Endpoints (internal ingress, OIDC-authenticated like the worker):**
 - `POST /pdf`: body `{html, base_url, options}` → `application/pdf`. Replaces `resume/pdf.py` `write_html_to_pdf`. The resume templates use static CSS, so the call either sends inlined CSS or a `base_url` the service can reach (the public static URL or CDN).
-- `POST /jobs/search`: body `{query, location, cookies?, limit}` → JSON list of listings. The scraping steps in `cold_apply/jobs.py` move here. The Django side keeps the database writes (`Job`, `JobSearch`) and stays on the worker. Whether this endpoint is needed depends on §7 Q3.
+- `POST /jobs/search`: body `{query, location, cookies?, limit}` → JSON list of listings. The scraping steps in `cold_apply/jobs.py` move here. The Django side keeps the database writes (`Job`, `JobSearch`) and stays on the worker. The code moves as it is: fixing or replacing the job search is out of scope (§7 Q3).
+
+**If job search doesn't work:** M3 starts by running a job search on stage with today's code. If it returns jobs, the code moves as above. If it fails, as it did from a dev machine (BUG-053), and it's the last thing keeping Playwright in the web image, the scraping code is removed instead of moved. A placeholder keeps the "Find new jobs" entry point, says that finding jobs isn't available right now, and saves nothing. `hl-browser` then has only `/pdf`. BUG-053 and BUG-054 stay in the buglog either way.
 
 **On the Django side:** a thin client, `hl_main/browser.py`, posts to `settings.BROWSER_URL` with an ID token for the service account, as `background_tasks/queue.py` does for Cloud Tasks. In dev, docker-compose runs a `browser` service. Tests mock the client, and the browser tests (`pipeline/tests/test_browser.py`) run in a CI image that keeps Playwright.
 
@@ -135,7 +137,9 @@ How the cycles break:
 - **`hlagents` → `pipeline`:** the agent tools that touch enrollments register themselves from `pipeline`, so `hlagents` stays a generic agent layer (which also makes it reusable, §3.6).
 - **Enforcement:** add `import-linter` with a `layers` contract to the CI checks (`feature/ci-checks`). Start it in report-only mode, list the known breaks, and turn it on once they're fixed.
 
-### 3.6 Reusable packages (secondary goal)
+### 3.6 Reusable packages and project template
+The packages and the template are deliverables in their own right. hl_main is their first user, and the sample project in M6 shows they work outside it. They require Django and allauth. Anything specific to HiredLabs (services, veteran and formerly incarcerated status, DD214, branding) stays in hl_main and plugs in through the extension points below.
+
 Extract in this order, by value and by how cleanly each one can be separated:
 
 | Package | From | Generic parts | Extension points for project-specific parts |
@@ -146,7 +150,9 @@ Extract in this order, by value and by how cleanly each one can be separated:
 | `hl-comms` | `pipeline/mail.py` (send and record) and the email copy, messages and invites in `bootcamp`, all built in DES-012 | Editable email copy in admin, send and record, ICS invites | Message keys registered per app |
 | Project template | `hl_main/settings/cloud.py`, `cloudrun.py`, `gcs.py`, `Dockerfile`, `infra/terraform/modules/hl-env`, `infra/cloudbuild/deploy.yaml`, the Tailwind base templates | A new Django project on Cloud Run with the same layout, keyless auth and deploy pipeline | Answers to the template's questions (project ID, region, service names) |
 
-**Where they live:** first as a `packages/` folder in this repo (a `uv` workspace), each with its own `pyproject.toml`, tests and `apps.py`. hl_main installs them in editable mode, so nothing changes for deploys. Once a second project uses one, move it to its own repo and publish it to an Artifact Registry Python repository (§5 P5). The project template uses `copier`, so projects made from it can pull later template updates.
+**Where they live:** in a `packages/` folder in this repo (a `uv` workspace), each with its own `pyproject.toml`, tests and `apps.py`. hl_main installs them in editable mode, so nothing changes for deploys. Other projects, including those made from the template, install tagged versions straight from this public repo (a Git URL with `#subdirectory=packages/<name>`), so no package registry is needed. The project template uses `copier`, so projects made from it can pull later template updates.
+
+**Licence:** MIT, for the whole repo including the packages (§7 Q5).
 
 **Migrations:** the extracted apps keep their `app_label`s (`background_tasks`, and `userprofile` for models that stay), so no tables are renamed. A new `accounts` app gets only new models (for example invites moved with `SeparateDatabaseAndState`, the same way DES-012 moves the session models).
 
@@ -165,15 +171,16 @@ Extract in this order, by value and by how cleanly each one can be separated:
 ## 4. Stages (one branch per stage, from `develop`)
 | Stage | Branch | What | Done when |
 |---|---|---|---|
+| **ML** Licence | `chore/DES-013-mit-licence` | Change GPL-3.0 to MIT in `LICENSE`, `README.md`, `pyproject.toml` and `frontend/package.json` | Merged. Doesn't depend on any other stage, and lands before M5 |
 | **M0** Baseline | `feature/DES-013-m0-baseline` | Record image size, build time, cold start and memory for web and worker on stage. Add a CI step that prints the image size | Numbers recorded in §8 of this doc |
 | **M1** Slim image | `feature/DES-013-m1-slim-image` | §3.2: slim base, multi-stage, Chromium once, Playwright upgrade, `uv` and lock file, `.dockerignore`, Python out of `static/` | Image about 1.3 GB, all tests pass, stage deploy works |
 | **M2** Scientific stack | `feature/DES-013-m2-sci-stack` | §3.4: placeholder for the keyword analyzer, bullet weighter and rate core in plain Python | sklearn, scipy, nltk, pandas and numpy gone from the runtime dependencies. Rates and bullet weights match today's |
-| **M3** Browser service | `feature/DES-013-m3-browser` | §3.3 and §3.7: `browser/` service, Django client, compose service, Terraform, Cloud Build | Web image under 400 MB, PDFs work on stage, and so does job search if it stays in the browser (§7 Q3) |
+| **M3** Browser service | `feature/DES-013-m3-browser` | §3.3 and §3.7: check job search on stage, then `browser/` service, Django client, compose service, Terraform, Cloud Build | Web image under 400 MB, PDFs work on stage, and job search is either moved and working or replaced by the placeholder (§3.3) |
 | **M4** Boundaries | `feature/DES-013-m4-boundaries` | §3.5: layers, registries, `services.py` APIs, `import-linter` in CI | No cycles, contract enforced in CI |
 | **M5** `hl-accounts` and `hl-tasks` | `feature/DES-013-m5-packages` | §3.6, first two packages in `packages/` | hl_main runs on the packages, with no change in behaviour |
-| **M6** Project template | `feature/DES-013-m6-template` | §3.6 copier template, plus `hl-agents` and `hl-comms` if wanted | A new sample project builds and deploys to a scratch project |
+| **M6** Project template | `feature/DES-013-m6-template` | §3.6: `hl-agents` and `hl-comms` packages, and the copier template | A new sample project, with no HiredLabs code, installs the packages from Git tags, then builds and deploys to a scratch project |
 
-M1 and M2 are useful even if nothing else is agreed. M4 can run in parallel with M3. M5 depends on M4, because `accounts` can't be extracted while `userprofile` imports `cold_apply`. DES-012 is done, so M4 no longer has to wait for it.
+M4 can run in parallel with M3. M5 depends on M4, because `accounts` can't be extracted while `userprofile` imports `cold_apply`. DES-012 is done, so M4 no longer has to wait for it.
 
 ## 5. Decisions
 
@@ -183,28 +190,35 @@ Approved 2026-12-22:
 - **P2.** A new `hl-browser` service for PDFs and job search (§3.3), rather than build targets only.
 - **P3.** The browser service runs at min 0 everywhere, including prod.
 - **P4.** Move to `python:3.11-slim` and `uv` with a lock file (§3.2).
-- **P5.** Reusable packages live in `packages/` in this repo first, and move out only when a second project uses them (§3.6).
+- **P5.** Reusable packages live in `packages/` in this repo (§3.6). Changed 2026-12-24: they stay there, rather than moving out when a second project uses them.
 - **P6.** `import-linter` joins the CI checks, report-only at first (§3.5).
 - **Q1.** Remove the keyword analyzer and leave a placeholder (§3.4).
 - **Q2.** Rewrite `rate_core` without pandas (§3.4).
-- **Q3, in part.** Finding jobs for a participant is still needed and stays (§7 Q3).
+
+Approved 2026-12-24:
+- **P7.** When keywords fail, show "LLM error - no keywords found." with a "Try again" button. Save nothing and don't retry automatically (§3.4). A job with no description never reaches the LLM, so it says "This job has no description, so there are no keywords." instead.
+- **P8.** Copy NLTK's Porter stemmer (one file, Apache 2.0) into the bullet weighter, so bullets keep the same weights (§3.4). The file keeps its Apache 2.0 notice, which an MIT repo can include.
+- **P9.** Go straight to `uv` in M1, and skip draft 1's interim `requirements/*.txt` split (§3.2).
+- **P10.** Upgrade Playwright in M1, together with the base image, and compare resume PDFs before and after, since Chromium changes too (§3.2).
+- **Q3.** Improving job search is out of scope. Move the code as it is, or replace it with a placeholder if it's failing and is all that keeps Playwright in the web image (§3.3).
+- **Q4.** Build the packages and the template for anyone to use, with Django and allauth as defaults, regardless of other projects (§3.6).
+- **Q5.** MIT licence.
 
 ### 5.2 Proposed (need agreement)
-- **P7.** When keywords fail, show "LLM error - no keywords found." with a "Try again" button. Save nothing and don't retry automatically (§3.4). A job with no description never reaches the LLM, so it says "This job has no description, so there are no keywords." instead. - APPROVED
-- **P8.** Copy NLTK's Porter stemmer (one file, Apache 2.0, which GPL-3.0 allows) into the bullet weighter, so bullets keep the same weights (§3.4). - APPROVED
-- **P9.** Go straight to `uv` in M1, and skip draft 1's interim `requirements/*.txt` split (§3.2). - APPROVED
-- **P10.** Upgrade Playwright in M1, together with the base image, and compare resume PDFs before and after, since Chromium changes too (§3.2). - APPROVED
+None.
 
 ## 6. Verification
 - **Size:** `docker images` and `docker history` before and after each of M1–M3. Record in §8.
-- **Behaviour:** the full test suite after each stage. For M1 (new Chromium) and M3 (new path), compare resume PDFs before and after page by page (same templates, same data). For M3, also run a job search on stage.
+- **Behaviour:** the full test suite after each stage. For M1 (new Chromium) and M3 (new path), compare resume PDFs before and after page by page (same templates, same data). For M3, also run a job search on stage, before and after if it's moved.
 - **Memory and cold start:** Cloud Run metrics on stage (memory p99, startup latency) before and after, at the same min-instance settings.
 - **Boundaries:** `lint-imports` passes in CI. `python -X importtime` on web startup shows no `playwright`, `sklearn` or `nltk`.
 - **Packages:** each package's own tests pass on its own, and hl_main's signup and login tests pass unchanged.
 - **Cost:** no new always-on instances. Check the Billing report a month after M3.
 - **Docker hygiene:** all local test runs use one compose project and are torn down afterwards (`down --rmi local -v`).
 
-## 7. Open items
+## 7. Questions and answers
+All answered. The decisions are in §5.1.
+
 1. **Keyword fallback:** remove the in-house analyzer, or keep a pure-Python one (§3.4)?
 **Answer 1**
 - Remove the analyzer. Do not write a replacement, as that is out-of-scope for this effort, set up a pure-Python placeholder script, so that it can be worked on separately. For this effort, simpley return "LLM error - no keywords found."
@@ -220,24 +234,15 @@ considered "dead" in this process. If something is found to be non-functional, l
    - **BUG-053:** a test search from a dev machine got Google's "unusual traffic" check instead of jobs. Google also redirected to a newer results page than the code was written for. Prod hasn't been checked.
    - **BUG-054:** from reading the code, jobs that are found are saved without their company name.
 
-   **Question: where should job listings come from?**
-   - **(a) A jobs API or search service (recommended).** Doesn't depend on Google's page layout or its bot check. It may cost money, so the provider and price would need a decision (§2 goal 6). `hl-browser` would then only need `/pdf`.
-   - **(b) Keep reading Google's page,** moved to `hl-browser` and updated for the new layout. No fee, but it breaks whenever the page changes, and Google may keep blocking it.
-
-   M0–M2 don't depend on this answer. M3 can't finish without it, because the web image can't drop Playwright while `cold_apply/jobs.py` imports it.
-4. **Reuse targets:** which other projects should the packages serve first? This decides whether `hl-agents`, `hl-comms` and the template are worth doing in M6, and whether the packages need to work without allauth.
+   **Answer (2026-12-24, in chat).** "Out of scope. Move it as is. If the job finding is failing, and it's the only thing holding up removal of Playwright, then remove the job finding function and put in a placeholder."
+4. **Reuse targets:** which other projects should the packages serve first?
 **Answer 4**
-- 
-
-   **Clarification (2026-12-23).** The answer was left blank. Put more simply: is there a specific second project, existing or planned, that would use the login flow or the other parts? If so, which one, and does it use Django with allauth?
-   **Suggested default if there isn't one yet:** do M5, require allauth, and hold M6 until there is a second project. M0–M4 don't depend on this.
-- **Answer** a major goal of this effort is to make an easily-repeatable project template. Making the template with defaults (e.g. Django with allauth) is exactly what we should be doing with this effort, regardless of other projects. The idea is to make a template ANYONE can use, but it will be opinionated to a certain degree and use some default settings. 
-   5. **Package licence:** hl_main is GPL-3.0. Should the extracted packages keep GPL, or use a permissive licence so other projects can use them freely?
-  - **Answer** Use a permissive license now. The change is agreed. It was intended to be permissive in the first place, and was set to GPL-3.0 out of lack of understanding. Anyone who worked on the project knows it was intended to be fully open and accessible. 
-
-         **Clarification (2026-12-23).** GPL means that another project which includes a package and is distributed must be GPL too. A permissive licence (MIT, Apache 2.0) doesn't require that. Changing it needs the agreement of everyone whose code is in the package, and the login files and `background_tasks` have commits from another contributor besides Jeff.
-         **Suggested default:** keep GPL-3.0 while the packages live in this repo, and decide again when one moves out (P5). Needed before M5 at the latest.
-  - 
+- A major goal of this effort is to make an easily-repeatable project template. Making the template with defaults (e.g. Django with allauth) is exactly what we should be doing with this effort, regardless of other projects. The idea is to make a template ANYONE can use, but it will be opinionated to a certain degree and use some default settings.
+- **Where packages live (2026-12-24, in chat):** keep them in `packages/`.
+5. **Package licence:** hl_main is GPL-3.0. Should the extracted packages keep GPL, or use a permissive licence so other projects can use them freely?
+**Answer 5**
+- Use a permissive license now. The change is agreed. It was intended to be permissive in the first place, and was set to GPL-3.0 out of lack of understanding. Anyone who worked on the project knows it was intended to be fully open and accessible.
+- **Which one (2026-12-24, in chat):** MIT.
 
 ## 8. Measurements
 To be filled in by M0.
