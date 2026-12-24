@@ -6,7 +6,7 @@ readme = "README.md"
 authors = [
   { name = "Jeff Stock", email = "jeff.stock@hiredlabs.org" },
 ]
-license = { text = "GPL-3.0" }
+license = { text = "MIT" }
 
 [project.urls]
 "Homepage" = "https://hiredlabs.org/"
