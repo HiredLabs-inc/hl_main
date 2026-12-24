@@ -130,9 +130,10 @@ jobs:
 
       - name: Print image size
         run: |
-          bytes=$(docker image inspect hl-main:ci --format '{{.Size}}')
+          # Sum the layers: `docker image inspect` gives the compressed size here.
+          bytes=$(docker history --human=false --format '{{.Size}}' hl-main:ci | awk '{s += $1} END {printf "%d", s}')
           {
-            echo "### Image size: $(numfmt --to=si --suffix=B "$bytes")"
+            echo "### Image size (uncompressed): $(numfmt --to=si --suffix=B "$bytes")"
             echo '```'
             docker history --format 'table {{.Size}}\t{{.CreatedBy}}' hl-main:ci
             echo '```'

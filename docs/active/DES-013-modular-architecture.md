@@ -253,6 +253,7 @@ Web and worker run the same image, so image and local figures cover both.
 | Measure | Value | How |
 |---|---|---|
 | Image size | 4.63 GB | `docker image inspect`, runtime build from a clean checkout |
+| Image size in CI | about 4.95 GB (2.1 GB compressed) | Sum of layers in the `image-size` job. Higher than local because the checkout includes `.git` and Docker there counts disk blocks. Compare CI with CI |
 | Build time, no cache | 5 min 51 s | Local, `docker build --no-cache` |
 | Build step on stage | 75–83 s cached, 361–449 s when layers rebuild | Last 8 Cloud Build runs |
 | Pull cache + push on stage | 102–326 s per deploy | Same runs |
