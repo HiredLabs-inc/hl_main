@@ -2,7 +2,6 @@
 
 from .base import ChatProvider, ChatResult, ProviderError, call_with_limit
 from .gemini import GeminiProvider
-from .ollama import OllamaProvider
 
 __all__ = [
     "ChatProvider",
@@ -11,11 +10,6 @@ __all__ = [
     "call_with_limit",
     "get_provider",
 ]
-
-PROVIDERS = {
-    "ollama": OllamaProvider,
-    "gemini": GeminiProvider,
-}
 
 
 def get_provider(config, timeout=None) -> ChatProvider:
@@ -26,4 +20,17 @@ def get_provider(config, timeout=None) -> ChatProvider:
     """
     if problem := config.key_problem():
         raise ProviderError(problem)
-    return PROVIDERS[config.kind].from_config(config, timeout=timeout)
+    return _provider_class(config.kind).from_config(config, timeout=timeout)
+
+
+def _provider_class(kind) -> type[ChatProvider]:
+    if kind == "gemini":
+        return GeminiProvider
+    if kind == "ollama":
+        # The package is only in dev images
+        try:
+            from .ollama import OllamaProvider
+        except ModuleNotFoundError as error:
+            raise ProviderError("Ollama isn't available here.") from error
+        return OllamaProvider
+    raise KeyError(kind)

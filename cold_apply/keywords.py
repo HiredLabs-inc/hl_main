@@ -14,7 +14,7 @@ from django.db import transaction
 from cold_apply.models import Job, KeywordAnalysis
 from hlagents.completion import CompletionFailed, complete
 
-from .static.scripts.keyword_analyzer.keyword_analyzer import analyze
+from .analysis.keyword_analyzer import analyze
 
 logger = logging.getLogger(__name__)
 

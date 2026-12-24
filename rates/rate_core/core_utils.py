@@ -1,4 +1,4 @@
-from rates.static.scripts.rate_core import steps
+from rates.rate_core import steps
 
 
 def zoneStepper(zone, ref_rate, title):

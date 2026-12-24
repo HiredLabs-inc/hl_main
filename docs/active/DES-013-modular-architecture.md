@@ -6,7 +6,7 @@
 - **Updated:** 2026-12-24
 - **Related:** formerly IDEA-013; DES-018 (grpcio), DES-019 (Python under `static/`); BUG-053, BUG-054 (job search)
 
-Stage ML is done (7022467, 2026-12-24). M0 is in review.
+Stages ML (7022467) and M0 (083d568) are done, both 2026-12-24. M1 is in review.
 
 > **Status:** agreed 2026-12-24 by Jeff, in chat. P1–P10 and every question in §7 are settled (§5.1).
 
@@ -253,7 +253,7 @@ Web and worker run the same image, so image and local figures cover both.
 | Measure | Value | How |
 |---|---|---|
 | Image size | 4.63 GB | `docker image inspect`, runtime build from a clean checkout |
-| Image size in CI | about 4.95 GB (2.1 GB compressed) | Sum of layers in the `image-size` job. Higher than local because the checkout includes `.git` and Docker there counts disk blocks. Compare CI with CI |
+| Image size in CI | 4.96 GB (2.1 GB compressed) | Sum of layers in the `image-size` job. Higher than local because the checkout includes `.git` and Docker there counts disk blocks. Compare CI with CI |
 | Build time, no cache | 5 min 51 s | Local, `docker build --no-cache` |
 | Build step on stage | 75–83 s cached, 361–449 s when layers rebuild | Last 8 Cloud Build runs |
 | Pull cache + push on stage | 102–326 s per deploy | Same runs |
@@ -267,6 +267,25 @@ Web and worker run the same image, so image and local figures cover both.
 Cloud Run's startup figure ends when gunicorn opens its port, which is before Django loads. The local start to first page includes that load, so use it to compare stages. Stage request latency isn't usable: its database is usually stopped, so requests wait for the connection to time out.
 
 Largest layers: Node Playwright browsers 1.81 GB, Python Playwright browsers 955 MB, apt and Python 3.8 585 MB, pip packages 561 MB, `collectstatic` 250 MB, Node 181 MB, `COPY . .` 126 MB (a clean checkout, so without `.git`).
+
+### M1 slim image (2026-12-24)
+
+Measured the same way as M0, locally.
+
+| Measure | M0 | M1 |
+|---|---|---|
+| Image size | 4.63 GB | 1.82 GB |
+| Build time, no cache | 5 min 51 s | 1 min 27 s |
+| Start to first page | 2.16–2.39 s | 2.31–2.39 s |
+| Memory after first page | 174 MiB | 195 MiB |
+
+- **Larger than the 1.3 GB estimate,** which left out the site's own static files. They take 377 MB: 125 MB in `COPY . .` and 252 MB from `collectstatic`, which stores each file twice (plain and hashed names). The home page videos are most of it. The rest is Chromium with its libraries and fonts (659 MB) and the Python packages (652 MB).
+- **This affects M3's target.** Without the browser and the scientific stack the image would still be about 650 MB, so under 400 MB also needs the videos moved out of the image or made smaller.
+- **Resume PDFs:** one seeded resume in all 6 templates and both layouts, old image against new. Same page counts, and the same text in 11 of 12. The other breaks one line a few characters earlier. This needs `fonts-dejavu-core`, the old image's fallback font.
+- **Pinned:** `setuptools<81`, because gunicorn 20.1 imports `pkg_resources`. PyJWT and oauthlib move to current versions, since the old ones came from Ubuntu's packages.
+- **Ollama** is only in dev images now, so its adapter loads when it's used. Elsewhere, choosing it gives an error message.
+- **Rate tests:** `test_zones.py` never ran under `static/`. The 84 zone and level cases pass and now run as `rates/tests/test_rate_core.py`. The 165 combined cases were out of date since 344d04d (2023-04-08) and are dropped. M2 records today's combined results before the rewrite.
+- **Not checked yet:** a stage deploy, which needs `develop` promoted to `staging`.
 
 ## Backlog entry
 

@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 from django.test import SimpleTestCase
 
-from cold_apply.static.scripts.resume_writer.bullet_weighter import weigh
+from cold_apply.analysis.bullet_weighter import weigh
 
 
 class WeighTest(SimpleTestCase):

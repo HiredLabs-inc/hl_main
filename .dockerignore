@@ -8,3 +8,16 @@ frontend/node_modules
 infra
 main_static
 staticfiles
+.git
+.github
+.claude
+**/__pycache__
+.ruff_cache
+venv
+.venv
+media
+uploads
+docs
+examples
+frontend/build
+**/tests

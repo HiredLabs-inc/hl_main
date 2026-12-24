@@ -60,6 +60,7 @@ from resume.models import (
 from resume.pdf import RESUME_TEMPLATE_SECTIONS_JSON, write_template_to_pdf
 from userprofile.guards import StaffRequiredMixin, verified_required
 
+from .analysis.bullet_weighter import hook_after_weighting, weigh
 from .forms import (
     BulletCreateForm,
     BulletUpdateForm,
@@ -79,7 +80,6 @@ from .models import (
     Skill,
     WeightedBullet,
 )
-from .static.scripts.resume_writer.bullet_weighter import hook_after_weighting, weigh
 
 
 @verified_required
