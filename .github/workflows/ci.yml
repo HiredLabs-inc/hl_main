@@ -43,17 +43,18 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Python
-        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      # Installs Python 3.11 too, from requires-python in pyproject.toml.
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          python-version: "3.11"
-          cache: pip
+          version: "0.13.1"
+          enable-cache: true
 
       - name: Install
         id: install
         run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt
+          uv sync --locked
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
 
       # The Vite build writes frontend/build/manifest.json, which templates need
       # (the Dockerfile builds it the same way).
@@ -73,14 +74,9 @@ jobs:
           npm run build
 
       # Playwright drives the browser tests in pipeline/tests/test_browser.py.
-      # --with-deps fails on Ubuntu 24.04 (its package list still has libasound2),
-      # so install the browser's system libraries by their 24.04 names.
       - name: Install browser
         if: (success() || failure()) && steps.install.outcome == 'success'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libnss3 libatk1.0-0t64 libatk-bridge2.0-0t64 libcups2t64 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 libasound2t64 libxshmfence1 fonts-liberation libglib2.0-0t64
-          python -m playwright install chromium
+        run: playwright install --with-deps --only-shell chromium
 
       # NLTK stopwords are read by the keyword extraction code (Docker bakes them in).
       - name: NLTK data
@@ -115,7 +111,8 @@ jobs:
         if: (success() || failure()) && steps.static.outcome == 'success'
         run: python manage.py test --noinput
 
-  # Reports the size of the image stage and prod run. Not a required check.
+  # Builds and starts the image stage and prod run, and reports its size.
+  # Not a required check.
   image-size:
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -127,6 +124,13 @@ jobs:
 
       - name: Build image
         run: docker build -t hl-main:ci .
+
+      # Nothing else runs gunicorn. The build settings need no secrets or database.
+      - name: Start image
+        run: |
+          docker run -d --name web -p 8080:8080 -e PORT=8080 -e DJANGO_SETTINGS_MODULE=hl_main.settings.build hl-main:ci
+          curl --fail --silent --show-error --output /dev/null --retry 10 --retry-delay 2 --retry-all-errors http://localhost:8080/tos/ ||
+            { docker logs web; exit 1; }
 
       - name: Print image size
         run: |

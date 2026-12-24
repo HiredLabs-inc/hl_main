@@ -7,14 +7,54 @@ authors = [
   { name = "Jeff Stock", email = "jeff.stock@hiredlabs.org" },
 ]
 license = { text = "MIT" }
+requires-python = "==3.11.*"
+dependencies = [
+  "beautifulsoup4==4.15.0",
+  "django==4.2.30",
+  "django-allauth==0.54.0",
+  "django-environ==0.10.0",
+  "django-storages==1.13.2",
+  "google-auth==2.59.1",
+  "google-cloud-secret-manager==2.16.1",
+  "google-cloud-storage==2.10.0",
+  "google-cloud-tasks==2.13.1",
+  "google-genai==2.28.0",
+  "gunicorn==20.1.0",
+  "markdown==3.10.3",
+  "nltk==3.8.1",
+  "pandas==2.0.2",
+  "psycopg[binary]==3.1.9",
+  "pypdf==6.21.4",
+  "requests==2.31.0",
+  "scikit-learn==1.2.2",
+  "setuptools<81",  # gunicorn 20.1 imports pkg_resources, removed in later versions
+  "whitenoise==6.5.0",
+]
+
+[dependency-groups]
+browser = ["playwright==1.66.1"]
+dev = [
+  "django-browser-reload==1.11.0",
+  "django-debug-toolbar==4.1.0",
+  "django-extensions==4.1",
+  "factory-boy==3.3.0",
+  "ollama==0.6.3",
+  "pytest==7.4.0",
+  "pytest-django==4.5.2",
+  "requests-mock==1.11.0",
+  "ruff==0.17.4",
+  "werkzeug==3.1.9",
+]
 
 [project.urls]
 "Homepage" = "https://hiredlabs.org/"
 
+[tool.uv]
+# A plain `uv sync` installs everything; the stage and prod image picks groups.
+default-groups = ["browser", "dev"]
+
 [tool.ruff]
-# The pinned requirements install on Python 3.10 and 3.11 (not 3.8, 3.9 or 3.12);
-# the Docker image runs 3.10.
-target-version = "py310"
+target-version = "py311"
 line-length = 88
 extend-exclude = ["venv", "*.md"]  # ruff formats code blocks in Markdown; leave docs alone
 

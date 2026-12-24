@@ -1,6 +1,6 @@
 """Volunteer invites, the volunteer home, and participant lists."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from unittest import mock
 
 from allauth.account.models import EmailAddress
@@ -144,7 +144,7 @@ class ParticipantListsTest(TestCase):
         val.save()
         self.assertNotIn(
             val,
-            purge.legacy_unverified_users(datetime(2100, 1, 1, tzinfo=timezone.utc)),
+            purge.legacy_unverified_users(datetime(2100, 1, 1, tzinfo=UTC)),
         )
 
 

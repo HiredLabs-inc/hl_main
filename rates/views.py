@@ -5,7 +5,7 @@ from django.views.generic import (
     ListView,
 )
 
-from rates.static.scripts.rate_core.main import (
+from rates.rate_core.main import (
     hook_after_recommendation,
     recommend,
     ref_rate_recommend,

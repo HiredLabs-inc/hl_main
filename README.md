@@ -89,7 +89,17 @@ docker compose run --rm django python manage.py makemigrations --check --dry-run
 docker compose run --rm django python manage.py test --noinput
 ```
 `ruff format .` (not `--check`) fixes formatting; commit the result. `ruff check --fix .` fixes what lint can fix
-safely. ruff is installed in the dev image only (`requirements-dev.txt`).
+safely. ruff is installed in the dev image only.
+
+#### Python dependencies
+Dependencies are listed in `pyproject.toml` and locked in `uv.lock`. Runtime packages go in `dependencies`, and the
+`dev` and `browser` groups hold dev tools and Playwright. To change one, install
+[uv](https://docs.astral.sh/uv/), run one of these, commit both files, and rebuild the images:
+```bash
+uv add <package>==<version>
+uv add --group dev <package>==<version>
+uv lock --upgrade-package <package>    # a dependency of a dependency
+```
 
 [![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg)](code_of_conduct.md)
 ## License

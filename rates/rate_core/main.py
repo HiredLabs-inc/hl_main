@@ -3,7 +3,7 @@ import json
 import pandas as pd
 from django.core import serializers
 
-from rates.static.scripts.rate_core.core_utils import bigStepper, levelStepper
+from rates.rate_core.core_utils import bigStepper, levelStepper
 
 
 def recommend(level, zone, title, rate):

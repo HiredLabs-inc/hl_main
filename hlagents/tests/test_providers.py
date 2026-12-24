@@ -3,7 +3,8 @@ from unittest import mock
 from django.test import TestCase, override_settings
 from ollama import ChatResponse, Message
 
-from hlagents.providers import OllamaProvider, ProviderError, get_provider
+from hlagents.providers import ProviderError, get_provider
+from hlagents.providers.ollama import OllamaProvider
 from hlagents.tests.fakes import make_provider
 
 
@@ -101,6 +102,14 @@ class GetProviderTest(TestCase):
             (provider.base_url, provider.api_key),
             ("https://ollama.example.com", "secret"),
         )
+
+    def test_ollama_not_installed(self):
+        config = make_provider()
+        with (
+            mock.patch.dict("sys.modules", {"hlagents.providers.ollama": None}),
+            self.assertRaisesMessage(ProviderError, "isn't available"),
+        ):
+            get_provider(config)
 
     def test_missing_key_is_an_error(self):
         config = make_provider(secret_env="HLAGENTS_TEST_UNSET_KEY")
