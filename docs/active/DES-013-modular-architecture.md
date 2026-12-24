@@ -6,7 +6,7 @@
 - **Updated:** 2026-12-24
 - **Related:** formerly IDEA-013; DES-018 (grpcio), DES-019 (Python under `static/`); BUG-053, BUG-054 (job search)
 
-Stages ML and M0 are in review.
+Stage ML is done (7022467, 2026-12-24). M0 is in review.
 
 > **Status:** agreed 2026-12-24 by Jeff, in chat. P1–P10 and every question in §7 are settled (§5.1).
 
@@ -239,7 +239,7 @@ considered "dead" in this process. If something is found to be non-functional, l
 **Answer 4**
 - A major goal of this effort is to make an easily-repeatable project template. Making the template with defaults (e.g. Django with allauth) is exactly what we should be doing with this effort, regardless of other projects. The idea is to make a template ANYONE can use, but it will be opinionated to a certain degree and use some default settings.
 - **Where packages live (2026-12-24, in chat):** keep them in `packages/`.
-5. **Package licence:** hl_main is GPL-3.0. Should the extracted packages keep GPL, or use a permissive licence so other projects can use them freely?
+5. **Package licence:** hl_main was GPL-3.0 when this was asked. Should the extracted packages keep GPL, or use a permissive licence so other projects can use them freely?
 **Answer 5**
 - Use a permissive license now. The change is agreed. It was intended to be permissive in the first place, and was set to GPL-3.0 out of lack of understanding. Anyone who worked on the project knows it was intended to be fully open and accessible.
 - **Which one (2026-12-24, in chat):** MIT.
